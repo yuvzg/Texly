@@ -90,7 +90,7 @@ describe('WorkspaceSidebar Component', () => {
     fireEvent.click(chatsTab);
 
     expect(screen.queryByTestId('mocked-file-explorer')).not.toBeInTheDocument();
-    expect(screen.getByText('New AI Chat')).toBeInTheDocument();
+    expect(screen.getByText('New AI Conversation')).toBeInTheDocument();
 
     // Switch back to Files
     const filesTab = screen.getByTestId('tab-files');

@@ -3,10 +3,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { ImperativePanelHandle } from 'react-resizable-panels';
 import {
-  PanelLeft,
-  PanelLeftClose,
-  PanelRight,
-  PanelRightClose,
   Files,
   Code2,
   Sparkles,
@@ -16,6 +12,7 @@ import {
 } from 'lucide-react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Button } from '@/components/ui/button';
+import { useWorkspacePreferences } from '@/hooks/use-workspace-preferences';
 import { cn } from '@/lib/utils';
 
 export type MobileWorkspaceTab = 'files' | 'editor' | 'ai' | 'pdf';
@@ -26,11 +23,9 @@ export interface WorkspaceLayoutProps {
   aiContent?: React.ReactNode;
   pdfContent: React.ReactNode;
   headerContent?: React.ReactNode;
-  isSidebarCollapsed?: boolean;
-  isPdfCollapsed?: boolean;
-  onToggleSidebar?: () => void;
-  onTogglePdf?: () => void;
-  className?: string;
+  activeMobileTab?: MobileWorkspaceTab | undefined;
+  onMobileTabChange?: ((tab: MobileWorkspaceTab) => void) | undefined;
+  className?: string | undefined;
 }
 
 export function WorkspaceLayout({
@@ -39,62 +34,56 @@ export function WorkspaceLayout({
   aiContent,
   pdfContent,
   headerContent,
+  activeMobileTab,
+  onMobileTabChange,
   className = '',
 }: WorkspaceLayoutProps) {
   // Panel handles for react-resizable-panels
   const sidebarPanelRef = useRef<ImperativePanelHandle>(null);
   const pdfPanelRef = useRef<ImperativePanelHandle>(null);
 
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [isPdfCollapsed, setIsPdfCollapsed] = useState(false);
-
-  // Tablet drawer state
+  // Tablet drawer state and focus restoration trigger
   const [isTabletDrawerOpen, setIsTabletDrawerOpen] = useState(false);
+  const drawerTriggerRef = useRef<HTMLButtonElement>(null);
 
-  // Mobile active tab ('files' | 'editor' | 'ai' | 'pdf')
-  const [mobileTab, setMobileTab] = useState<MobileWorkspaceTab>('editor');
+  // Workspace preferences persistence
+  const {
+    preferences,
+    isHydrated,
+    setSidebarCollapsed,
+    setPdfCollapsed,
+    setMobileTab: persistMobileTab,
+  } = useWorkspacePreferences();
 
-  // Keyboard shortcut handlers (Mod-\ for sidebar, Mod-Alt-P for PDF)
+  // Internal vs controlled mobile tab
+  const [internalMobileTab, setInternalMobileTab] = useState<MobileWorkspaceTab>('editor');
+  const currentMobileTab = activeMobileTab ?? (isHydrated ? preferences.mobileTab : internalMobileTab);
+
+  const handleMobileTabSelect = (tab: MobileWorkspaceTab) => {
+    setInternalMobileTab(tab);
+    persistMobileTab(tab);
+    onMobileTabChange?.(tab);
+  };
+
+  // Keyboard shortcut handlers (Mod-\ for sidebar, Mod-Alt-P for PDF, Escape for drawer)
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
         e.preventDefault();
-        const panel = sidebarPanelRef.current;
-        if (panel) {
-          try {
-            if (panel.isCollapsed()) {
-              panel.expand();
-              setIsSidebarCollapsed(false);
-            } else {
-              panel.collapse();
-              setIsSidebarCollapsed(true);
-            }
-          } catch {
-            setIsSidebarCollapsed((prev) => !prev);
-          }
-        }
-      }
-      if ((e.metaKey || e.ctrlKey) && e.altKey && (e.key === 'p' || e.key === 'P')) {
+        toggleSidebar();
+      } else if ((e.metaKey || e.ctrlKey) && e.altKey && (e.key === 'p' || e.key === 'P')) {
         e.preventDefault();
-        const panel = pdfPanelRef.current;
-        if (panel) {
-          try {
-            if (panel.isCollapsed()) {
-              panel.expand();
-              setIsPdfCollapsed(false);
-            } else {
-              panel.collapse();
-              setIsPdfCollapsed(true);
-            }
-          } catch {
-            setIsPdfCollapsed((prev) => !prev);
-          }
+        togglePdf();
+      } else if (e.key === 'Escape') {
+        if (isTabletDrawerOpen) {
+          setIsTabletDrawerOpen(false);
+          drawerTriggerRef.current?.focus();
         }
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isTabletDrawerOpen]);
 
   const toggleSidebar = useCallback(() => {
     const panel = sidebarPanelRef.current;
@@ -102,16 +91,16 @@ export function WorkspaceLayout({
       try {
         if (panel.isCollapsed()) {
           panel.expand();
-          setIsSidebarCollapsed(false);
+          setSidebarCollapsed(false);
         } else {
           panel.collapse();
-          setIsSidebarCollapsed(true);
+          setSidebarCollapsed(true);
         }
       } catch {
-        setIsSidebarCollapsed((prev) => !prev);
+        setSidebarCollapsed(!preferences.isSidebarCollapsed);
       }
     }
-  }, []);
+  }, [preferences.isSidebarCollapsed, setSidebarCollapsed]);
 
   const togglePdf = useCallback(() => {
     const panel = pdfPanelRef.current;
@@ -119,16 +108,16 @@ export function WorkspaceLayout({
       try {
         if (panel.isCollapsed()) {
           panel.expand();
-          setIsPdfCollapsed(false);
+          setPdfCollapsed(false);
         } else {
           panel.collapse();
-          setIsPdfCollapsed(true);
+          setPdfCollapsed(true);
         }
       } catch {
-        setIsPdfCollapsed((prev) => !prev);
+        setPdfCollapsed(!preferences.isPdfCollapsed);
       }
     }
-  }, []);
+  }, [preferences.isPdfCollapsed, setPdfCollapsed]);
 
   return (
     <div
@@ -148,12 +137,12 @@ export function WorkspaceLayout({
       <div className="md:hidden flex flex-col flex-1 overflow-hidden" data-testid="mobile-workspace">
         {/* Mobile Viewport */}
         <div className="flex-1 overflow-hidden">
-          {mobileTab === 'files' && <div className="h-full">{sidebarContent}</div>}
-          {mobileTab === 'editor' && <div className="h-full">{editorContent}</div>}
-          {mobileTab === 'ai' && (
+          {currentMobileTab === 'files' && <div className="h-full">{sidebarContent}</div>}
+          {currentMobileTab === 'editor' && <div className="h-full">{editorContent}</div>}
+          {currentMobileTab === 'ai' && (
             <div className="h-full bg-[#070D0B]">{aiContent || editorContent}</div>
           )}
-          {mobileTab === 'pdf' && <div className="h-full">{pdfContent}</div>}
+          {currentMobileTab === 'pdf' && <div className="h-full">{pdfContent}</div>}
         </div>
 
         {/* Mobile Bottom Navigation Bar */}
@@ -164,10 +153,10 @@ export function WorkspaceLayout({
         >
           <button
             type="button"
-            onClick={() => setMobileTab('files')}
+            onClick={() => handleMobileTabSelect('files')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px]',
-              mobileTab === 'files'
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              currentMobileTab === 'files'
                 ? 'text-[#00D69A] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
@@ -178,10 +167,10 @@ export function WorkspaceLayout({
           </button>
           <button
             type="button"
-            onClick={() => setMobileTab('editor')}
+            onClick={() => handleMobileTabSelect('editor')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px]',
-              mobileTab === 'editor'
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              currentMobileTab === 'editor'
                 ? 'text-[#00D69A] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
@@ -192,10 +181,10 @@ export function WorkspaceLayout({
           </button>
           <button
             type="button"
-            onClick={() => setMobileTab('ai')}
+            onClick={() => handleMobileTabSelect('ai')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px]',
-              mobileTab === 'ai'
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              currentMobileTab === 'ai'
                 ? 'text-[#00D69A] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
@@ -206,10 +195,10 @@ export function WorkspaceLayout({
           </button>
           <button
             type="button"
-            onClick={() => setMobileTab('pdf')}
+            onClick={() => handleMobileTabSelect('pdf')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px]',
-              mobileTab === 'pdf'
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              currentMobileTab === 'pdf'
                 ? 'text-[#00D69A] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
@@ -231,11 +220,17 @@ export function WorkspaceLayout({
         {/* Tablet Slide-out Drawer */}
         {isTabletDrawerOpen && (
           <div
-            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex"
-            onClick={() => setIsTabletDrawerOpen(false)}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex animate-in fade-in"
+            onClick={() => {
+              setIsTabletDrawerOpen(false);
+              drawerTriggerRef.current?.focus();
+            }}
             data-testid="tablet-drawer-backdrop"
           >
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Project files drawer"
               className="w-72 h-full bg-[#050807] shadow-2xl relative"
               onClick={(e) => e.stopPropagation()}
               data-testid="tablet-drawer-content"
@@ -244,9 +239,13 @@ export function WorkspaceLayout({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => setIsTabletDrawerOpen(false)}
-                  className="h-7 w-7 p-0 text-zinc-400 hover:text-white"
-                  title="Close sidebar"
+                  onClick={() => {
+                    setIsTabletDrawerOpen(false);
+                    drawerTriggerRef.current?.focus();
+                  }}
+                  className="h-7 w-7 p-0 text-zinc-400 hover:text-white cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                  title="Close sidebar drawer"
+                  aria-label="Close sidebar drawer"
                 >
                   <X className="h-4 w-4" />
                 </Button>
@@ -261,9 +260,12 @@ export function WorkspaceLayout({
           {/* Drawer trigger button on tablet */}
           <div className="h-8 px-3 bg-[#0A120E] border-b border-[#003D30]/40 flex items-center justify-between text-xs text-zinc-400 shrink-0">
             <button
+              ref={drawerTriggerRef}
               type="button"
               onClick={() => setIsTabletDrawerOpen(true)}
-              className="flex items-center gap-1.5 px-2 py-1 rounded bg-[#0D1915] border border-[#003D30] text-[#00D69A] hover:bg-[#003D30]/30 transition-colors text-xs font-medium cursor-pointer"
+              aria-haspopup="dialog"
+              aria-expanded={isTabletDrawerOpen}
+              className="flex items-center gap-1.5 px-2 py-1 rounded bg-[#0D1915] border border-[#003D30] text-[#00D69A] hover:bg-[#003D30]/30 transition-colors text-xs font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none"
               data-testid="tablet-open-drawer-button"
             >
               <Menu className="h-3.5 w-3.5" />
@@ -305,8 +307,8 @@ export function WorkspaceLayout({
             minSize={12}
             maxSize={28}
             collapsible={true}
-            onCollapse={() => setIsSidebarCollapsed(true)}
-            onExpand={() => setIsSidebarCollapsed(false)}
+            onCollapse={() => setSidebarCollapsed(true)}
+            onExpand={() => setSidebarCollapsed(false)}
             className="flex flex-col overflow-hidden"
           >
             {sidebarContent}
@@ -336,8 +338,8 @@ export function WorkspaceLayout({
             minSize={20}
             maxSize={60}
             collapsible={true}
-            onCollapse={() => setIsPdfCollapsed(true)}
-            onExpand={() => setIsPdfCollapsed(false)}
+            onCollapse={() => setPdfCollapsed(true)}
+            onExpand={() => setPdfCollapsed(false)}
             className="flex flex-col overflow-hidden"
           >
             {pdfContent}
@@ -347,4 +349,3 @@ export function WorkspaceLayout({
     </div>
   );
 }
-

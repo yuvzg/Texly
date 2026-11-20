@@ -2,17 +2,11 @@
 
 import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   ArrowLeft,
   ChevronRight,
-  PanelLeft,
-  PanelLeftClose,
-  PanelRight,
-  PanelRightClose,
-  Sparkles,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { ProtectedRoute } from '@/components/auth/route-guards';
 import { CompileToolbar } from '@/components/editor/compile-toolbar';
 import { SaveStatusIndicator } from '@/components/editor/save-status-indicator';
@@ -32,6 +26,7 @@ import { useEditorStore } from '@/stores/editor.store';
 import { useProjectFiles, useSetMainFile } from '@/hooks/use-files';
 import { fetchProject, updateProject } from '@/lib/projects';
 import { fetchCompilationPdf } from '@/lib/compilations';
+import { useWorkspacePreferences } from '@/hooks/use-workspace-preferences';
 import type {
   ProjectDTO,
   CompilationDTO,
@@ -44,9 +39,22 @@ import type {
 const DEFAULT_DEMO_PROJECT_ID = '01931a00-0000-7000-8000-000000000003';
 
 function WorkspaceContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const projectId = searchParams.get('projectId') || DEFAULT_DEMO_PROJECT_ID;
+  const queryProjectId = searchParams.get('projectId');
+  const projectId = queryProjectId || DEFAULT_DEMO_PROJECT_ID;
+
   const [project, setProject] = useState<ProjectDTO | null>(null);
+
+  // Layout and view preferences
+  const { preferences, setSidebarTab, setLastProjectId } = useWorkspacePreferences();
+
+  // Remember current project ID in preferences
+  useEffect(() => {
+    if (projectId) {
+      setLastProjectId(projectId);
+    }
+  }, [projectId, setLastProjectId]);
 
   // Editor handle
   const editorHandleRef = useRef<CodeMirrorEditorHandle>(null);
@@ -100,7 +108,7 @@ function WorkspaceContent() {
     }
   }, [filesData, tabs.length, openTab]);
 
-  // Fetch project settings on mount
+  // Fetch project settings on mount or when projectId changes
   useEffect(() => {
     let isMounted = true;
     if (projectId) {
@@ -114,6 +122,17 @@ function WorkspaceContent() {
       isMounted = false;
     };
   }, [projectId]);
+
+  // Project switching handler (resets tabs to avoid stale content across projects)
+  const handleSelectProject = useCallback(
+    (newProjectId: string) => {
+      if (newProjectId === projectId) return;
+      useEditorStore.getState().reset();
+      setLastProjectId(newProjectId);
+      router.push(`/workspace?projectId=${newProjectId}`);
+    },
+    [projectId, router, setLastProjectId],
+  );
 
   // Document autosave & conflict resolution
   const [isConflictModalOpen, setIsConflictModalOpen] = useState(false);
@@ -276,8 +295,9 @@ function WorkspaceContent() {
       <div className="flex items-center gap-2 sm:gap-3">
         <Link
           href="/dashboard"
-          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-[#00D69A] p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-[#003D30]/40 transition-colors"
+          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-[#00D69A] p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-[#003D30]/40 transition-colors focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none"
           title="Back to Dashboard"
+          aria-label="Back to Dashboard"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
@@ -340,6 +360,9 @@ function WorkspaceContent() {
             projectName={project?.name || 'Project'}
             documentContent={content}
             onNavigateToLine={handleNavigateToProblem}
+            onSelectProject={handleSelectProject}
+            activeTab={preferences.sidebarTab}
+            onTabChange={setSidebarTab}
           />
         }
         editorContent={
@@ -382,6 +405,8 @@ function WorkspaceContent() {
           <AiPanel
             isExpanded={true}
             onToggleExpand={() => {}}
+            activeDocumentPath={document?.path || activeTab?.path || 'main.tex'}
+            activeDocumentRevision={document?.revision || 1}
             className="h-full"
           />
         }
