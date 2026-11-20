@@ -11,6 +11,7 @@ import {
   type CodeEditorHandle,
 } from '@/features/editor/components/CodeEditor';
 import type { DocumentStats } from '@/features/editor/services/editor-service';
+import type { TransactionOrigin } from '@/features/editor';
 import { DraftRecoveryBanner } from '@/components/editor/draft-recovery-banner';
 import { ToolsPanel, type ToolsPanelTab } from '@/components/editor/tools-panel';
 import { AiPanel } from '@/components/editor/ai-panel';
@@ -35,7 +36,7 @@ export interface EditorColumnProps {
     revision: number;
   } | null | undefined;
   content: string;
-  onContentChange: (newContent: string) => void;
+  onContentChange: (newContent: string, origin?: TransactionOrigin) => void;
   status: SaveStatus;
   errorMessage?: string | null | undefined;
   lastSavedAt?: Date | null | undefined;

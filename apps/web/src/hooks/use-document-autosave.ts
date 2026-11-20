@@ -9,6 +9,7 @@ import {
   type DocumentDraft,
 } from '@/lib/draft-storage';
 import { useEditorStore, type DocumentSaveStatus, type DocumentConflictData } from '@/stores/editor.store';
+import type { TransactionOrigin } from '@/features/editor';
 
 export type SaveStatus =
   | DocumentSaveStatus
@@ -239,14 +240,29 @@ export function useDocumentAutosave({
     }
   }, [projectId, status, updateStatus, clearTimers, onSaveSuccess, onSaveConflict, onSaveError, setStoreConflict]);
 
-  // Set content handler (called on user typing)
+  // Set content handler (called on user typing or programmatic update)
   const setContent = useCallback(
-    (newContent: string) => {
+    (newContent: string, origin: TransactionOrigin = 'user') => {
       contentRef.current = newContent;
       setContentState(newContent);
 
       const docId = documentIdRef.current;
       if (!docId) return;
+
+      // Programmatic or server-sync updates should update content without marking dirty
+      if (origin === 'server-sync' || origin === 'programmatic') {
+        if (origin === 'server-sync') {
+          lastSavedContentRef.current = newContent;
+          clearTimers();
+          updateStatus('CLEAN');
+        }
+        return;
+      }
+
+      // If origin is 'ai-review', changes are reviewed before triggering autosave
+      if (origin === 'ai-review') {
+        return;
+      }
 
       if (newContent !== lastSavedContentRef.current) {
         updateStatus('DIRTY');

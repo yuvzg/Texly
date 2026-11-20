@@ -10,6 +10,11 @@ import {
   type DocumentStats,
 } from '../services/editor-service';
 import { dispatchDiagnostics } from '../extensions/diagnostics';
+import {
+  transactionOriginAnnotation,
+  getTransactionOrigin,
+  type TransactionOrigin,
+} from '../extensions/transaction-annotations';
 import { useEditorStore } from '../stores/editor-slice';
 
 export interface UseEditorControllerOptions {
@@ -18,7 +23,7 @@ export interface UseEditorControllerOptions {
   readOnly?: boolean | undefined;
   lineWrapping?: boolean | undefined;
   diagnostics?: CompilationDiagnostic[] | undefined;
-  onChange?: ((content: string) => void) | undefined;
+  onChange?: ((content: string, origin: TransactionOrigin) => void) | undefined;
   onSave?: (() => void) | undefined;
   onCompile?: (() => void) | undefined;
   onCursorChange?: ((pos: { line: number; ch: number }) => void) | undefined;
@@ -31,6 +36,7 @@ export interface EditorControllerHandle {
   getView: () => EditorView | null;
   cursorPos: { line: number; ch: number };
   stats: DocumentStats;
+  setContent: (newContent: string, origin?: TransactionOrigin) => void;
 }
 
 export function useEditorController(
@@ -99,7 +105,8 @@ export function useEditorController(
     const updateListener = EditorView.updateListener.of((update) => {
       if (update.docChanged) {
         const text = update.state.doc.toString();
-        onChangeRef.current?.(text);
+        const origin = getTransactionOrigin(update.transactions);
+        onChangeRef.current?.(text, origin);
 
         // Recalculate stats
         const sel = update.state.sliceDoc(
@@ -240,6 +247,7 @@ export function useEditorController(
         // Replace document while preserving cursor position where possible
         view.dispatch({
           changes: { from: 0, to: currentDoc.length, insert: initialValue },
+          annotations: transactionOriginAnnotation.of('server-sync'),
         });
         setStats(calculateDocumentStats(initialValue));
       }
@@ -295,6 +303,22 @@ export function useEditorController(
     viewRef.current?.focus();
   }, []);
 
+  const setContent = useCallback(
+    (newContent: string, origin: TransactionOrigin = 'programmatic') => {
+      const view = viewRef.current;
+      if (!view) return;
+      const currentDoc = view.state.doc.toString();
+      if (newContent !== currentDoc) {
+        view.dispatch({
+          changes: { from: 0, to: currentDoc.length, insert: newContent },
+          annotations: transactionOriginAnnotation.of(origin),
+        });
+        setStats(calculateDocumentStats(newContent));
+      }
+    },
+    [],
+  );
+
   const getView = useCallback(() => viewRef.current, []);
 
   return {
@@ -303,5 +327,6 @@ export function useEditorController(
     getView,
     cursorPos,
     stats,
+    setContent,
   };
 }

@@ -11,6 +11,7 @@ import {
   Heading3,
 } from 'lucide-react';
 import { parseLatexOutline } from '@/lib/latex-outline';
+import { useDocumentOutline } from '@/features/editor/outline/use-document-outline';
 import { cn } from '@/lib/utils';
 
 export interface DocumentOutlineProps {
@@ -30,9 +31,7 @@ export function DocumentOutline({
 }: DocumentOutlineProps) {
   const [isSectionOpen, setIsSectionOpen] = useState(defaultExpanded);
 
-  const items = useMemo(() => {
-    return parseLatexOutline(content);
-  }, [content]);
+  const items = useDocumentOutline(content, { debounceMs: 150 });
 
   const renderIcon = (level: number) => {
     switch (level) {

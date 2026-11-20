@@ -7,13 +7,14 @@ import {
   useEditorController,
   type EditorControllerHandle,
 } from '../hooks/useEditorController';
+import type { TransactionOrigin } from '../extensions/transaction-annotations';
 import type { DocumentStats } from '../services/editor-service';
 import { cn } from '@/lib/utils';
 
 export interface CodeEditorProps {
   fileId?: string | null | undefined;
   value: string;
-  onChange?: ((val: string) => void) | undefined;
+  onChange?: ((val: string, origin: TransactionOrigin) => void) | undefined;
   diagnostics?: CompilationDiagnostic[] | undefined;
   readOnly?: boolean | undefined;
   lineWrapping?: boolean | undefined;
@@ -31,6 +32,7 @@ export interface CodeEditorHandle {
   getView: () => EditorView | null;
   getCursorPos: () => { line: number; ch: number };
   getStats: () => DocumentStats;
+  setContent: (newContent: string, origin?: TransactionOrigin) => void;
 }
 
 export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
@@ -72,6 +74,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         getView: controller.getView,
         getCursorPos: () => controller.cursorPos,
         getStats: () => controller.stats,
+        setContent: controller.setContent,
       }),
       [controller],
     );
