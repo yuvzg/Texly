@@ -27,21 +27,21 @@ export interface ToolsPanelProps {
   onToggleOpen: () => void;
   activeTab: ToolsPanelTab;
   onSelectTab: (tab: ToolsPanelTab) => void;
-  diagnostics?: CompilationDiagnostic[];
-  logData?: CompilationLogDTO | null;
-  isLoadingLog?: boolean;
-  onNavigateToLine?: (line: number, file?: string) => void;
+  diagnostics?: CompilationDiagnostic[] | undefined;
+  logData?: CompilationLogDTO | null | undefined;
+  isLoadingLog?: boolean | undefined;
+  onNavigateToLine?: ((line: number, file?: string) => void) | undefined;
   // Settings
-  currentEngine?: Engine;
-  currentBibTool?: BibTool;
-  autoCompileEnabled?: boolean;
-  mainFileName?: string;
-  onUpdateSettings?: (settings: {
+  currentEngine?: Engine | undefined;
+  currentBibTool?: BibTool | undefined;
+  autoCompileEnabled?: boolean | undefined;
+  mainFileName?: string | undefined;
+  onUpdateSettings?: ((settings: {
     engine?: Engine;
     bibTool?: BibTool;
     autoCompile?: boolean;
-  }) => Promise<void>;
-  className?: string;
+  }) => Promise<void>) | undefined;
+  className?: string | undefined;
 }
 
 export function ToolsPanel({

@@ -10,12 +10,12 @@ import { Loader2 } from 'lucide-react';
 
 export interface PdfViewerProps {
   pdfUrl: string | null;
-  compilation?: CompilationDTO | null;
-  isCompiling?: boolean;
-  onCompile?: () => void;
-  onViewLog?: () => void;
-  projectName?: string;
-  className?: string;
+  compilation?: CompilationDTO | null | undefined;
+  isCompiling?: boolean | undefined;
+  onCompile?: (() => void) | undefined;
+  onViewLog?: (() => void) | undefined;
+  projectName?: string | undefined;
+  className?: string | undefined;
 }
 
 export function PdfViewer({
