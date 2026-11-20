@@ -4,13 +4,14 @@ import React, { useRef, useState } from 'react';
 import type { ImperativePanelHandle } from 'react-resizable-panels';
 import { Code2, Loader2 } from 'lucide-react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
-import { DocumentTabs } from '@/components/editor/document-tabs';
-import { DraftRecoveryBanner } from '@/components/editor/draft-recovery-banner';
-import { SaveStatusIndicator } from '@/components/editor/save-status-indicator';
+import { EditorTabs } from '@/features/editor/components/EditorTabs';
+import { EditorStatusBar } from '@/features/editor/components/EditorStatusBar';
 import {
-  CodeMirrorEditor,
-  type CodeMirrorEditorHandle,
-} from '@/components/editor/codemirror-editor';
+  CodeEditor,
+  type CodeEditorHandle,
+} from '@/features/editor/components/CodeEditor';
+import type { DocumentStats } from '@/features/editor/services/editor-service';
+import { DraftRecoveryBanner } from '@/components/editor/draft-recovery-banner';
 import { ToolsPanel, type ToolsPanelTab } from '@/components/editor/tools-panel';
 import { AiPanel } from '@/components/editor/ai-panel';
 import type { DocumentTab } from '@/stores/editor.store';
@@ -61,7 +62,7 @@ export interface EditorColumnProps {
     bibTool?: BibTool | undefined;
     autoCompile?: boolean | undefined;
   }) => Promise<void>) | undefined;
-  editorHandleRef?: React.RefObject<CodeMirrorEditorHandle | null> | undefined;
+  editorHandleRef?: React.RefObject<CodeEditorHandle | null> | undefined;
   className?: string | undefined;
 }
 
@@ -97,6 +98,8 @@ export function EditorColumn({
   className = '',
 }: EditorColumnProps) {
   const [isAiExpanded, setIsAiExpanded] = useState(false);
+  const [cursorPos, setCursorPos] = useState({ line: 1, ch: 1 });
+  const [stats, setStats] = useState<DocumentStats | undefined>(undefined);
   const aiPanelRef = useRef<ImperativePanelHandle>(null);
 
   const toggleAiExpanded = () => {
@@ -118,7 +121,7 @@ export function EditorColumn({
           className="flex flex-col overflow-hidden"
         >
           {/* Document Tabs */}
-          <DocumentTabs mainFileId={mainFileId} onSetMainFile={onSetMainFile} />
+          <EditorTabs mainFileId={mainFileId} onSetMainFile={onSetMainFile} />
 
           {/* Local Crash Recovery Draft Banner */}
           {unrecoveredDraft && (
@@ -130,32 +133,20 @@ export function EditorColumn({
           )}
 
           {/* Editor Subheader / Status Bar */}
-          <div
-            className="h-9 border-b border-[#003D30]/40 px-3 sm:px-4 flex items-center justify-between text-xs text-zinc-400 bg-[#0A120E] shrink-0 select-none"
-            data-testid="editor-subheader"
-          >
-            <div className="flex items-center gap-2 truncate">
-              <Code2 className="h-3.5 w-3.5 text-[#00D69A] shrink-0" />
-              <span className="font-medium text-zinc-200 truncate">
-                {activeTab?.path || document?.path || 'main.tex'}
-              </span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <SaveStatusIndicator
-                status={status}
-                errorMessage={errorMessage ?? null}
-                lastSavedAt={lastSavedAt ?? null}
-                onRetry={() => {
-                  if (onFlushSave) void onFlushSave();
-                }}
-                {...(onReloadDocument ? { onReload: onReloadDocument } : {})}
-                {...(onResolveConflict ? { onResolveConflict } : {})}
-              />
-              <span className="text-[11px] text-zinc-500 font-mono hidden sm:inline">
-                {document ? `Rev ${document.revision} • LaTeX • UTF-8` : 'LaTeX • UTF-8'}
-              </span>
-            </div>
-          </div>
+          <EditorStatusBar
+            path={activeTab?.path || document?.path || 'main.tex'}
+            revision={document?.revision}
+            cursorPos={cursorPos}
+            stats={stats}
+            status={status}
+            errorMessage={errorMessage}
+            lastSavedAt={lastSavedAt}
+            onRetry={() => {
+              if (onFlushSave) void onFlushSave();
+            }}
+            {...(onReloadDocument ? { onReload: onReloadDocument } : {})}
+            {...(onResolveConflict ? { onResolveConflict } : {})}
+          />
 
           {/* CodeMirror LaTeX Editor Viewport */}
           <div className="flex-1 overflow-hidden relative bg-[#050807]">
@@ -164,12 +155,15 @@ export function EditorColumn({
                 <Loader2 className="h-6 w-6 animate-spin text-[#00D69A]" />
               </div>
             ) : (
-              <CodeMirrorEditor
+              <CodeEditor
                 {...(editorHandleRef ? { ref: editorHandleRef } : {})}
+                fileId={activeTab?.fileId || document?.id}
                 value={content}
                 onChange={onContentChange}
                 diagnostics={diagnostics}
                 onCompile={onCompile}
+                onCursorChange={setCursorPos}
+                onStatsChange={setStats}
                 className="w-full h-full"
               />
             )}
