@@ -1,18 +1,17 @@
-export interface LLMMessage {
-  role: 'system' | 'user' | 'assistant';
-  content: string;
-}
+/**
+ * @texly/llm
+ * Reusable, provider-independent library for structured LLM outputs,
+ * safe LaTeX document edit operations, context budgeting, and reliability utilities.
+ */
 
-export interface LLMResponse {
-  content: string;
-  usage?: {
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-  };
-}
-
-export interface LLMProvider {
-  id: string;
-  generateText(messages: readonly LLMMessage[]): Promise<LLMResponse>;
-}
+export * from './errors/index.js';
+export * from './schemas/index.js';
+export * from './edits/index.js';
+export * from './prompts/index.js';
+export * from './context/index.js';
+export * from './retry/index.js';
+export * from './circuit-breaker/index.js';
+export * from './usage/index.js';
+export * from './models/index.js';
+export * from './providers/index.js';
+export * from './testing/index.js';

@@ -265,3 +265,4 @@ See Section~\\ref{sec:intro}.
     expect(issueXe?.severity).toBe('warning');
   });
 });
+

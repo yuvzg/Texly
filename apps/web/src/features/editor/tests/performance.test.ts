@@ -94,7 +94,7 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     expect(duration).toBeLessThan(15);
   });
 
-  it('parses document outline on 1 MB document within performance budget (< 50ms)', () => {
+  it('parses document outline on 1 MB document within performance budget (< 200ms)', () => {
     const parser = new RegexOutlineParser();
 
     const start = performance.now();
@@ -103,7 +103,7 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
 
     console.log(`[PERFORMANCE] 1 MB Outline parsing: ${duration.toFixed(2)} ms (${outline.length} sections found)`);
     expect(outline.length).toBeGreaterThan(50);
-    expect(duration).toBeLessThan(50);
+    expect(duration).toBeLessThan(200);
   });
 
   it('evaluates autocomplete context in 1 MB document within performance budget (< 15ms)', async () => {

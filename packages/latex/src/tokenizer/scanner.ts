@@ -1,4 +1,4 @@
-import type { Token, Position, TokenType } from '../types/tokens.js';
+import type { Token, Position } from '../types/tokens.js';
 
 export interface TokenizeOptions {
   includeWhitespace?: boolean | undefined;

@@ -172,7 +172,7 @@ export function parsePreamble(content: string): PreambleAnalysis {
 
   // 4. Find macros
   const macroRegex =
-    /\\(newcommand|renewcommand|def|DeclareRobustCommand)\*?\s*(\\[a-zA-Z]+|\{[^\}]+\})(?:\[(\d+)\])?/g;
+    /\\(newcommand|renewcommand|def|DeclareRobustCommand)\*?\s*(\\[a-zA-Z]+|\{[^}]+\})(?:\[(\d+)\])?/g;
   while ((match = macroRegex.exec(preambleContent)) !== null) {
     const cmdOffset = match.index;
     const lastNewline = preambleContent.lastIndexOf('\n', cmdOffset);

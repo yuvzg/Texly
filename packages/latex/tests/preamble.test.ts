@@ -61,3 +61,4 @@ Body
     expect(clashIssue?.package).toBe('color');
   });
 });
+

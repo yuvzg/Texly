@@ -108,7 +108,7 @@ export function parseBibtex(content: string): BibEntry[] {
       }
 
       let fieldName = '';
-      while (idx < len && /[a-zA-Z0-9_\-]/.test(content.charAt(idx))) {
+      while (idx < len && /[a-zA-Z0-9_-]/.test(content.charAt(idx))) {
         fieldName += content.charAt(idx);
         idx++;
       }

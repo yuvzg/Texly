@@ -30,3 +30,4 @@ export interface Token {
   line: number; // 1-based line number
   column: number; // 1-based column number
 }
+

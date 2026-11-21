@@ -174,8 +174,8 @@ export class LatexAstParser {
       const isBracket = openMathToken.value === '\\[';
       const isParen = openMathToken.value === '\\(';
 
-      let rawMath = '';
-      const children = this.parseNodesUntil((t) => {
+      const rawMath = '';
+      const _children = this.parseNodesUntil((t) => {
         if (isBracket) return t.value === '\\]';
         if (isParen) return t.value === '\\)';
         if (isDisplay) return t.value === '$$';

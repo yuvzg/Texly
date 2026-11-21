@@ -80,3 +80,4 @@ Methods text.
     expect(items[0]?.title).toBe('Visible Section');
   });
 });
+

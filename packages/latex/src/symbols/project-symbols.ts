@@ -60,7 +60,7 @@ export function extractProjectSymbols(
   }
 
   if (bibFiles) {
-    for (const [bibPath, bibContent] of Object.entries(bibFiles)) {
+    for (const [_bibPath, bibContent] of Object.entries(bibFiles)) {
       const bibEntries = parseBibtex(bibContent);
       for (const entry of bibEntries) {
         bibKeys.add(entry.key);

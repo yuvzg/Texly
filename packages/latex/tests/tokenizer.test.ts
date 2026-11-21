@@ -58,3 +58,4 @@ describe('LaTeX Tokenizer / Scanner', () => {
     expect(alphaToken?.column).toBe(1);
   });
 });
+

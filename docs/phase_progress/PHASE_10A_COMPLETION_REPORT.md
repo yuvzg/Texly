@@ -150,3 +150,4 @@ All public components are exported through `packages/latex/src/index.ts` and com
 - `findCommand`, `findEnvironment`, `searchCatalog`, `getKnownCommands`, `getKnownEnvironments`
 - `validateProposal`, `ALL_VALIDATORS`, and individual validators `validateBraceBalance` through `validateEngineCoherence`
 - Complete TypeScript type definitions
+

@@ -27,3 +27,4 @@ export const validateMassDeletion: ValidatorFn = (input) => {
 
   return issues;
 };
+

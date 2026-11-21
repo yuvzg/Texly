@@ -282,3 +282,4 @@ export function parseLatexLog(rawLog: string, options: ParseLogOptions = {}): Pa
     pageCount,
   };
 }
+

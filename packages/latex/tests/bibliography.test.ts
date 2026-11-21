@@ -56,3 +56,4 @@ describe('BibTeX Parser', () => {
     expect(entries[0]?.key).toBe('test');
   });
 });
+
