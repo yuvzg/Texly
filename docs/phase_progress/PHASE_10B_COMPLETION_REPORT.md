@@ -112,3 +112,4 @@ The test suite is located in `packages/llm/tests/`:
 - **TypeScript:** Strict typecheck passing cleanly across `@texly/llm` and all packages.
 - **Deferred to Phase 15:** Production vendor SDKs (Anthropic, OpenAI, Google Gemini), API key persistence, and network transport routes.
 - **Deferred to Phase 17:** AI approval review UI and multi-hunk diff navigation controls.
+

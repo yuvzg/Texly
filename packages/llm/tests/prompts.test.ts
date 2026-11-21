@@ -48,3 +48,4 @@ describe('Versioned Prompt Builder', () => {
     expect(prompt.userPrompt).toContain('<instruction>\nAdd an abstract before the introduction.\n</instruction>');
   });
 });
+

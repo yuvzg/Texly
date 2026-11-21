@@ -116,3 +116,4 @@ Section C content.
     expect(result.proposedContent).toContain('$E^2 = (mc^2)^2 + (pc)^2$');
   });
 });
+

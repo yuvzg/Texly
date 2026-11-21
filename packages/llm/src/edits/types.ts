@@ -47,3 +47,4 @@ export interface ApplyEditsResult {
   diffStats: DiffStats;
   errors?: LLMAnchorError[] | undefined;
 }
+

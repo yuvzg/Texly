@@ -31,3 +31,4 @@ export interface LLMProvider {
 
   normalizeError(error: unknown): LLMError;
 }
+

@@ -44,3 +44,4 @@ export function createTokenUsage(
     ...(costMicroUsd !== undefined ? { costMicroUsd } : {}),
   };
 }
+

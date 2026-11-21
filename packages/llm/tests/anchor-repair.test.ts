@@ -61,3 +61,4 @@ Second line of methods.
     expect(MAX_REPAIR_ATTEMPTS).toBe(1);
   });
 });
+

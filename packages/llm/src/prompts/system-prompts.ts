@@ -33,3 +33,4 @@ export function getSystemPrompt(version: PromptVersion = 'v1'): string {
   }
   return prompt;
 }
+

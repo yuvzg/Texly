@@ -43,3 +43,4 @@ export interface ContextBudgetAllocationResult {
   attachments?: ContextItem[] | undefined;
   truncations: TruncationDecision[];
 }
+
