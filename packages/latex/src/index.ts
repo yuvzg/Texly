@@ -1,25 +1,17 @@
-import { parseLatexLog, type ParseLogResult, type ParseLogOptions } from './log-parser.js';
-import type { CompilationDiagnostic } from '@texly/shared';
+/**
+ * @texly/latex
+ * Reusable, pure TypeScript library for LaTeX processing, scanning, AST parsing,
+ * outline extraction, symbol resolution, compilation diagnostics, and AI safety validators (V1–V13).
+ */
 
-export { parseLatexLog, type ParseLogResult, type ParseLogOptions };
-export type { CompilationDiagnostic };
-
-export interface LatexDiagnostic {
-  file: string;
-  line: number;
-  message: string;
-  severity: 'error' | 'warning' | 'info';
-}
-
-export function parseLatexErrors(rawLog: string): LatexDiagnostic[] {
-  if (!rawLog) {
-    return [];
-  }
-  const { diagnostics } = parseLatexLog(rawLog);
-  return diagnostics.map((d) => ({
-    file: d.file,
-    line: d.line,
-    message: d.message,
-    severity: d.level,
-  }));
-}
+export * from './types/index.js';
+export * from './tokenizer/index.js';
+export * from './parser/index.js';
+export * from './sanitizers/index.js';
+export * from './outline/index.js';
+export * from './symbols/index.js';
+export * from './preamble/index.js';
+export * from './bibliography/index.js';
+export * from './diagnostics/index.js';
+export * from './catalog/index.js';
+export * from './validators/index.js';
