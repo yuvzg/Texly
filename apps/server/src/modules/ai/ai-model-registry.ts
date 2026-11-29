@@ -14,8 +14,37 @@ export interface ModelRegistryEntry {
   fallbackModel?: string | undefined;
 }
 
+export const DEFAULT_OPENROUTER_MODEL_ID = 'nvidia/nemotron-3-ultra:free';
+export const DEFAULT_OPENROUTER_MODEL_SPEC = `openrouter:${DEFAULT_OPENROUTER_MODEL_ID}`;
+
 export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
   // OpenRouter models
+  {
+    providerId: 'openrouter',
+    modelId: DEFAULT_OPENROUTER_MODEL_ID,
+    displayName: 'NVIDIA Nemotron 3 Ultra (Free, OpenRouter)',
+    contextWindow: 131_072,
+    maxOutputTokens: 8_192,
+    inputMicroUsdPerMillion: 0,
+    outputMicroUsdPerMillion: 0,
+    supportsStructuredOutput: false,
+    supportsJsonMode: true,
+    enabled: true,
+    fallbackModel: 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free',
+  },
+  {
+    providerId: 'openrouter',
+    modelId: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    displayName: 'NVIDIA Nemotron 3 Ultra 550B (Free, OpenRouter)',
+    contextWindow: 131_072,
+    maxOutputTokens: 8_192,
+    inputMicroUsdPerMillion: 0,
+    outputMicroUsdPerMillion: 0,
+    supportsStructuredOutput: false,
+    supportsJsonMode: true,
+    enabled: true,
+    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+  },
   {
     providerId: 'openrouter',
     modelId: 'openai/gpt-4o',
@@ -185,7 +214,8 @@ export function parseModelSpec(
   defaultProviderId = 'openai',
 ): { providerId: string; modelId: string } {
   const colonIdx = modelSpec.indexOf(':');
-  if (colonIdx === -1) {
+  // Model IDs like "nvidia/nemotron-3-ultra:free" contain "/" before ":"; provider IDs never contain "/".
+  if (colonIdx === -1 || modelSpec.slice(0, colonIdx).includes('/')) {
     return { providerId: defaultProviderId, modelId: modelSpec };
   }
   return {
@@ -225,7 +255,10 @@ export function getModelRegistryEntry(
     return MODEL_INDEX.get(`${providerId}:${modelSpecOrId}`);
   }
   if (modelSpecOrId.includes(':')) {
-    return MODEL_INDEX.get(modelSpecOrId);
+    const exact = MODEL_INDEX.get(modelSpecOrId);
+    if (exact) {
+      return exact;
+    }
   }
   return APPROVED_MODEL_REGISTRY.find((entry) => entry.modelId === modelSpecOrId);
 }

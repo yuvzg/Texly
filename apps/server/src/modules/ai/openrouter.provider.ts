@@ -199,9 +199,13 @@ export class OpenRouterProvider implements LLMProvider {
         );
       }
 
+      const trimmed = rawText.trim();
+      const fenceMatch = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/i.exec(trimmed);
+      const jsonCandidate = fenceMatch?.[1]?.trim() ?? trimmed;
+
       let parsedJson: unknown;
       try {
-        parsedJson = JSON.parse(rawText);
+        parsedJson = JSON.parse(jsonCandidate);
       } catch (parseErr) {
         throw new LLMInvalidStructuredOutputError(
           `OpenRouter returned invalid JSON for model '${request.modelId}': ${

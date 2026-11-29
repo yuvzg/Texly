@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Sparkles,
   Paperclip,
@@ -17,9 +17,24 @@ import {
   AlertCircle,
   FileCode,
   X,
+  Loader2,
+  GitCompare,
+  History,
+  Ban,
+  AlertTriangle,
 } from 'lucide-react';
+import type {
+  AIScope,
+  CompilationDiagnostic,
+  DocumentDTO,
+  ProposalDTO,
+} from '@texly/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAIAssistant } from '@/hooks/use-ai-assistant';
+import type { SaveStatus } from '@/hooks/use-document-autosave';
+import type { CodeMirrorEditorHandle } from './codemirror-editor';
+import { AiDiffReview } from './ai-diff-review';
 
 export interface AiPanelProps {
   isExpanded: boolean;
@@ -29,16 +44,31 @@ export interface AiPanelProps {
   activeDocumentPath?: string | undefined;
   activeDocumentRevision?: number | undefined;
   onSendMessage?: ((text: string) => void) | undefined;
+  // Phase 17 workspace integration props
+  projectId?: string | undefined;
+  document?: DocumentDTO | null | undefined;
+  saveStatus?: SaveStatus | undefined;
+  onFlushSave?: (() => Promise<void>) | undefined;
+  onReloadDocument?: (() => Promise<void>) | undefined;
+  onNavigateToLine?: ((line: number) => void) | undefined;
+  editorHandleRef?: React.RefObject<CodeMirrorEditorHandle | null> | undefined;
+  diagnostics?: CompilationDiagnostic[] | undefined;
 }
 
-const AI_MODELS = [
+interface UiModelOption {
+  id: string;
+  name: string;
+  tag: string;
+}
+
+const FALLBACK_AI_MODELS: readonly UiModelOption[] = [
   { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet', tag: 'Fast & Precise' },
   { id: 'gpt-4o', name: 'GPT-4o', tag: 'Balanced' },
   { id: 'gemini-1-5-pro', name: 'Gemini 1.5 Pro', tag: 'Long Context' },
-] as const;
+];
 
-type AiModel = (typeof AI_MODELS)[number];
-const DEFAULT_MODEL: AiModel = AI_MODELS[0];
+type ContextScopeKind = 'file' | 'selection' | 'section';
+type PanelTab = 'assistant' | 'history';
 
 interface MessageItem {
   id: string;
@@ -46,6 +76,49 @@ interface MessageItem {
   content: string;
   timestamp: string;
   statusNote?: string | undefined;
+}
+
+function extractCurrentSectionHeading(text: string, offset: number): string[] | null {
+  const slice = text.slice(0, Math.max(0, offset));
+  const regex = /\\(sub)*section\*?\{([^}]*)\}/g;
+  let lastSection: string | null = null;
+  let lastSubsection: string | null = null;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(slice)) !== null) {
+    const full = match[0];
+    const title = match[2]?.trim();
+    if (!title) continue;
+    if (full.startsWith('\\section')) {
+      lastSection = title;
+      lastSubsection = null;
+    } else if (full.startsWith('\\subsection')) {
+      lastSubsection = title;
+    }
+  }
+  if (lastSection && lastSubsection) return [lastSection, lastSubsection];
+  if (lastSection) return [lastSection];
+  if (lastSubsection) return [lastSubsection];
+  return null;
+}
+
+function getStatusBadgeStyle(status: ProposalDTO['status']): string {
+  switch (status) {
+    case 'QUEUED':
+    case 'GENERATING':
+      return 'bg-amber-950/60 text-amber-300 border-amber-700/50';
+    case 'PENDING':
+      return 'bg-[#003D30] text-[#00D69A] border-[#00D69A]/40';
+    case 'ACCEPTED':
+      return 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50';
+    case 'REJECTED':
+    case 'CANCELLED':
+    case 'EXPIRED':
+      return 'bg-zinc-900 text-zinc-400 border-zinc-700/60';
+    case 'FAILED':
+      return 'bg-red-950/60 text-red-300 border-red-700/50';
+    default:
+      return 'bg-zinc-900 text-zinc-400 border-zinc-700/60';
+  }
 }
 
 export function AiPanel({
@@ -56,10 +129,57 @@ export function AiPanel({
   activeDocumentPath = 'main.tex',
   activeDocumentRevision = 1,
   onSendMessage,
+  projectId,
+  document,
+  saveStatus,
+  onFlushSave,
+  onReloadDocument,
+  onNavigateToLine,
+  editorHandleRef,
+  diagnostics = [],
 }: AiPanelProps) {
-  const [selectedModel, setSelectedModel] = useState<AiModel>(DEFAULT_MODEL);
+  const isBackendConnected = Boolean(projectId && document?.id);
+
+  const ai = useAIAssistant({
+    projectId,
+    document,
+    saveStatus,
+    onFlushSave,
+    onReloadDocument,
+  });
+
+  const modelOptions: readonly UiModelOption[] = useMemo(() => {
+    const available = ai.models.filter((m) => m.available);
+    if (available.length > 0) {
+      return available.map((m) => ({
+        id: m.spec,
+        name: m.displayName.replace(/\s*\(OpenRouter\)$/, ''),
+        tag: m.providerId,
+      }));
+    }
+    return FALLBACK_AI_MODELS;
+  }, [ai.models]);
+
+  const [selectedModelId, setSelectedModelId] = useState<string>(FALLBACK_AI_MODELS[0]!.id);
+  const selectedModel =
+    modelOptions.find((m) => m.id === selectedModelId) ?? modelOptions[0] ?? FALLBACK_AI_MODELS[0]!;
+
+  // Automatically pick first backend-available model when models load
+  useEffect(() => {
+    if (ai.models.length > 0 && !ai.models.some((m) => m.spec === selectedModelId)) {
+      const firstAvail = ai.models.find((m) => m.available) ?? ai.models[0];
+      if (firstAvail) {
+        setSelectedModelId(firstAvail.spec);
+      }
+    }
+  }, [ai.models, selectedModelId]);
+
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false);
   const [isContextPopoverOpen, setIsContextPopoverOpen] = useState(false);
+  const [scopeKind, setScopeKind] = useState<ContextScopeKind>('file');
+  const [includeCompileErrors, setIncludeCompileErrors] = useState(false);
+  const [activeTab, setActiveTab] = useState<PanelTab>('assistant');
+  const [isDiffModalOpen, setIsDiffModalOpen] = useState(false);
   const [inputPrompt, setInputPrompt] = useState('');
   const [isMicActive, setIsMicActive] = useState(false);
   const [messages, setMessages] = useState<MessageItem[]>([]);
@@ -83,7 +203,32 @@ export function AiPanel({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isExpanded, onToggleExpand]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const resolveScopeFromEditor = (): AIScope | null => {
+    if (scopeKind === 'file') {
+      return { kind: 'file' };
+    }
+    const view = editorHandleRef?.current?.getView();
+    if (!view) {
+      ai.setError('Editor is not ready to read selection or section context.');
+      return null;
+    }
+    const sel = view.state.selection.main;
+    if (scopeKind === 'selection') {
+      if (sel.empty) {
+        ai.setError('Select text in the editor before choosing Selected Text scope.');
+        return null;
+      }
+      return { kind: 'selection', from: sel.from, to: sel.to };
+    }
+    const headingPath = extractCurrentSectionHeading(view.state.doc.toString(), sel.head);
+    if (!headingPath) {
+      ai.setError('Place your cursor inside a \\section{...} to use Current Section scope.');
+      return null;
+    }
+    return { kind: 'section', headingPath };
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const prompt = inputPrompt.trim();
     if (!prompt) return;
@@ -95,20 +240,43 @@ export function AiPanel({
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     };
 
-    // Honest system note per Section 4 (no fake LLM simulations)
-    const assistantMsg: MessageItem = {
-      id: `asst-${Date.now() + 1}`,
-      role: 'assistant',
-      content: `Prompt received for context "${activeDocumentPath}" (Rev ${activeDocumentRevision}).`,
-      statusNote:
-        'AI edit-generation and user-controlled proposal review workflows will be available in the upcoming AI integration phase. No autonomous changes were made to your document.',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
+    if (!isBackendConnected) {
+      const assistantMsg: MessageItem = {
+        id: `asst-${Date.now() + 1}`,
+        role: 'assistant',
+        content: `Prompt received for context "${activeDocumentPath}" (Rev ${activeDocumentRevision}).`,
+        statusNote:
+          'AI edit-generation and user-controlled proposal review workflows will be available in the upcoming AI integration phase. No autonomous changes were made to your document.',
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
 
-    setMessages((prev) => [...prev, userMsg, assistantMsg]);
+      setMessages((prev) => [...prev, userMsg, assistantMsg]);
+      onSendMessage?.(prompt);
+      setInputPrompt('');
+      if (!isExpanded) onToggleExpand();
+      return;
+    }
+
+    const scope = resolveScopeFromEditor();
+    if (!scope) {
+      if (!isExpanded) onToggleExpand();
+      return;
+    }
+
     onSendMessage?.(prompt);
-    setInputPrompt('');
+    const created = await ai.submitRequest({
+      content: prompt,
+      mode: 'edit',
+      scope,
+      model: selectedModel.id,
+      includeCompileErrors,
+    });
 
+    if (created) {
+      setMessages((prev) => [...prev, userMsg]);
+      setInputPrompt('');
+      setActiveTab('assistant');
+    }
     if (!isExpanded) {
       onToggleExpand();
     }
@@ -121,6 +289,14 @@ export function AiPanel({
       onToggleExpand();
     }
   };
+
+  const displayRevision = document?.revision ?? activeDocumentRevision;
+  const displayPath = document?.path ?? activeDocumentPath;
+  const activeProposal = ai.activeProposal;
+  const isGenerating =
+    ai.isSubmitting ||
+    activeProposal?.status === 'QUEUED' ||
+    activeProposal?.status === 'GENERATING';
 
   return (
     <div
@@ -137,15 +313,49 @@ export function AiPanel({
           className="h-10 px-3 bg-[#0A120E] border-b border-[#003D30]/40 flex items-center justify-between text-xs shrink-0"
           data-testid="ai-panel-header"
         >
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-[#00D69A]" />
-            <span className="font-semibold text-zinc-200">Texly AI Assistant</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 font-mono">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="h-4 w-4 text-[#00D69A] shrink-0" />
+            <span className="font-semibold text-zinc-200 truncate">Texly AI Assistant</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 font-mono truncate max-w-[140px]">
               {selectedModel.name}
             </span>
           </div>
 
           <div className="flex items-center gap-1">
+            {isBackendConnected && (
+              <div className="flex items-center rounded border border-[#003D30]/60 bg-[#050807] p-0.5 mr-1">
+                <button
+                  type="button"
+                  data-testid="ai-tab-assistant"
+                  onClick={() => setActiveTab('assistant')}
+                  className={cn(
+                    'px-2 py-0.5 rounded text-[10px] transition-colors cursor-pointer',
+                    activeTab === 'assistant'
+                      ? 'bg-[#003D30] text-[#00D69A]'
+                      : 'text-zinc-400 hover:text-zinc-200',
+                  )}
+                >
+                  Assistant
+                </button>
+                <button
+                  type="button"
+                  data-testid="ai-tab-history"
+                  onClick={() => {
+                    setActiveTab('history');
+                    void ai.refreshProposals();
+                  }}
+                  className={cn(
+                    'px-2 py-0.5 rounded text-[10px] flex items-center gap-1 transition-colors cursor-pointer',
+                    activeTab === 'history'
+                      ? 'bg-[#003D30] text-[#00D69A]'
+                      : 'text-zinc-400 hover:text-zinc-200',
+                  )}
+                >
+                  <History className="h-3 w-3" />
+                  History ({ai.proposals.length})
+                </button>
+              </div>
+            )}
             <span className="text-[10px] text-zinc-500 font-mono mr-2 hidden sm:inline">
               Mod-J to close
             </span>
@@ -164,77 +374,280 @@ export function AiPanel({
         </div>
       )}
 
-      {/* Expanded Thread Body */}
+      {/* Expanded Thread / History Body */}
       {isExpanded && (
         <div
-          className="flex-1 overflow-y-auto p-4 space-y-4 text-xs scrollbar-thin"
+          className="flex-1 overflow-y-auto p-4 space-y-3 text-xs scrollbar-thin"
           data-testid="ai-thread-viewport"
         >
-          {/* Welcome / System Card */}
-          <div className="p-3 rounded-lg bg-[#0D1915] border border-[#003D30]/60 space-y-2">
-            <div className="flex items-center gap-2 text-[#00D69A] font-medium">
-              <Bot className="h-4 w-4" />
-              <span>How can I assist your LaTeX project today?</span>
-            </div>
-            <p className="text-zinc-400 text-[11px] leading-relaxed">
-              Ask questions about LaTeX syntax, request mathematical equation derivations, generate
-              formatted tables, or let me diagnose compilation errors.
-            </p>
-
-            {/* Quick Action Chips */}
-            <div className="pt-1 flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                onClick={() => handleQuickPrompt('Explain any errors in my latest compilation')}
-                className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
-              >
-                <HelpCircle className="h-3 w-3" /> Explain Errors
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickPrompt('Generate a clean LaTeX tabularx layout')}
-                className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
-              >
-                <Code className="h-3 w-3" /> Generate Table
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickPrompt('Add bibliography BibTeX entry')}
-                className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
-              >
-                <FileText className="h-3 w-3" /> BibTeX Template
-              </button>
-            </div>
-          </div>
-
-          {/* Rendered Conversation Messages */}
-          {messages.map((msg) => (
+          {/* Error / Conflict / Success Alerts */}
+          {ai.error && (
             <div
-              key={msg.id}
-              className={cn(
-                'flex flex-col gap-1 rounded-lg p-3 max-w-[85%] text-xs',
-                msg.role === 'user'
-                  ? 'ml-auto bg-[#003D30]/50 border border-[#00D69A]/30 text-zinc-100'
-                  : 'mr-auto bg-[#0A120E] border border-[#003D30]/60 text-zinc-300',
-              )}
-              data-testid={`ai-message-${msg.role}`}
+              role="alert"
+              data-testid="ai-error-banner"
+              className="p-2.5 rounded-md border border-red-800/60 bg-red-950/40 text-red-200 flex items-start justify-between gap-2"
             >
-              <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 font-mono mb-0.5">
-                <span className="flex items-center gap-1 font-semibold text-[#00D69A]">
-                  {msg.role === 'user' ? <User className="h-3 w-3" /> : <Bot className="h-3 w-3" />}
-                  {msg.role === 'user' ? 'You' : 'Texly AI'}
-                </span>
-                <span>{msg.timestamp}</span>
+              <div className="flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
+                <span>{ai.error}</span>
               </div>
-              <p className="leading-relaxed">{msg.content}</p>
-              {msg.statusNote && (
-                <div className="mt-2 p-2 rounded bg-[#0D1915] border border-[#003D30] text-[10px] text-zinc-400 flex items-start gap-1.5 leading-normal">
-                  <AlertCircle className="h-3.5 w-3.5 text-[#00D69A] shrink-0 mt-0.5" />
-                  <span>{msg.statusNote}</span>
+              <button
+                type="button"
+                onClick={() => ai.setError(null)}
+                aria-label="Dismiss error"
+                className="text-red-300 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {ai.conflictWarning && (
+            <div
+              role="alert"
+              data-testid="ai-conflict-banner"
+              className="p-2.5 rounded-md border border-amber-700/60 bg-amber-950/40 text-amber-200 flex items-start gap-2"
+            >
+              <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>{ai.conflictWarning}</span>
+            </div>
+          )}
+
+          {ai.successNotice && (
+            <div
+              role="status"
+              data-testid="ai-success-banner"
+              className="p-2.5 rounded-md border border-emerald-700/60 bg-emerald-950/40 text-emerald-200 flex items-center justify-between gap-2"
+            >
+              <span>{ai.successNotice}</span>
+              <button
+                type="button"
+                onClick={() => ai.setSuccessNotice(null)}
+                aria-label="Dismiss notice"
+                className="text-emerald-300 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {activeTab === 'history' && isBackendConnected ? (
+            <div data-testid="ai-proposal-history" className="space-y-2">
+              {ai.isLoadingProposals && ai.proposals.length === 0 ? (
+                <div className="flex items-center gap-2 text-zinc-400 py-4 justify-center">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Loading proposal history...</span>
+                </div>
+              ) : ai.proposals.length === 0 ? (
+                <div className="text-center text-zinc-500 py-6">
+                  No AI proposals generated for this document yet.
+                </div>
+              ) : (
+                ai.proposals.map((prop) => (
+                  <div
+                    key={prop.id}
+                    data-testid={`ai-history-item-${prop.id}`}
+                    className="p-3 rounded-lg bg-[#0A120E] border border-[#003D30]/60 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={cn(
+                          'px-2 py-0.5 rounded-full border text-[10px] font-semibold uppercase',
+                          getStatusBadgeStyle(prop.status),
+                        )}
+                      >
+                        {prop.status}
+                      </span>
+                      <span className="text-[10px] text-zinc-500 font-mono">
+                        Rev {prop.baseRevision} &middot;{' '}
+                        {new Date(prop.createdAt).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </div>
+                    <p className="text-zinc-200 line-clamp-2">
+                      {prop.summary || 'AI edit proposal'}
+                    </p>
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-[10px] text-zinc-400 font-mono">
+                        +{prop.diffStats.added} / -{prop.diffStats.removed}
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          void ai.openProposal(prop.id).then(() => {
+                            setIsDiffModalOpen(true);
+                          });
+                        }}
+                        className="h-6 px-2 text-[11px] border-[#003D30] bg-transparent text-[#00D69A] hover:bg-[#003D30]/40"
+                      >
+                        <GitCompare className="mr-1 h-3 w-3" />
+                        Inspect Diff
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Welcome / System Card */}
+              <div className="p-3 rounded-lg bg-[#0D1915] border border-[#003D30]/60 space-y-2">
+                <div className="flex items-center gap-2 text-[#00D69A] font-medium">
+                  <Bot className="h-4 w-4" />
+                  <span>How can I assist your LaTeX project today?</span>
+                </div>
+                <p className="text-zinc-400 text-[11px] leading-relaxed">
+                  Ask questions about LaTeX syntax, request mathematical equation derivations,
+                  generate formatted tables, or let me diagnose compilation errors. Proposals never
+                  modify your document until you review and accept them.
+                </p>
+
+                {/* Quick Action Chips */}
+                <div className="pt-1 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickPrompt('Explain any errors in my latest compilation')}
+                    className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                  >
+                    <HelpCircle className="h-3 w-3" /> Explain Errors
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickPrompt('Generate a clean LaTeX tabularx layout')}
+                    className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                  >
+                    <Code className="h-3 w-3" /> Generate Table
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickPrompt('Add bibliography BibTeX entry')}
+                    className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                  >
+                    <FileText className="h-3 w-3" /> BibTeX Template
+                  </button>
+                </div>
+              </div>
+
+              {/* Active Proposal Card */}
+              {activeProposal && (
+                <div
+                  data-testid="ai-active-proposal-card"
+                  aria-live="polite"
+                  className="p-3 rounded-lg bg-[#0A1410] border border-[#00D69A]/40 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      data-testid="ai-proposal-status-badge"
+                      className={cn(
+                        'px-2 py-0.5 rounded-full border text-[10px] font-semibold uppercase flex items-center gap-1',
+                        getStatusBadgeStyle(activeProposal.status),
+                      )}
+                    >
+                      {(activeProposal.status === 'QUEUED' ||
+                        activeProposal.status === 'GENERATING') && (
+                        <Loader2 className="h-3 w-3 animate-spin" />
+                      )}
+                      {activeProposal.status}
+                    </span>
+                    <span className="text-[10px] text-zinc-400 font-mono">
+                      Base Rev {activeProposal.baseRevision}
+                    </span>
+                  </div>
+
+                  {activeProposal.status === 'QUEUED' || activeProposal.status === 'GENERATING' ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-zinc-300">
+                        {activeProposal.status === 'QUEUED'
+                          ? 'Proposal queued for generation...'
+                          : 'Generating safe LaTeX edits...'}
+                      </span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        data-testid="ai-cancel-proposal-button"
+                        disabled={ai.isResolving}
+                        onClick={() => void ai.cancelProposal(activeProposal.id)}
+                        className="h-6 px-2 text-[11px] border-red-800/50 bg-transparent text-red-300 hover:bg-red-950/50"
+                      >
+                        <Ban className="mr-1 h-3 w-3" />
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : activeProposal.status === 'FAILED' ? (
+                    <p className="text-red-300">
+                      {activeProposal.errorMessage || 'Proposal generation failed.'}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-zinc-200">{activeProposal.summary}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <span className="text-[11px] font-mono text-zinc-400">
+                          <span className="text-[#00D69A]">
+                            +{activeProposal.diffStats.added}
+                          </span>{' '}
+                          /{' '}
+                          <span className="text-red-400">
+                            -{activeProposal.diffStats.removed}
+                          </span>{' '}
+                          &middot; {activeProposal.diffStats.hunks} hunks
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <Button
+                            type="button"
+                            size="sm"
+                            data-testid="ai-review-diff-button"
+                            onClick={() => setIsDiffModalOpen(true)}
+                            className="h-7 px-2.5 text-xs bg-[#00D69A] text-[#050807] font-semibold hover:bg-[#00C08A]"
+                          >
+                            <GitCompare className="mr-1.5 h-3.5 w-3.5" />
+                            Review Diff
+                          </Button>
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
-            </div>
-          ))}
+
+              {/* Rendered Conversation Messages */}
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={cn(
+                    'flex flex-col gap-1 rounded-lg p-3 max-w-[85%] text-xs',
+                    msg.role === 'user'
+                      ? 'ml-auto bg-[#003D30]/50 border border-[#00D69A]/30 text-zinc-100'
+                      : 'mr-auto bg-[#0A120E] border border-[#003D30]/60 text-zinc-300',
+                  )}
+                  data-testid={`ai-message-${msg.role}`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 font-mono mb-0.5">
+                    <span className="flex items-center gap-1 font-semibold text-[#00D69A]">
+                      {msg.role === 'user' ? (
+                        <User className="h-3 w-3" />
+                      ) : (
+                        <Bot className="h-3 w-3" />
+                      )}
+                      {msg.role === 'user' ? 'You' : 'Texly AI'}
+                    </span>
+                    <span>{msg.timestamp}</span>
+                  </div>
+                  <p className="leading-relaxed">{msg.content}</p>
+                  {msg.statusNote && (
+                    <div className="mt-2 p-2 rounded bg-[#0D1915] border border-[#003D30] text-[10px] text-zinc-400 flex items-start gap-1.5 leading-normal">
+                      <AlertCircle className="h-3.5 w-3.5 text-[#00D69A] shrink-0 mt-0.5" />
+                      <span>{msg.statusNote}</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
         </div>
       )}
 
@@ -246,14 +659,14 @@ export function AiPanel({
         )}
         data-testid="ai-composer-bar"
       >
-        <form onSubmit={handleSubmit} className="flex-1 flex items-center gap-1.5">
+        <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 flex items-center gap-1.5">
           {/* Attachments / Context (+) button */}
           <div className="relative shrink-0">
             <button
               type="button"
               onClick={() => setIsContextPopoverOpen((prev) => !prev)}
               className="h-8 w-8 rounded-md flex items-center justify-center text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40 transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
-              title="View Active Document Context"
+              title="Configure Document Context Scope"
               aria-label="View active document context"
               aria-haspopup="dialog"
               aria-expanded={isContextPopoverOpen}
@@ -267,10 +680,10 @@ export function AiPanel({
               <div
                 role="dialog"
                 aria-label="Document context details"
-                className="absolute bottom-full left-0 mb-2 w-64 p-3 bg-[#0A120E] border border-[#003D30] rounded-lg shadow-2xl z-40 text-xs animate-in fade-in"
+                className="absolute bottom-full left-0 mb-2 w-72 p-3 bg-[#0A120E] border border-[#003D30] rounded-lg shadow-2xl z-40 text-xs animate-in fade-in space-y-2.5"
                 data-testid="ai-context-popover"
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between">
                   <span className="font-semibold text-zinc-200 text-xs">Document Context</span>
                   <button
                     type="button"
@@ -281,17 +694,63 @@ export function AiPanel({
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
+
                 <div className="p-2 rounded bg-[#050807] border border-[#003D30]/60 space-y-1">
                   <div className="flex items-center gap-1.5 text-zinc-200 font-mono text-[11px] truncate">
                     <FileCode className="h-3.5 w-3.5 text-[#00D69A] shrink-0" />
-                    <span className="truncate">{activeDocumentPath}</span>
+                    <span className="truncate">{displayPath}</span>
                   </div>
                   <div className="text-[10px] text-zinc-400">
-                    Revision: <span className="font-mono text-zinc-300">{activeDocumentRevision}</span>
+                    Revision: <span className="font-mono text-zinc-300">{displayRevision}</span>
                   </div>
                 </div>
-                <p className="text-[10px] text-zinc-500 mt-2">
-                  This file is automatically mapped to assist with LaTeX questions and syntax checks.
+
+                {isBackendConnected && (
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] uppercase tracking-wide text-zinc-400 font-semibold">
+                      Edit Scope
+                    </span>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(
+                        [
+                          { id: 'selection', label: 'Selection' },
+                          { id: 'section', label: 'Section' },
+                          { id: 'file', label: 'Full File' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          data-testid={`ai-scope-${opt.id}`}
+                          onClick={() => setScopeKind(opt.id)}
+                          className={cn(
+                            'px-2 py-1 rounded text-[11px] border transition-colors cursor-pointer',
+                            scopeKind === opt.id
+                              ? 'bg-[#003D30] border-[#00D69A]/50 text-[#00D69A]'
+                              : 'bg-[#050807] border-[#003D30]/50 text-zinc-400 hover:text-zinc-200',
+                          )}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {diagnostics.length > 0 && (
+                      <label className="flex items-center gap-2 pt-1 text-[11px] text-zinc-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={includeCompileErrors}
+                          onChange={(e) => setIncludeCompileErrors(e.target.checked)}
+                          className="rounded border-[#003D30] bg-[#050807] text-[#00D69A]"
+                        />
+                        Include compile diagnostics ({diagnostics.length})
+                      </label>
+                    )}
+                  </div>
+                )}
+
+                <p className="text-[10px] text-zinc-500">
+                  Proposals never overwrite your document until you review and accept them.
                 </p>
               </div>
             )}
@@ -316,27 +775,27 @@ export function AiPanel({
               <div
                 role="listbox"
                 aria-label="Available AI models"
-                className="absolute bottom-full left-0 mb-1 w-48 bg-[#0A120E] border border-[#003D30] rounded-md shadow-2xl py-1 z-40 text-xs animate-in fade-in"
+                className="absolute bottom-full left-0 mb-1 w-56 max-h-64 overflow-y-auto bg-[#0A120E] border border-[#003D30] rounded-md shadow-2xl py-1 z-40 text-xs animate-in fade-in"
                 data-testid="ai-model-dropdown"
               >
-                {AI_MODELS.map((model) => (
+                {modelOptions.map((model) => (
                   <button
                     key={model.id}
                     type="button"
                     role="option"
                     aria-selected={selectedModel.id === model.id}
                     onClick={() => {
-                      setSelectedModel(model);
+                      setSelectedModelId(model.id);
                       setIsModelMenuOpen(false);
                     }}
                     className="w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#003D30]/40 transition-colors cursor-pointer"
                   >
-                    <div>
-                      <div className="font-medium text-zinc-200">{model.name}</div>
+                    <div className="min-w-0 pr-2">
+                      <div className="font-medium text-zinc-200 truncate">{model.name}</div>
                       <div className="text-[10px] text-zinc-500">{model.tag}</div>
                     </div>
                     {selectedModel.id === model.id && (
-                      <Check className="h-3.5 w-3.5 text-[#00D69A]" />
+                      <Check className="h-3.5 w-3.5 text-[#00D69A] shrink-0" />
                     )}
                   </button>
                 ))}
@@ -382,10 +841,10 @@ export function AiPanel({
           {/* Send Button */}
           <button
             type="submit"
-            disabled={!inputPrompt.trim()}
+            disabled={!inputPrompt.trim() || isGenerating}
             className={cn(
               'h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[#00D69A]',
-              inputPrompt.trim()
+              inputPrompt.trim() && !isGenerating
                 ? 'bg-[#00D69A] text-[#050807] hover:bg-[#00BF89] shadow-[0_0_10px_rgba(0,214,154,0.3)]'
                 : 'bg-[#0D1915] text-zinc-600 cursor-not-allowed',
             )}
@@ -393,7 +852,11 @@ export function AiPanel({
             aria-label="Send prompt"
             data-testid="ai-send-button"
           >
-            <ArrowUp className="h-4 w-4" />
+            {isGenerating ? (
+              <Loader2 className="h-4 w-4 animate-spin text-[#00D69A]" />
+            ) : (
+              <ArrowUp className="h-4 w-4" />
+            )}
           </button>
 
           {/* Toggle Expand Button (in collapsed bar) */}
@@ -411,6 +874,33 @@ export function AiPanel({
           )}
         </form>
       </div>
+
+      {/* Diff Review Modal */}
+      {isDiffModalOpen && activeProposal && (
+        <AiDiffReview
+          proposal={activeProposal}
+          baseContent={ai.getBaseContentForProposal(activeProposal)}
+          documentPath={displayPath}
+          currentDocumentRevision={displayRevision}
+          isResolving={ai.isResolving}
+          conflictWarning={ai.conflictWarning}
+          onAccept={async (prop) => {
+            const ok = await ai.acceptProposal(prop);
+            if (ok) {
+              setIsDiffModalOpen(false);
+            }
+          }}
+          onReject={async (id) => {
+            const ok = await ai.rejectProposal(id);
+            if (ok) {
+              setIsDiffModalOpen(false);
+            }
+          }}
+          onClose={() => setIsDiffModalOpen(false)}
+          onRefreshDocument={onReloadDocument}
+          onNavigateToLine={onNavigateToLine}
+        />
+      )}
     </div>
   );
 }

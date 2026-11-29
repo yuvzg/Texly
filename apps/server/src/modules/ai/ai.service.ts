@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
+import { z } from 'zod';
 import type { PrismaClient, AIConversation, AIMessage, AIProposal, Prisma } from '@texly/db';
+import { LLMError } from '@texly/llm';
 import type {
   AIConversationDTO,
   AIMessageDTO,
@@ -20,6 +22,7 @@ import type { AIQueueService } from '../../infrastructure/queues/ai-queue.servic
 import type { RealtimeEmitter } from '../../realtime/realtime-emitter.js';
 import type { AIProviderRegistry, ProviderHealthMetrics } from './ai-provider.registry.js';
 import {
+  DEFAULT_OPENROUTER_MODEL_ID,
   formatModelSpec,
   isModelApproved,
   listApprovedModels,
@@ -108,6 +111,97 @@ export class AIService {
       fallbackModel: this.config.fallbackModel ?? null,
       providers: this.providerRegistry.getAllProviderMetrics(),
     };
+  }
+
+  public async testConnectivity(options?: {
+    model?: string | undefined;
+    prompt?: string | undefined;
+  }): Promise<{
+    ok: boolean;
+    providerId: string;
+    modelId: string;
+    latencyMs: number;
+    reply: string;
+    usage: {
+      promptTokens: number;
+      completionTokens: number;
+      totalTokens: number;
+      costMicroUsd: number;
+    };
+  }> {
+    const requestedSpec = options?.model?.trim()
+      ? options.model.trim()
+      : (this.config.defaultModel ??
+        formatModelSpec(this.config.defaultProvider, DEFAULT_OPENROUTER_MODEL_ID));
+    const parsedSpec = parseModelSpec(requestedSpec, this.config.defaultProvider);
+    const normalizedSpec = formatModelSpec(parsedSpec.providerId, parsedSpec.modelId);
+
+    let resolved;
+    try {
+      resolved = this.providerRegistry.resolve(normalizedSpec);
+    } catch (err) {
+      throw new AppError(
+        ErrorCodeEnum.CONFLICT,
+        503,
+        err instanceof Error ? err.message : 'Configured AI provider is unavailable.',
+      );
+    }
+
+    const ConnectivitySchema = z.object({
+      status: z.string().min(1),
+      reply: z.string().min(1),
+    });
+
+    const startedAt = Date.now();
+    try {
+      const response = await resolved.provider.generateStructured({
+        modelId: resolved.modelId,
+        systemPrompt:
+          'You are a connectivity check endpoint. Respond ONLY with a valid JSON object matching {"status":"ok","reply":"<short confirmation>"}.',
+        userPrompt: options?.prompt?.trim() || 'Confirm API connectivity in one short sentence.',
+        schema: ConnectivitySchema,
+        temperature: 0,
+        timeoutMs: 30_000,
+      });
+
+      const latencyMs = Date.now() - startedAt;
+      this.providerRegistry.recordSuccess(resolved.providerId, {
+        latencyMs,
+        totalTokens: response.usage.totalTokens,
+        costMicroUsd: response.usage.costMicroUsd,
+      });
+
+      return {
+        ok: true,
+        providerId: resolved.providerId,
+        modelId: response.modelId,
+        latencyMs,
+        reply: response.data.reply,
+        usage: {
+          promptTokens: response.usage.promptTokens,
+          completionTokens: response.usage.completionTokens,
+          totalTokens: response.usage.totalTokens,
+          costMicroUsd: response.usage.costMicroUsd ?? 0,
+        },
+      };
+    } catch (err) {
+      const latencyMs = Date.now() - startedAt;
+      if (err instanceof LLMError) {
+        this.providerRegistry.recordFailure(resolved.providerId, { latencyMs, error: err });
+        const status =
+          err.code === 'PROVIDER_RATE_LIMITED'
+            ? 429
+            : err.code === 'TIMEOUT'
+              ? 504
+              : 502;
+        throw new AppError(ErrorCodeEnum.CONFLICT, status, `OpenRouter connectivity check failed: ${err.message}`, {
+          code: err.code,
+          providerId: resolved.providerId,
+          modelId: resolved.modelId,
+        });
+      }
+      throw err;
+    }
   }
 
   public toConversationDTO(conv: AIConversation): AIConversationDTO {
@@ -301,7 +395,8 @@ export class AIService {
     // Validate approved model & resolve configured provider (with fallback)
     const requestedSpec = input.model?.trim()
       ? input.model.trim()
-      : (this.config.defaultModel ?? formatModelSpec(this.config.defaultProvider, 'openai/gpt-4o-mini'));
+      : (this.config.defaultModel ??
+        formatModelSpec(this.config.defaultProvider, DEFAULT_OPENROUTER_MODEL_ID));
     const parsedSpec = parseModelSpec(requestedSpec, this.config.defaultProvider);
     const normalizedSpec = formatModelSpec(parsedSpec.providerId, parsedSpec.modelId);
 

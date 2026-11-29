@@ -17,6 +17,7 @@ export function createAIRouter(options: AIRouterOptions): Router {
 
   router.get('/models', options.controller.listModels);
   router.get('/health', options.controller.getHealth);
+  router.post('/test', options.controller.testConnectivity);
   router.post('/conversations/:conversationId/messages', options.controller.sendMessage);
   router.get('/proposals/:proposalId', options.controller.getProposal);
   router.post('/proposals/:proposalId/accept', options.controller.acceptProposal);

@@ -1,6 +1,7 @@
 import { io, Socket } from 'socket.io-client';
 import { getAccessToken } from './api-client';
 import type {
+  AIProposalUpdatedEvent,
   CompilationQueuedEvent,
   CompilationStartedEvent,
   CompilationFinishedEvent,
@@ -221,6 +222,17 @@ class SocketClientManager {
     if (!socket) return () => {};
 
     const eventName = 'file.tree.changed';
+    socket.on(eventName, handler);
+    return () => {
+      socket.off(eventName, handler);
+    };
+  }
+
+  public onAIProposalUpdated(handler: (event: AIProposalUpdatedEvent) => void): () => void {
+    const socket = this.connect();
+    if (!socket) return () => {};
+
+    const eventName = 'ai.proposal.updated';
     socket.on(eventName, handler);
     return () => {
       socket.off(eventName, handler);

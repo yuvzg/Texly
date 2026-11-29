@@ -517,6 +517,16 @@ function WorkspaceContent() {
             onToggleExpand={() => {}}
             activeDocumentPath={document?.path || activeTab?.path || 'main.tex'}
             activeDocumentRevision={document?.revision || 1}
+            projectId={projectId}
+            document={document}
+            saveStatus={status}
+            onFlushSave={async () => {
+              await flushSave();
+            }}
+            onReloadDocument={reloadDocument}
+            onNavigateToLine={handleNavigateToProblem}
+            editorHandleRef={editorHandleRef}
+            diagnostics={diagnostics}
             className="h-full"
           />
         }

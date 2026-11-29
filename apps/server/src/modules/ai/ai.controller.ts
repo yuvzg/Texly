@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { Request, Response, NextFunction } from 'express';
 import type { AIService } from './ai.service.js';
 import {
@@ -38,6 +39,38 @@ export class AIController {
       const health = this.aiService.getHealthStats();
       res.status(200).json({
         data: health,
+        meta: { requestId: req.id, timestamp: new Date().toISOString() },
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public testConnectivity = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+
+      const TestSchema = z
+        .object({
+          model: z.string().min(1).max(120).optional(),
+          prompt: z.string().min(1).max(500).optional(),
+        })
+        .optional();
+      const parsed = TestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Invalid AI test payload', {
+          issues: parsed.error.issues,
+        });
+      }
+
+      const result = await this.aiService.testConnectivity(parsed.data);
+      res.status(200).json({
+        data: result,
         meta: { requestId: req.id, timestamp: new Date().toISOString() },
       });
     } catch (err) {
