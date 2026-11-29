@@ -13,6 +13,8 @@ import {
   AlertTriangle,
   RotateCcw,
   Sparkles,
+  FileText,
+  Rows3,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -21,6 +23,7 @@ export interface PdfToolbarProps {
   numPages: number;
   scale: number;
   zoomMode: 'fit-width' | 'fit-page' | 'custom';
+  viewMode?: 'continuous' | 'single' | undefined;
   isFullscreen: boolean;
   isUpdatedFlash: boolean;
   isOutOfDate: boolean;
@@ -30,6 +33,8 @@ export interface PdfToolbarProps {
   onFitWidth: () => void;
   onFitPage: () => void;
   onScaleChange: (scale: number) => void;
+  onToggleViewMode?: (() => void) | undefined;
+  onRefresh?: (() => void) | undefined;
   onToggleFullscreen: () => void;
   onDownload: () => void;
   className?: string;
@@ -42,6 +47,7 @@ export function PdfToolbar({
   numPages,
   scale,
   zoomMode,
+  viewMode = 'continuous',
   isFullscreen,
   isUpdatedFlash,
   isOutOfDate,
@@ -51,6 +57,8 @@ export function PdfToolbar({
   onFitWidth,
   onFitPage,
   onScaleChange,
+  onToggleViewMode,
+  onRefresh,
   onToggleFullscreen,
   onDownload,
   className = '',
@@ -214,6 +222,40 @@ export function PdfToolbar({
         </Button>
 
         <div className="h-4 w-px bg-gray-200 dark:bg-[#00D69A]/20 mx-0.5" />
+
+        {/* Single-Page / Continuous Scroll Toggle */}
+        {onToggleViewMode && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onToggleViewMode}
+            aria-label={viewMode === 'single' ? 'Switch to continuous scroll' : 'Switch to single-page view'}
+            title={viewMode === 'single' ? 'Single-page view (click for continuous)' : 'Continuous scroll (click for single-page)'}
+            data-testid="pdf-view-mode-toggle"
+            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+          >
+            {viewMode === 'single' ? (
+              <FileText className="h-3.5 w-3.5 text-[#00D69A]" />
+            ) : (
+              <Rows3 className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        )}
+
+        {/* Refresh PDF */}
+        {onRefresh && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onRefresh}
+            aria-label="Refresh PDF"
+            title="Refresh PDF"
+            data-testid="pdf-refresh-button"
+            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+          </Button>
+        )}
 
         {/* Fullscreen Toggle */}
         <Button

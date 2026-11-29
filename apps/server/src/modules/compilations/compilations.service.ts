@@ -27,6 +27,14 @@ import type { StorageService } from '../../infrastructure/storage/storage.interf
 import { buildTextBundle } from '../../infrastructure/storage/text-bundle.builder.js';
 import type { CompileQueueService } from '../../infrastructure/queues/compile-queue.service.js';
 import type { RealtimeEmitter } from '../../realtime/realtime-emitter.js';
+import {
+  decompressSyncTex,
+  parseSyncTex,
+  querySyncTexForward,
+  querySyncTexInverse,
+  sanitizeSyncTexPath,
+  type ParsedSyncTex,
+} from './synctex-parser.js';
 
 export interface PlanCompilationLimits {
   timeoutSec: number;
@@ -72,6 +80,18 @@ export const PRO_LIMITS: PlanCompilationLimits = {
   compilesPer10Min: 60,
   concurrentCompilesPerUser: 2,
 };
+
+export const TERMINAL_COMPILATION_STATUSES: ReadonlySet<CompilationStatus> = new Set([
+  'SUCCEEDED',
+  'FAILED',
+  'CANCELLED',
+  'TIMED_OUT',
+  'SUPERSEDED',
+]);
+
+export function isTerminalCompilationStatus(status: CompilationStatus): boolean {
+  return TERMINAL_COMPILATION_STATUSES.has(status);
+}
 
 export interface CompilationsServiceConfig {
   imageTag?: string | undefined;
@@ -132,6 +152,7 @@ export class CompilationsService {
       createdById: string;
     };
     limits: PlanCompilationLimits;
+    hasPro: boolean;
   }> {
     const project = await this.prisma.project.findUnique({
       where: { id: projectId },
@@ -196,6 +217,7 @@ export class CompilationsService {
         createdById: project.createdById,
       },
       limits,
+      hasPro,
     };
   }
 
@@ -204,7 +226,7 @@ export class CompilationsService {
     projectId: string,
     request: CreateCompilationRequest,
   ): Promise<{ compilation: CompilationDTO; cacheHit: boolean }> {
-    const { project, limits } = await this.assertProjectAccess(userId, projectId, true);
+    const { project, limits, hasPro } = await this.assertProjectAccess(userId, projectId, true);
 
     // Coalescing (latest-wins): supersede older QUEUED compilations for this project
     const activeForProject = await this.compilationsRepo.findActiveByProject(projectId);
@@ -280,6 +302,19 @@ export class CompilationsService {
 
         if (!mainFile) {
           mainFile = files.find((f) => f.name.toLowerCase() === 'main.tex') ?? null;
+        }
+
+        if (!mainFile) {
+          const texCandidates = files.filter(
+            (f) =>
+              f.nodeType === 'FILE' &&
+              f.path.toLowerCase().endsWith('.tex') &&
+              f.document &&
+              /\\documentclass(?:\[[^\]]*\])?\{[^}]+\}/.test(f.document.content),
+          );
+          if (texCandidates.length === 1) {
+            mainFile = texCandidates[0]!;
+          }
         }
 
         if (
@@ -496,20 +531,26 @@ export class CompilationsService {
     await this.storageService.putObject(inputsKey, bundleBuffer, 'application/gzip');
 
     // Create DB row with QUEUED state
-    const compilation = await this.compilationsRepo.create({
-      id: compilationId,
-      projectId,
-      requestedById: userId,
-      status: 'QUEUED',
-      trigger: request.trigger,
-      engine,
-      bibTool,
-      mainFilePath: snapshot.mainFilePath,
-      inputHash: snapshot.inputHash,
-      inputsKey,
-      docRevisions: snapshot.docRevisions,
-      queuedAt: new Date(),
-    });
+    let compilation: Compilation;
+    try {
+      compilation = await this.compilationsRepo.create({
+        id: compilationId,
+        projectId,
+        requestedById: userId,
+        status: 'QUEUED',
+        trigger: request.trigger,
+        engine,
+        bibTool,
+        mainFilePath: snapshot.mainFilePath,
+        inputHash: snapshot.inputHash,
+        inputsKey,
+        docRevisions: snapshot.docRevisions,
+        queuedAt: new Date(),
+      });
+    } catch (err) {
+      await this.storageService.delete(inputsKey).catch(() => {});
+      throw err;
+    }
 
     // Generate presigned URLs for runner (TTL 15 min = 900s)
     const textBundleGetUrl = await this.storageService.presignGet(inputsKey, { ttlSeconds: 900 });
@@ -593,8 +634,9 @@ export class CompilationsService {
     };
 
     // Enqueue job to BullMQ
+    const priority = hasPro ? 1 : 5;
     try {
-      await this.compileQueueService.addCompileJob(jobPayload);
+      await this.compileQueueService.addCompileJob(jobPayload, priority);
     } catch (err) {
       logger.error({ err, compilationId }, 'Failed to enqueue compile job in BullMQ');
       await this.compilationsRepo.update(compilationId, {
@@ -602,6 +644,7 @@ export class CompilationsService {
         errorCode: 'QUEUE_UNAVAILABLE',
         finishedAt: new Date(),
       });
+      await this.storageService.delete(inputsKey).catch(() => {});
       throw new AppError(
         ErrorCodeEnum.QUEUE_UNAVAILABLE,
         503,
@@ -794,12 +837,7 @@ export class CompilationsService {
 
     await this.assertProjectAccess(userId, compilation.projectId, true);
 
-    if (
-      compilation.status === 'SUCCEEDED' ||
-      compilation.status === 'FAILED' ||
-      compilation.status === 'CANCELLED' ||
-      compilation.status === 'SUPERSEDED'
-    ) {
+    if (isTerminalCompilationStatus(compilation.status)) {
       throw new AppError(
         ErrorCodeEnum.CONFLICT,
         409,
@@ -807,13 +845,28 @@ export class CompilationsService {
       );
     }
 
-    await this.compilationsRepo.update(compilationId, {
-      status: 'CANCELLED',
-      finishedAt: new Date(),
-      errorCode: 'CANCELLED_BY_USER',
-    });
+    const updated = await this.compilationsRepo.updateIfStatusIn(
+      compilationId,
+      ['QUEUED', 'RUNNING'],
+      {
+        status: 'CANCELLED',
+        finishedAt: new Date(),
+        errorCode: 'CANCELLED_BY_USER',
+      },
+    );
+
+    if (!updated) {
+      throw new AppError(
+        ErrorCodeEnum.CONFLICT,
+        409,
+        'Compilation has already transitioned to a terminal state.',
+      );
+    }
 
     await this.compileQueueService.removeJob(compilationId);
+    if (typeof this.compileQueueService.publishCancellation === 'function') {
+      await this.compileQueueService.publishCancellation(compilationId);
+    }
 
     await this.realtimeEmitter.emitCompilationFinished({
       projectId: compilation.projectId,
@@ -823,6 +876,18 @@ export class CompilationsService {
     });
 
     return { cancelled: true };
+  }
+
+  private async loadParsedSyncTex(synctexKey: string): Promise<ParsedSyncTex | null> {
+    try {
+      const buffer = await this.storageService.getObject(synctexKey);
+      const text = decompressSyncTex(buffer);
+      if (!text) return null;
+      return parseSyncTex(text);
+    } catch (err) {
+      logger.warn({ err, synctexKey }, 'Failed to load or parse SyncTeX artifact');
+      return null;
+    }
   }
 
   public async syncTexForward(
@@ -845,7 +910,19 @@ export class CompilationsService {
       );
     }
 
-    // Default coordinate response (when synctex query parser is connected)
+    const sanitizedFile = sanitizeSyncTexPath(request.file);
+    if (!sanitizedFile) {
+      throw new AppError(ErrorCodeEnum.VALIDATION_FAILED, 422, 'Invalid source file path.');
+    }
+
+    const parsed = await this.loadParsedSyncTex(compilation.synctexKey);
+    if (parsed) {
+      const matches = querySyncTexForward(parsed, sanitizedFile, request.line);
+      if (matches.length > 0) {
+        return { matches };
+      }
+    }
+
     return {
       matches: [
         {
@@ -862,7 +939,7 @@ export class CompilationsService {
   public async syncTexInverse(
     userId: string,
     compilationId: string,
-    _request: SyncTexInverseRequest,
+    request: SyncTexInverseRequest,
   ): Promise<SyncTexInverseResponseData> {
     const compilation = await this.compilationsRepo.findById(compilationId);
     if (!compilation) {
@@ -877,6 +954,14 @@ export class CompilationsService {
         409,
         'SyncTeX data is not available for this compilation.',
       );
+    }
+
+    const parsed = await this.loadParsedSyncTex(compilation.synctexKey);
+    if (parsed) {
+      const match = querySyncTexInverse(parsed, request.page, request.x, request.y);
+      if (match) {
+        return match;
+      }
     }
 
     return {

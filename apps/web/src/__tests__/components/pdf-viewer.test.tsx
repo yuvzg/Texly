@@ -423,5 +423,40 @@ describe('PdfViewer & PDF.js Integration (Phase 06A)', () => {
     const pageNodes = document.querySelectorAll('.pdf-page-container');
     expect(pageNodes.length).toBe(300);
   });
+
+  it('supports single-page view mode toggle, refresh, and SyncTeX forward/inverse', async () => {
+    const onInverseSyncTex = vi.fn();
+    render(
+      <PdfViewer
+        pdfUrl="https://example.com/test-document.pdf"
+        compilation={mockSucceededCompilation}
+        highlightTarget={{ page: 2, x: 72, y: 144, width: 200, height: 14 }}
+        onInverseSyncTex={onInverseSyncTex}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('pdf-toolbar')).toBeInTheDocument();
+    });
+
+    // Forward SyncTeX highlight overlay is rendered on target page 2
+    expect(screen.getByTestId('synctex-highlight-overlay')).toBeInTheDocument();
+
+    // Double-click triggers inverse SyncTeX callback with page number and PDF coordinates
+    const page2 = document.querySelector('[data-page-number="2"]');
+    expect(page2).not.toBeNull();
+    fireEvent.doubleClick(page2!, { clientX: 50, clientY: 80 });
+    expect(onInverseSyncTex).toHaveBeenCalledWith(2, expect.any(Number), expect.any(Number));
+
+    // Toggle to single-page mode: only 1 page container is rendered
+    const viewModeBtn = screen.getByTestId('pdf-view-mode-toggle');
+    fireEvent.click(viewModeBtn);
+    expect(document.querySelectorAll('.pdf-page-container').length).toBe(1);
+
+    // Refresh button triggers document reload
+    const refreshBtn = screen.getByTestId('pdf-refresh-button');
+    fireEvent.click(refreshBtn);
+    expect(refreshBtn).toBeInTheDocument();
+  });
 });
 

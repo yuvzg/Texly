@@ -132,6 +132,7 @@ export function useDocumentAutosave({
       setErrorMessage(null);
     }
 
+    let saveSucceeded = false;
     try {
       const clientHash = await computeSha256(currentText);
       const res = await saveDocumentContent(projectId, docId, {
@@ -147,6 +148,7 @@ export function useDocumentAutosave({
       lastSavedContentRef.current = currentText;
       baseHashRef.current = res.contentHash;
       retryCountRef.current = 0;
+      saveSucceeded = true;
       setLastSavedAt(new Date(res.updatedAt));
       setErrorMessage(null);
 
@@ -231,10 +233,10 @@ export function useDocumentAutosave({
         pendingContentRef.current = null;
         if (nextContent !== lastSavedContentRef.current && !isConflictRef.current) {
           void executeSave();
-        } else if (isMountedRef.current && !isConflictRef.current && !isOfflineRef.current) {
+        } else if (saveSucceeded && isMountedRef.current && !isConflictRef.current && !isOfflineRef.current) {
           updateStatus('SAVED');
         }
-      } else if (isMountedRef.current && !isConflictRef.current && !isOfflineRef.current) {
+      } else if (saveSucceeded && isMountedRef.current && !isConflictRef.current && !isOfflineRef.current) {
         updateStatus('SAVED');
       }
     }
@@ -251,11 +253,6 @@ export function useDocumentAutosave({
 
       // Programmatic or server-sync updates should update content without marking dirty
       if (origin === 'server-sync' || origin === 'programmatic') {
-        if (origin === 'server-sync') {
-          lastSavedContentRef.current = newContent;
-          clearTimers();
-          updateStatus('CLEAN');
-        }
         return;
       }
 

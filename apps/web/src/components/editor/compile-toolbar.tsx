@@ -44,6 +44,7 @@ export interface CompileToolbarProps {
     log: CompilationLogDTO | null,
   ) => void;
   onOpenToolsTab?: (tab: 'problems' | 'log' | 'settings') => void;
+  onSelectHistoricalCompilation?: ((compilation: CompilationDTO) => void) | undefined;
   onChangeEngine?: (engine: Engine) => void;
   onToggleAutoCompile?: (enabled: boolean) => void;
   compileRef?: React.MutableRefObject<(() => Promise<void>) | null>;
@@ -59,6 +60,7 @@ export function CompileToolbar({
   onCompilationChange,
   onDiagnosticsChange,
   onOpenToolsTab,
+  onSelectHistoricalCompilation,
   onChangeEngine,
   onToggleAutoCompile,
   compileRef,
@@ -444,6 +446,7 @@ export function CompileToolbar({
         onDownloadPdf={(id) => {
           void downloadPdf(id);
         }}
+        onSelectCompilation={onSelectHistoricalCompilation}
         onCancel={() => {
           void cancel();
         }}

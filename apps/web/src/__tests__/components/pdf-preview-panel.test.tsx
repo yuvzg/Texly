@@ -105,4 +105,27 @@ describe('PdfPreviewPanel Component', () => {
     fireEvent.click(screen.getByText('Recompile Document'));
     expect(onCompile).toHaveBeenCalledTimes(1);
   });
+
+  it('invokes onGoToPdf and renders historical compilation banner with return action', () => {
+    const onGoToPdf = vi.fn();
+    const onReturnToLatest = vi.fn();
+
+    render(
+      <PdfPreviewPanel
+        pdfUrl="https://example.com/doc.pdf"
+        compilation={dummyCompilation}
+        isCompiling={false}
+        isViewingHistorical={true}
+        onGoToPdf={onGoToPdf}
+        onReturnToLatest={onReturnToLatest}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('go-to-pdf-button'));
+    expect(onGoToPdf).toHaveBeenCalledTimes(1);
+
+    expect(screen.getByTestId('pdf-historical-banner')).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Return to latest/i));
+    expect(onReturnToLatest).toHaveBeenCalledTimes(1);
+  });
 });

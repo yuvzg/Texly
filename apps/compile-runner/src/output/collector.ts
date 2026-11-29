@@ -24,30 +24,63 @@ export interface CollectedOutputs {
   totalOutputFileCount: number;
 }
 
+async function assertRegularFileNoSymlink(filePath: string): Promise<number> {
+  const stat = await fs.promises.lstat(filePath);
+  if (stat.isSymbolicLink() || !stat.isFile()) {
+    throw new OutputCollectionError(
+      `Output artifact is not a regular file: '${path.basename(filePath)}'`,
+      'UNSAFE_OUTPUT_FILE',
+    );
+  }
+  return stat.size;
+}
+
 export async function collectSafeOutputs(
   workDirs: JobWorkDir,
   mainFile: string,
   limits: CompileLimits,
 ): Promise<CollectedOutputs> {
   const mainBasename = path.basename(mainFile, path.extname(mainFile));
+  if (
+    !mainBasename ||
+    mainBasename.includes('/') ||
+    mainBasename.includes('\\') ||
+    mainBasename.includes('..') ||
+    mainBasename.includes('\0')
+  ) {
+    throw new OutputCollectionError('Invalid main file basename for output collection', 'INVALID_NAME');
+  }
+
   const maxPdfBytes = limits.maxPdfMb * 1024 * 1024;
   const maxLogBytes = limits.maxLogMb * 1024 * 1024;
+  const maxWorkDirBytes = limits.workDirMb * 1024 * 1024;
   const maxOutputFiles = limits.maxOutputFiles;
 
   let totalOutputFileCount = 0;
+  let totalOutputBytes = 0;
 
-  // Function to safely scan directory with lstat
+  // Function to safely scan directory with lstat (ignoring symlinks, FIFOs, devices)
   async function scanDirectory(
     dirPath: string,
+    depth = 0,
   ): Promise<Map<string, { fullPath: string; size: number }>> {
     const fileMap = new Map<string, { fullPath: string; size: number }>();
-    if (!fs.existsSync(dirPath)) {
+    if (depth > 16 || !fs.existsSync(dirPath)) {
+      return fileMap;
+    }
+
+    const dirStat = await fs.promises.lstat(dirPath);
+    if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
       return fileMap;
     }
 
     const entries = await fs.promises.readdir(dirPath, { withFileTypes: true });
 
     for (const entry of entries) {
+      if (entry.name.includes('/') || entry.name.includes('\\') || entry.name.includes('\0')) {
+        continue;
+      }
+
       const entryPath = path.join(dirPath, entry.name);
       const stat = await fs.promises.lstat(entryPath);
 
@@ -57,9 +90,11 @@ export async function collectSafeOutputs(
       }
 
       if (stat.isDirectory()) {
-        const subFiles = await scanDirectory(entryPath);
+        const subFiles = await scanDirectory(entryPath, depth + 1);
         for (const [k, v] of subFiles.entries()) {
-          fileMap.set(k, v);
+          if (!fileMap.has(k)) {
+            fileMap.set(k, v);
+          }
         }
         continue;
       }
@@ -70,6 +105,13 @@ export async function collectSafeOutputs(
           throw new OutputCollectionError(
             `Total output files (${totalOutputFileCount}) exceeded maximum allowed limit (${maxOutputFiles})`,
             'MAX_OUTPUT_FILES_EXCEEDED',
+          );
+        }
+        totalOutputBytes += stat.size;
+        if (totalOutputBytes > maxWorkDirBytes) {
+          throw new OutputCollectionError(
+            `Total output size (${totalOutputBytes} bytes) exceeded workspace limit (${maxWorkDirBytes} bytes)`,
+            'OUTPUT_TOO_LARGE',
           );
         }
         fileMap.set(entry.name, { fullPath: entryPath, size: stat.size });
@@ -89,25 +131,27 @@ export async function collectSafeOutputs(
   let pdfSizeBytes: number | undefined;
 
   if (pdfEntry) {
-    if (pdfEntry.size > maxPdfBytes) {
+    const verifiedSize = await assertRegularFileNoSymlink(pdfEntry.fullPath);
+    if (verifiedSize > maxPdfBytes) {
       throw new OutputCollectionError(
-        `PDF file size (${pdfEntry.size} bytes) exceeds limit of ${maxPdfBytes} bytes`,
+        `PDF file size (${verifiedSize} bytes) exceeds limit of ${maxPdfBytes} bytes`,
         'OUTPUT_TOO_LARGE',
       );
     }
     pdfPath = pdfEntry.fullPath;
-    pdfSizeBytes = pdfEntry.size;
+    pdfSizeBytes = verifiedSize;
   }
 
-  // 2. Locate SyncTeX (check /work/out/<mainBasename>.synctex.gz or .synctex)
+  // 2. Locate SyncTeX (check /work/out/<mainBasename>.synctex.gz)
   const expectedSyncTexName = `${mainBasename}.synctex.gz`;
   const synctexEntry = outFiles.get(expectedSyncTexName) || auxFiles.get(expectedSyncTexName);
   let synctexPath: string | undefined;
   let synctexSizeBytes: number | undefined;
 
   if (synctexEntry) {
+    const verifiedSize = await assertRegularFileNoSymlink(synctexEntry.fullPath);
     synctexPath = synctexEntry.fullPath;
-    synctexSizeBytes = synctexEntry.size;
+    synctexSizeBytes = verifiedSize;
   }
 
   // 3. Locate Log (check /work/out/<mainBasename>.log or /work/aux/<mainBasename>.log)
@@ -120,29 +164,44 @@ export async function collectSafeOutputs(
 
   if (logEntry) {
     logPath = logEntry.fullPath;
-    logSizeBytes = logEntry.size;
+    logSizeBytes = await assertRegularFileNoSymlink(logPath);
+
+    // Open with O_NOFOLLOW to prevent TOCTOU symlink swap
+    const fd = await fs.promises.open(logPath, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    try {
+      if (logSizeBytes > maxLogBytes) {
+        const headSize = Math.floor(maxLogBytes * 0.6);
+        const tailSize = Math.floor(maxLogBytes * 0.4);
+
+        const headBuf = Buffer.alloc(headSize);
+        await fd.read(headBuf, 0, headSize, 0);
+
+        const tailBuf = Buffer.alloc(tailSize);
+        await fd.read(tailBuf, 0, tailSize, logSizeBytes - tailSize);
+
+        const truncationNotice = '\n\n[... TEXLY LOG TRUNCATED DUE TO SIZE LIMIT ...]\n\n';
+        rawLogContent = headBuf.toString('utf-8') + truncationNotice + tailBuf.toString('utf-8');
+      } else {
+        const buf = Buffer.alloc(logSizeBytes);
+        await fd.read(buf, 0, logSizeBytes, 0);
+        rawLogContent = buf.toString('utf-8');
+      }
+    } finally {
+      await fd.close();
+    }
 
     if (logSizeBytes > maxLogBytes) {
-      // Truncate preserving head and tail
-      const fd = await fs.promises.open(logPath, 'r');
-      const headSize = Math.floor(maxLogBytes * 0.6);
-      const tailSize = Math.floor(maxLogBytes * 0.4);
-
-      const headBuf = Buffer.alloc(headSize);
-      await fd.read(headBuf, 0, headSize, 0);
-
-      const tailBuf = Buffer.alloc(tailSize);
-      await fd.read(tailBuf, 0, tailSize, logSizeBytes - tailSize);
-      await fd.close();
-
-      const truncationNotice = '\n\n[... TEXLY LOG TRUNCATED DUE TO SIZE LIMIT ...]\n\n';
-      rawLogContent = headBuf.toString('utf-8') + truncationNotice + tailBuf.toString('utf-8');
-
-      // Write truncated log back to logPath for upload
-      await fs.promises.writeFile(logPath, rawLogContent, 'utf-8');
+      const outFd = await fs.promises.open(
+        logPath,
+        fs.constants.O_WRONLY | fs.constants.O_TRUNC | fs.constants.O_NOFOLLOW,
+        0o644,
+      );
+      try {
+        await outFd.writeFile(rawLogContent, 'utf-8');
+      } finally {
+        await outFd.close();
+      }
       logSizeBytes = Buffer.byteLength(rawLogContent);
-    } else {
-      rawLogContent = await fs.promises.readFile(logPath, 'utf-8');
     }
   } else {
     // If no log file generated, write an empty log file in outDir

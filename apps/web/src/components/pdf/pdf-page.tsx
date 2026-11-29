@@ -10,6 +10,8 @@ export interface PdfPageProps {
   pageNumber: number;
   scale: number;
   rotation?: number;
+  highlightRect?: { x: number; y: number; width: number; height: number } | null | undefined;
+  onPageDoubleClick?: ((pageNumber: number, xPt: number, yPt: number) => void) | undefined;
   onPageVisible?: (pageNumber: number) => void;
   onFirstRender?: () => void;
   defaultPageWidth?: number;
@@ -22,6 +24,8 @@ export const PdfPage = memo(function PdfPage({
   pageNumber,
   scale,
   rotation = 0,
+  highlightRect = null,
+  onPageDoubleClick,
   onPageVisible,
   onFirstRender,
   defaultPageWidth = 595,
@@ -87,6 +91,7 @@ export const PdfPage = memo(function PdfPage({
   // 2. Fetch page proxy & compute actual viewport dimensions
   useEffect(() => {
     let active = true;
+    pageProxyRef.current = null;
     doc
       .getPage(pageNumber)
       .then((page) => {
@@ -232,6 +237,13 @@ export const PdfPage = memo(function PdfPage({
     <div
       ref={containerRef}
       data-page-number={pageNumber}
+      onDoubleClick={(e) => {
+        if (!onPageDoubleClick || !containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        const xPt = Math.max(0, (e.clientX - rect.left) / scale);
+        const yPt = Math.max(0, (e.clientY - rect.top) / scale);
+        onPageDoubleClick(pageNumber, xPt, yPt);
+      }}
       className="pdf-page-container relative mx-auto my-4 transition-all"
       style={{
         width: `${dimensions.width}px`,
@@ -266,6 +278,20 @@ export const PdfPage = memo(function PdfPage({
         >
           {isRendering && <Loader2 className="h-5 w-5 animate-spin text-[#00D69A]/70" />}
         </div>
+      )}
+
+      {/* SyncTeX Forward Highlight Overlay */}
+      {highlightRect && (
+        <div
+          data-testid="synctex-highlight-overlay"
+          className="absolute pointer-events-none rounded-xs bg-[#00D69A]/25 ring-2 ring-[#00D69A] animate-pulse z-20"
+          style={{
+            left: `${Math.max(0, highlightRect.x * scale)}px`,
+            top: `${Math.max(0, highlightRect.y * scale)}px`,
+            width: `${Math.max(24, highlightRect.width * scale)}px`,
+            height: `${Math.max(12, highlightRect.height * scale)}px`,
+          }}
+        />
       )}
 
       {/* Page Number Badge */}

@@ -25,7 +25,8 @@ import { useRealtimeSync } from '@/hooks/use-realtime-sync';
 import { useEditorStore } from '@/stores/editor.store';
 import { useProjectFiles, useSetMainFile } from '@/hooks/use-files';
 import { fetchProject, updateProject } from '@/lib/projects';
-import { fetchCompilationPdf } from '@/lib/compilations';
+import { fetchCompilationPdf, syncTexForward, syncTexInverse } from '@/lib/compilations';
+import type { PdfSyncTexHighlight } from '@/components/pdf/pdf-viewer';
 import { useWorkspacePreferences } from '@/hooks/use-workspace-preferences';
 import type {
   ProjectDTO,
@@ -63,6 +64,12 @@ function WorkspaceContent() {
   const compileRef = useRef<(() => Promise<void>) | null>(null);
   const [currentCompilation, setCurrentCompilation] = useState<CompilationDTO | null>(null);
   const [lastSuccessCompilation, setLastSuccessCompilation] = useState<CompilationDTO | null>(null);
+  const [historicalCompilation, setHistoricalCompilation] = useState<CompilationDTO | null>(null);
+  const [highlightTarget, setHighlightTarget] = useState<PdfSyncTexHighlight | null>(null);
+  const highlightTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const pendingJumpRef = useRef<{ fileId: string; line: number; column?: number | undefined } | null>(
+    null,
+  );
   const [isCompiling, setIsCompiling] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [_pageCount, setPageCount] = useState<number | null>(null);
@@ -85,6 +92,15 @@ function WorkspaceContent() {
 
   const activeTab = tabs.find((t) => t.fileId === activeFileId);
   const activeDocumentId = activeTab?.documentId;
+
+  // Reset editor tabs when switching to a different project via URL/navigation
+  const prevProjectIdRef = useRef(projectId);
+  useEffect(() => {
+    if (prevProjectIdRef.current !== projectId) {
+      prevProjectIdRef.current = projectId;
+      useEditorStore.getState().reset();
+    }
+  }, [projectId]);
 
   // Auto-open main document or first file if tabs are empty
   useEffect(() => {
@@ -215,6 +231,9 @@ function WorkspaceContent() {
       setCurrentCompilation(current);
       setLastSuccessCompilation(lastSuccess);
       setIsCompiling(compiling);
+      if (current?.status === 'SUCCEEDED') {
+        setHistoricalCompilation(null);
+      }
     },
     [],
   );
@@ -231,11 +250,15 @@ function WorkspaceContent() {
     [],
   );
 
-  // Automatically fetch PDF presigned URL on successful compilation
-  const targetCompilationId =
+  // Automatically fetch PDF presigned URL on successful compilation (or historical preview)
+  const latestCompilationId =
     (currentCompilation?.status === 'SUCCEEDED' && currentCompilation.hasPdf
       ? currentCompilation.id
       : null) ?? (lastSuccessCompilation?.hasPdf ? lastSuccessCompilation.id : null);
+  const targetCompilationId =
+    historicalCompilation && historicalCompilation.hasPdf
+      ? historicalCompilation.id
+      : latestCompilationId;
 
   useEffect(() => {
     let isMounted = true;
@@ -282,12 +305,96 @@ function WorkspaceContent() {
     }
   };
 
-  // Jump to problem line in editor
-  const handleNavigateToProblem = (line: number) => {
-    if (editorHandleRef.current) {
-      editorHandleRef.current.goToLine(line);
+  // Jump to problem/SyncTeX line in editor (supports opening nested project files)
+  const handleNavigateToProblem = useCallback(
+    (line: number, file?: string, column?: number) => {
+      const normalized = file
+        ?.trim()
+        .replace(/\\/g, '/')
+        .replace(/^\/work\/(?:src|out|aux)\//, '')
+        .replace(/^\.\//, '');
+
+      if (normalized && filesData?.files) {
+        const currentPath = (document?.path || activeTab?.path || '').replace(/^\.\//, '');
+        if (normalized !== currentPath) {
+          const targetFile =
+            filesData.files.find(
+              (f) =>
+                f.nodeType === 'FILE' &&
+                (f.path === normalized || f.path.toLowerCase() === normalized.toLowerCase()),
+            ) ??
+            filesData.files.find(
+              (f) => f.nodeType === 'FILE' && f.path.endsWith(`/${normalized}`),
+            );
+          if (targetFile) {
+            pendingJumpRef.current = { fileId: targetFile.id, line, column };
+            openTab({
+              fileId: targetFile.id,
+              documentId: targetFile.documentId,
+              path: targetFile.path,
+              name: targetFile.name,
+            });
+            return;
+          }
+        }
+      }
+
+      if (editorHandleRef.current) {
+        editorHandleRef.current.goToLine(line, column);
+        editorHandleRef.current.focus();
+      }
+    },
+    [filesData, document?.path, activeTab?.path, openTab],
+  );
+
+  // Execute deferred jump after target tab finishes loading
+  useEffect(() => {
+    const pending = pendingJumpRef.current;
+    if (!pending || isLoading || activeFileId !== pending.fileId || !editorHandleRef.current) {
+      return;
     }
-  };
+    pendingJumpRef.current = null;
+    editorHandleRef.current.goToLine(pending.line, pending.column);
+    editorHandleRef.current.focus();
+  }, [isLoading, activeFileId]);
+
+  // SyncTeX Forward: editor cursor -> PDF highlight
+  const handleGoToPdf = useCallback(async () => {
+    if (!targetCompilationId) return;
+    const activePath = document?.path || activeTab?.path || 'main.tex';
+    const cursor = editorHandleRef.current?.getCursorPos() ?? { line: 1, ch: 1 };
+    try {
+      const res = await syncTexForward(targetCompilationId, {
+        file: activePath,
+        line: cursor.line,
+        column: cursor.ch,
+      });
+      const first = res.matches[0];
+      if (first) {
+        setHighlightTarget(first);
+        if (highlightTimerRef.current) clearTimeout(highlightTimerRef.current);
+        highlightTimerRef.current = setTimeout(() => {
+          setHighlightTarget(null);
+        }, 2500);
+      }
+    } catch {
+      // Ignore if SyncTeX unavailable for this compilation
+    }
+  }, [targetCompilationId, document?.path, activeTab?.path]);
+
+  // SyncTeX Inverse: PDF double-click -> source file & line
+  const handleInverseSyncTex = useCallback(
+    async (page: number, xPt: number, yPt: number) => {
+      if (!targetCompilationId) return;
+      try {
+        const res = await syncTexInverse(targetCompilationId, { page, x: xPt, y: yPt });
+        handleNavigateToProblem(res.line, res.file, res.column);
+      } catch {
+        // Ignore if SyncTeX unavailable for this compilation
+      }
+    },
+    [targetCompilationId, handleNavigateToProblem],
+  );
 
   // Top Navigation Bar
   const renderHeader = () => (
@@ -337,6 +444,9 @@ function WorkspaceContent() {
           onOpenToolsTab={(tab) => {
             setIsToolsOpen(true);
             setToolsActiveTab(tab);
+          }}
+          onSelectHistoricalCompilation={(comp) => {
+            setHistoricalCompilation(comp);
           }}
           onChangeEngine={(eng) => {
             void handleUpdateSettings({ engine: eng });
@@ -413,10 +523,19 @@ function WorkspaceContent() {
         pdfContent={
           <PdfPreviewPanel
             pdfUrl={pdfUrl}
-            compilation={currentCompilation}
+            compilation={historicalCompilation ?? currentCompilation}
             lastSuccessCompilation={lastSuccessCompilation}
             isCompiling={isCompiling}
             projectName={project?.name || 'document'}
+            highlightTarget={highlightTarget}
+            isViewingHistorical={historicalCompilation !== null}
+            onReturnToLatest={() => setHistoricalCompilation(null)}
+            onGoToPdf={targetCompilationId ? () => void handleGoToPdf() : undefined}
+            onInverseSyncTex={
+              targetCompilationId
+                ? (page, xPt, yPt) => void handleInverseSyncTex(page, xPt, yPt)
+                : undefined
+            }
             onCompile={() => {
               void compileRef.current?.();
             }}

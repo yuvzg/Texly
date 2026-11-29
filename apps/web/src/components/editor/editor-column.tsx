@@ -53,7 +53,7 @@ export interface EditorColumnProps {
   onToggleToolsOpen: () => void;
   toolsActiveTab: ToolsPanelTab;
   onSelectToolsTab: (tab: ToolsPanelTab) => void;
-  onNavigateToLine: (line: number) => void;
+  onNavigateToLine: (line: number, file?: string) => void;
   onCompile: () => void;
   mainFileId?: string | null | undefined;
   onSetMainFile: (fileId: string) => Promise<void>;

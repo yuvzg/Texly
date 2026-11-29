@@ -19,6 +19,7 @@ export interface CompilationHistoryModalProps {
   onClose: () => void;
   onViewLog: (compilationId: string) => void;
   onDownloadPdf: (compilationId: string) => void;
+  onSelectCompilation?: ((compilation: CompilationDTO) => void) | undefined;
   onCancel: () => void;
   onRefresh: () => void;
   isCompiling: boolean;
@@ -41,6 +42,7 @@ export function CompilationHistoryModal({
   onClose,
   onViewLog,
   onDownloadPdf,
+  onSelectCompilation,
   onCancel,
   onRefresh,
   isCompiling,
@@ -165,6 +167,22 @@ export function CompilationHistoryModal({
                       >
                         <FileText className="h-3 w-3 mr-1 text-[#00D69A]" /> Log
                       </Button>
+
+                      {comp.hasPdf && onSelectCompilation && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            onSelectCompilation(comp);
+                            onClose();
+                          }}
+                          className="h-7 text-xs px-2 border-[#00D69A]/30 text-[#00D69A] hover:bg-[#003D30]/50"
+                          title="Preview this compilation's PDF"
+                          data-testid={`history-preview-${comp.id}`}
+                        >
+                          Preview
+                        </Button>
+                      )}
 
                       {comp.hasPdf && (
                         <Button

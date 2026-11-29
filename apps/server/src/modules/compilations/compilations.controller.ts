@@ -1,21 +1,48 @@
 import type { Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
 import {
   CreateCompilationRequestSchema,
   SyncTexForwardRequestSchema,
   SyncTexInverseRequestSchema,
+  CompilationStatusSchema,
+  UuidSchema,
   ErrorCodeEnum,
-  type CompilationStatus,
 } from '@texly/shared';
 import type { CompilationsService } from './compilations.service.js';
+import type { IdempotencyStore } from '../../infrastructure/cache/idempotency.js';
 import { AppError } from '../../http/middleware/error-handler.js';
+
+const ListCompilationsQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  cursor: UuidSchema.optional(),
+  status: CompilationStatusSchema.optional(),
+});
 
 function getParam(param: string | string[] | undefined): string | undefined {
   if (!param) return undefined;
   return Array.isArray(param) ? param[0] : param;
 }
 
+function parseUuidParam(
+  param: string | string[] | undefined,
+  label: string,
+): string {
+  const raw = getParam(param);
+  if (!raw) {
+    throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, `${label} is required`);
+  }
+  const parsed = UuidSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new AppError(ErrorCodeEnum.VALIDATION_FAILED, 422, `Invalid ${label} format`);
+  }
+  return parsed.data;
+}
+
 export class CompilationsController {
-  constructor(private readonly compilationsService: CompilationsService) {}
+  constructor(
+    private readonly compilationsService: CompilationsService,
+    private readonly idempotencyStore?: IdempotencyStore | undefined,
+  ) {}
 
   public create = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -24,10 +51,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const projectId = getParam(req.params['projectId']);
-      if (!projectId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'projectId is required');
-      }
+      const projectId = parseUuidParam(req.params['projectId'], 'projectId');
 
       const parsedBody = CreateCompilationRequestSchema.safeParse(req.body);
       if (!parsedBody.success) {
@@ -38,6 +62,25 @@ export class CompilationsController {
         );
       }
 
+      const rawIdempotencyKey = req.headers['idempotency-key'];
+      const idempotencyKey =
+        typeof rawIdempotencyKey === 'string' && rawIdempotencyKey.trim().length > 0
+          ? rawIdempotencyKey.trim()
+          : undefined;
+
+      const storeKey =
+        idempotencyKey && this.idempotencyStore
+          ? `idempotency:compile:${userId}:${projectId}:${idempotencyKey}`
+          : undefined;
+
+      if (storeKey && this.idempotencyStore) {
+        const cached = await this.idempotencyStore.get(storeKey);
+        if (cached) {
+          res.status(cached.statusCode).json(cached.body);
+          return;
+        }
+      }
+
       const result = await this.compilationsService.createCompilation(
         userId,
         projectId,
@@ -45,13 +88,19 @@ export class CompilationsController {
       );
 
       const statusCode = result.cacheHit ? 201 : 202;
-      res.status(statusCode).json({
+      const responseBody = {
         data: result.compilation,
         meta: {
           requestId: req.id,
           timestamp: new Date().toISOString(),
         },
-      });
+      };
+
+      if (storeKey && this.idempotencyStore) {
+        await this.idempotencyStore.set(storeKey, { statusCode, body: responseBody });
+      }
+
+      res.status(statusCode).json(responseBody);
     } catch (err) {
       next(err);
     }
@@ -64,17 +113,18 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const projectId = getParam(req.params['projectId']);
-      if (!projectId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'projectId is required');
+      const projectId = parseUuidParam(req.params['projectId'], 'projectId');
+
+      const parsedQuery = ListCompilationsQuerySchema.safeParse(req.query);
+      if (!parsedQuery.success) {
+        throw new AppError(
+          ErrorCodeEnum.VALIDATION_FAILED,
+          422,
+          'Invalid compilation list query parameters',
+        );
       }
 
-      const limit = req.query['limit'] ? Number(req.query['limit']) : 25;
-      const cursor = typeof req.query['cursor'] === 'string' ? req.query['cursor'] : undefined;
-      const status =
-        typeof req.query['status'] === 'string'
-          ? (req.query['status'] as CompilationStatus)
-          : undefined;
+      const { limit, cursor, status } = parsedQuery.data;
 
       const result = await this.compilationsService.listCompilations(userId, projectId, {
         limit,
@@ -102,10 +152,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const projectId = getParam(req.params['projectId']);
-      if (!projectId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'projectId is required');
-      }
+      const projectId = parseUuidParam(req.params['projectId'], 'projectId');
 
       const compilation = await this.compilationsService.getLatestCompilation(userId, projectId);
 
@@ -128,10 +175,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const compilationId = getParam(req.params['compilationId']);
-      if (!compilationId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'compilationId is required');
-      }
+      const compilationId = parseUuidParam(req.params['compilationId'], 'compilationId');
 
       const compilation = await this.compilationsService.getCompilation(userId, compilationId);
 
@@ -154,10 +198,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const compilationId = getParam(req.params['compilationId']);
-      if (!compilationId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'compilationId is required');
-      }
+      const compilationId = parseUuidParam(req.params['compilationId'], 'compilationId');
 
       const raw = req.query['raw'] === '1' || req.query['raw'] === 'true';
 
@@ -187,10 +228,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const compilationId = getParam(req.params['compilationId']);
-      if (!compilationId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'compilationId is required');
-      }
+      const compilationId = parseUuidParam(req.params['compilationId'], 'compilationId');
 
       const download = req.query['download'] === '1' || req.query['download'] === 'true';
 
@@ -220,10 +258,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const compilationId = getParam(req.params['compilationId']);
-      if (!compilationId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'compilationId is required');
-      }
+      const compilationId = parseUuidParam(req.params['compilationId'], 'compilationId');
 
       const result = await this.compilationsService.cancelCompilation(userId, compilationId);
 
@@ -250,10 +285,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const compilationId = getParam(req.params['compilationId']);
-      if (!compilationId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'compilationId is required');
-      }
+      const compilationId = parseUuidParam(req.params['compilationId'], 'compilationId');
 
       const parsed = SyncTexForwardRequestSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -293,10 +325,7 @@ export class CompilationsController {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       }
 
-      const compilationId = getParam(req.params['compilationId']);
-      if (!compilationId) {
-        throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'compilationId is required');
-      }
+      const compilationId = parseUuidParam(req.params['compilationId'], 'compilationId');
 
       const parsed = SyncTexInverseRequestSchema.safeParse(req.body);
       if (!parsed.success) {

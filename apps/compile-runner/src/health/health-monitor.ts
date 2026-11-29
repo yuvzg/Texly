@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import type { Redis } from 'ioredis';
 import type { DockerManager } from '../container/docker-manager.js';
 
 export interface HealthCheckResult {
@@ -6,6 +7,7 @@ export interface HealthCheckResult {
   docker: boolean;
   diskFreePercent: number;
   diskHealthy: boolean;
+  redis?: boolean | undefined;
 }
 
 export class HealthMonitor {
@@ -41,6 +43,24 @@ export class HealthMonitor {
       docker: dockerOk,
       diskFreePercent,
       diskHealthy,
+    };
+  }
+
+  async checkReadiness(redisClient?: Redis): Promise<HealthCheckResult> {
+    const base = await this.checkHealth();
+    let redisOk = true;
+    if (redisClient) {
+      try {
+        const pong = await redisClient.ping();
+        redisOk = pong === 'PONG';
+      } catch {
+        redisOk = false;
+      }
+    }
+    return {
+      ...base,
+      healthy: base.healthy && redisOk,
+      redis: redisOk,
     };
   }
 }

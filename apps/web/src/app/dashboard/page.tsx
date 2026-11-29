@@ -31,6 +31,7 @@ import { fetchProjects } from '@/lib/projects';
 import { NewProjectModal } from '@/components/dashboard/new-project-modal';
 import { NewWorkspaceModal } from '@/components/dashboard/new-workspace-modal';
 import { DeleteProjectModal } from '@/components/dashboard/delete-project-modal';
+import { DeleteWorkspaceModal } from '@/components/dashboard/delete-workspace-modal';
 import { TexlyLogo } from '@/components/common/texly-logo';
 import type { ProjectDTO, WorkspaceWithRoleDTO, AuthWorkspaceSummaryDTO } from '@texly/shared';
 
@@ -44,6 +45,9 @@ export default function DashboardPage() {
   const [isNewProjectOpen, setIsNewProjectOpen] = useState(false);
   const [isNewWorkspaceOpen, setIsNewWorkspaceOpen] = useState(false);
   const [projectToDelete, setProjectToDelete] = useState<ProjectDTO | null>(null);
+  const [workspaceToDelete, setWorkspaceToDelete] = useState<
+    AuthWorkspaceSummaryDTO | WorkspaceWithRoleDTO | null
+  >(null);
   const [projects, setProjects] = useState<ProjectDTO[]>([]);
   const [isLoadingProjects, setIsLoadingProjects] = useState(true);
   const [projectsError, setProjectsError] = useState<string | null>(null);
@@ -110,6 +114,14 @@ export default function DashboardPage() {
 
   const handleProjectDeleted = (deletedId: string) => {
     setProjects((prev) => prev.filter((p) => p.id !== deletedId));
+  };
+
+  const handleWorkspaceDeleted = (deletedId: string) => {
+    setLocalWorkspaces((prev) => prev.filter((w) => w.id !== deletedId));
+    setProjects((prev) => prev.filter((p) => p.workspaceId !== deletedId));
+    if (selectedWorkspaceId === deletedId) {
+      setSelectedWorkspaceId(personalWorkspace?.id);
+    }
   };
 
   const formatEngine = (engine: string) => {
@@ -220,26 +232,45 @@ export default function DashboardPage() {
               {activeWorkspacesList.map((w) => {
                 const isSelected = selectedWorkspaceId === w.id;
                 const initial = w.name.charAt(0).toUpperCase();
+                const canDelete = !w.isPersonal && w.role === 'OWNER';
                 return (
-                  <button
+                  <div
                     key={w.id}
-                    onClick={() => {
-                      setSelectedWorkspaceId(w.id);
-                      setIsMobileDrawerOpen(false);
-                    }}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all text-left ${
+                    className={`group/ws flex items-center gap-1 rounded-lg transition-all ${
                       isSelected
                         ? 'bg-[#003D30]/80 text-[#00D69A] border border-[#00D69A]/30'
                         : 'text-[#94A3B8] hover:text-white hover:bg-[#003D30]/30'
                     }`}
                   >
-                    <div className="h-6 w-6 rounded-md bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 flex items-center justify-center font-bold text-[11px]">
-                      {initial}
-                    </div>
-                    <span className="truncate">
-                      {w.name} {w.isPersonal ? '(Personal)' : ''}
-                    </span>
-                  </button>
+                    <button
+                      onClick={() => {
+                        setSelectedWorkspaceId(w.id);
+                        setIsMobileDrawerOpen(false);
+                      }}
+                      className="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium text-left"
+                    >
+                      <div className="h-6 w-6 rounded-md bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 flex items-center justify-center font-bold text-[11px] shrink-0">
+                        {initial}
+                      </div>
+                      <span className="truncate">
+                        {w.name} {w.isPersonal ? '(Personal)' : ''}
+                      </span>
+                    </button>
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setWorkspaceToDelete(w);
+                        }}
+                        className="p-1.5 mr-1 rounded text-[#94A3B8] hover:text-rose-400 hover:bg-rose-950/40 opacity-0 group-hover/ws:opacity-100 transition-opacity cursor-pointer"
+                        title="Delete Workspace"
+                        aria-label={`Delete workspace ${w.name}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 );
               })}
 
@@ -498,6 +529,14 @@ export default function DashboardPage() {
           isOpen={projectToDelete !== null}
           onClose={() => setProjectToDelete(null)}
           onDeleted={handleProjectDeleted}
+        />
+
+        {/* Delete Workspace Modal */}
+        <DeleteWorkspaceModal
+          workspace={workspaceToDelete}
+          isOpen={workspaceToDelete !== null}
+          onClose={() => setWorkspaceToDelete(null)}
+          onDeleted={handleWorkspaceDeleted}
         />
       </div>
     </ProtectedRoute>

@@ -56,6 +56,7 @@ export function useEditorController(
 
   const viewRef = useRef<EditorView | null>(null);
   const activeFileIdRef = useRef<string | null>(fileId ?? null);
+  const lastEmittedValueRef = useRef<string>(initialValue);
   const statesCache = useRef<Map<string, EditorState>>(new Map());
 
   // Compartments for dynamic reconfiguration
@@ -106,6 +107,9 @@ export function useEditorController(
       if (update.docChanged) {
         const text = update.state.doc.toString();
         const origin = getTransactionOrigin(update.transactions);
+        if (origin !== 'server-sync') {
+          lastEmittedValueRef.current = text;
+        }
         onChangeRef.current?.(text, origin);
 
         // Recalculate stats
@@ -132,14 +136,11 @@ export function useEditorController(
           update.state.selection.main.from,
           update.state.selection.main.to,
         );
-        setStats((prev) => {
-          const updated = {
-            ...prev,
-            selectedChars: sel.length,
-          };
-          onStatsChangeRef.current?.(updated);
-          return updated;
-        });
+        if (!update.docChanged) {
+          const updatedStats = calculateDocumentStats(update.state.doc.toString(), sel);
+          setStats(updatedStats);
+          onStatsChangeRef.current?.(updatedStats);
+        }
       }
     });
 
@@ -218,6 +219,44 @@ export function useEditorController(
             onSave: () => onSaveRef.current?.(),
             onCompile: () => onCompileRef.current?.(),
           },
+          extraExtensions: [
+            EditorView.updateListener.of((update) => {
+              if (update.docChanged) {
+                const origin =
+                  update.transactions
+                    .map((tr) => tr.annotation(transactionOriginAnnotation))
+                    .find((o) => o !== undefined) ?? 'user';
+                const text = update.state.doc.toString();
+                if (origin !== 'server-sync') {
+                  lastEmittedValueRef.current = text;
+                }
+                onChangeRef.current?.(text, origin);
+                const sel = update.state.sliceDoc(
+                  update.state.selection.main.from,
+                  update.state.selection.main.to,
+                );
+                const updatedStats = calculateDocumentStats(text, sel);
+                setStats(updatedStats);
+                onStatsChangeRef.current?.(updatedStats);
+              }
+              if (update.selectionSet || update.docChanged) {
+                const head = update.state.selection.main.head;
+                const line = update.state.doc.lineAt(head);
+                const newPos = { line: line.number, ch: head - line.from + 1 };
+                setCursorPos(newPos);
+                onCursorChangeRef.current?.(newPos);
+                const sel = update.state.sliceDoc(
+                  update.state.selection.main.from,
+                  update.state.selection.main.to,
+                );
+                if (!update.docChanged) {
+                  const updatedStats = calculateDocumentStats(update.state.doc.toString(), sel);
+                  setStats(updatedStats);
+                  onStatsChangeRef.current?.(updatedStats);
+                }
+              }
+            }),
+          ],
         });
 
         const newState = EditorState.create({
@@ -233,6 +272,7 @@ export function useEditorController(
 
       // Update cursor position & stats for new file
       const docText = view.state.doc.toString();
+      lastEmittedValueRef.current = docText;
       const head = view.state.selection.main.head;
       const line = view.state.doc.lineAt(head);
       setCursorPos({
@@ -243,7 +283,12 @@ export function useEditorController(
     } else {
       // Same file, check if external content changed without user typing (e.g. initial fetch or reload)
       const currentDoc = view.state.doc.toString();
-      if (initialValue !== currentDoc && !view.state.readOnly) {
+      if (
+        initialValue !== lastEmittedValueRef.current &&
+        initialValue !== currentDoc &&
+        !view.state.readOnly
+      ) {
+        lastEmittedValueRef.current = initialValue;
         // Replace document while preserving cursor position where possible
         view.dispatch({
           changes: { from: 0, to: currentDoc.length, insert: initialValue },

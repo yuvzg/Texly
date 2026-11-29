@@ -9,20 +9,37 @@ import { downloadStreamToDisk, DownloadError } from '../storage/downloader.js';
 import { safeExtractTar, ExtractionError } from '../storage/extractor.js';
 import type { AssetCache } from '../cache/asset-cache.js';
 import type { WorkDirManager } from '../workdir/workdir-manager.js';
+import type { QuotaManager } from '../workdir/quota-manager.js';
 import type { DockerManager } from '../container/docker-manager.js';
 import { collectSafeOutputs, OutputCollectionError } from '../output/collector.js';
 import { uploadArtifact } from '../output/uploader.js';
 import type { ResultPublisher } from './publisher.js';
 import type { HealthMonitor } from '../health/health-monitor.js';
 
+export const COMPILE_CANCEL_CHANNEL = 'compile:cancel';
+
 export interface CompileRunnerServices {
   redisConnection: Redis;
   dockerManager: DockerManager;
   workDirManager: WorkDirManager;
+  quotaManager?: QuotaManager | undefined;
   assetCache: AssetCache;
   healthMonitor: HealthMonitor;
   publisher: ResultPublisher;
   concurrency?: number;
+  activeJobs?: Map<string, AbortController> | undefined;
+}
+
+export function cancelActiveCompilation(
+  activeJobs: Map<string, AbortController>,
+  compilationId: string,
+): boolean {
+  const controller = activeJobs.get(compilationId);
+  if (!controller) {
+    return false;
+  }
+  controller.abort();
+  return true;
 }
 
 export function createCompileWorker(services: CompileRunnerServices): Worker {
@@ -30,10 +47,12 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
     redisConnection,
     dockerManager,
     workDirManager,
+    quotaManager,
     assetCache,
     healthMonitor,
     publisher,
     concurrency = 4,
+    activeJobs = new Map<string, AbortController>(),
   } = services;
 
   const worker = new Worker(
@@ -80,6 +99,10 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
       }
 
       const { compilationId, projectId } = validatedJob;
+      const queueWaitMs = Math.max(0, startTime - (job.timestamp ?? startTime));
+
+      const abortController = new AbortController();
+      activeJobs.set(compilationId, abortController);
 
       // 2. Publish started status
       await publisher.publishStarted(compilationId, projectId);
@@ -128,13 +151,46 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
           );
         }
 
-        // 8. Execute LaTeX in hardened Docker container
+        // 8. Apply disk quota & execute LaTeX in hardened Docker container
+        if (quotaManager) {
+          await quotaManager.applyJobQuota(
+            compilationId,
+            workDirs.workDir,
+            validatedJob.limits.workDirMb,
+          );
+        }
+
         logger.info(
           { compilationId, engine: validatedJob.engine, bibTool: validatedJob.bibTool },
           'Executing LaTeX container',
         );
 
-        const containerResult = await dockerManager.runCompileContainer(validatedJob, workDirs);
+        const containerResult = await dockerManager.runCompileContainer(
+          validatedJob,
+          workDirs,
+          abortController.signal,
+        );
+
+        if (containerResult.cancelled || abortController.signal.aborted) {
+          logger.info(
+            { compilationId, projectId, durationMs: containerResult.durationMs },
+            'Compilation aborted due to cancellation',
+          );
+          return;
+        }
+
+        if (quotaManager) {
+          const quotaCheck = await quotaManager.checkWorkDirUsage(
+            workDirs.workDir,
+            validatedJob.limits.workDirMb,
+          );
+          if (quotaCheck.exceeded) {
+            throw new OutputCollectionError(
+              `Workspace disk usage (${quotaCheck.usedBytes} bytes) exceeded limit (${quotaCheck.limitBytes} bytes)`,
+              'OUTPUT_TOO_LARGE',
+            );
+          }
+        }
 
         logger.info(
           {
@@ -160,6 +216,7 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
         });
 
         // 11. Upload artifacts via presigned PUT URLs
+        const uploadStartMs = Date.now();
         let uploadedPdfBytes: number | undefined;
         let uploadedSynctexBytes: number | undefined;
 
@@ -183,6 +240,21 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
           outputs.logPath,
           validatedJob.outputs.log.url,
           'text/plain; charset=utf-8',
+        );
+        const uploadDurationMs = Date.now() - uploadStartMs;
+
+        logger.info(
+          {
+            compilationId,
+            projectId,
+            engine: validatedJob.engine,
+            queueWaitMs,
+            containerDurationMs: containerResult.durationMs,
+            uploadDurationMs,
+            totalDurationMs: Date.now() - startTime,
+            stdioTruncated: containerResult.stdioTruncated,
+          },
+          'Compilation pipeline metrics',
         );
 
         // 12. Determine compilation status per COMPILATION_ENGINE.md
@@ -268,6 +340,10 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
         // Infrastructure errors are re-thrown to trigger BullMQ retry
         throw err;
       } finally {
+        activeJobs.delete(compilationId);
+        if (quotaManager) {
+          await quotaManager.releaseJobQuota(compilationId);
+        }
         await workDirManager.cleanup(workDirs.jobDir);
       }
     },
@@ -277,6 +353,45 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
       lockDuration: 120000,
     },
   );
+
+  worker.on('failed', async (job, err) => {
+    if (!job) return;
+    const maxAttempts = job.opts.attempts ?? 1;
+    if (job.attemptsMade < maxAttempts) {
+      return;
+    }
+    const data = job.data as { compilationId?: string; projectId?: string; mainFile?: string } | undefined;
+    if (data?.compilationId && data?.projectId) {
+      try {
+        await publisher.publishFinished({
+          compilationId: data.compilationId,
+          projectId: data.projectId,
+          status: 'FAILED',
+          exitCode: 1,
+          durationMs: Math.max(0, Date.now() - (job.timestamp ?? Date.now())),
+          errorCount: 1,
+          warningCount: 0,
+          diagnostics: [
+            {
+              ordinal: 0,
+              level: 'error',
+              file: data.mainFile || 'manifest',
+              line: 0,
+              message: 'Compilation failed after exhausting infrastructure retries.',
+              kind: 'INFRA_RUNNER_FAILED',
+            },
+          ],
+          errorCode: 'INFRA_RUNNER_FAILED',
+          errorMessage: err.message || 'Infrastructure error during compilation',
+        });
+      } catch (pubErr) {
+        logger.error(
+          { pubErr, compilationId: data.compilationId },
+          'Failed to publish terminal failure after exhausted retries',
+        );
+      }
+    }
+  });
 
   return worker;
 }

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { Transform } from 'node:stream';
+import { redactPresignedUrl } from '../logging/logger.js';
 
 export class DownloadError extends Error {
   constructor(
@@ -106,10 +107,13 @@ export async function downloadStreamToDisk(
       throw err;
     }
     if ((err as { name?: string }).name === 'AbortError') {
-      throw new DownloadError(`Download timed out after ${timeoutMs}ms`, 'TIMEOUT');
+      throw new DownloadError(
+        `Download timed out after ${timeoutMs}ms (${redactPresignedUrl(url)})`,
+        'TIMEOUT',
+      );
     }
     throw new DownloadError(
-      `Download failed: ${(err as Error).message || String(err)}`,
+      `Download failed for ${redactPresignedUrl(url)}: ${(err as Error).message || String(err)}`,
       'NETWORK_ERROR',
     );
   } finally {

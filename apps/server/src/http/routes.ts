@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { checkDbHealth } from '@texly/db';
 import type { AppContainer } from '../container.js';
 
 export function createApiRouter(container: AppContainer): Router {
@@ -24,18 +23,15 @@ export function createApiRouter(container: AppContainer): Router {
   });
 
   // Readiness probe verifying critical dependencies
-  router.get('/ready', (_req: Request, res: Response) => {
-    const db = checkDbHealth();
-    const isReady = db.connected;
+  router.get('/ready', async (_req: Request, res: Response) => {
+    const readiness = await container.checkReadiness();
     const requestId = _req.id ?? 'unknown';
 
-    const statusCode = isReady ? 200 : 503;
+    const statusCode = readiness.ready ? 200 : 503;
     res.status(statusCode).json({
       data: {
-        status: isReady ? 'ready' : 'not_ready',
-        checks: {
-          database: db,
-        },
+        status: readiness.ready ? 'ready' : 'not_ready',
+        checks: readiness.checks,
       },
       meta: {
         requestId,
@@ -48,12 +44,15 @@ export function createApiRouter(container: AppContainer): Router {
   router.use('/auth', container.authRouter);
   router.use('/users', container.usersRouter);
   router.use('/workspaces', container.workspacesRouter);
+  router.use('/projects/:projectId/documents/:documentId/ai-proposals', container.documentAIProposalsRouter);
   router.use('/projects/:projectId/documents', container.documentsRouter);
   router.use('/documents', container.documentsRouter);
   router.use('/projects/:projectId/files', container.filesRouter);
   router.use('/projects/:projectId/compilations', container.projectCompilationsRouter);
+  router.use('/projects/:projectId/ai', container.projectAIRouter);
   router.use('/projects', container.projectsRouter);
   router.use('/compilations', container.compilationsRouter);
+  router.use('/ai', container.aiRouter);
 
   return router;
 }

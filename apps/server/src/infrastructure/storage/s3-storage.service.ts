@@ -55,12 +55,26 @@ export class S3StorageService implements StorageService {
     }
   }
 
+  private assertSafeSegment(segment: string, label: string): string {
+    if (!segment || /[/\\\0]/.test(segment) || segment.includes('..')) {
+      throw new Error(`Invalid storage ${label} segment`);
+    }
+    return segment;
+  }
+
+  private assertSafeKey(key: string): string {
+    if (!key || key.startsWith('/') || key.includes('\0') || key.split('/').includes('..')) {
+      throw new Error('Invalid storage object key');
+    }
+    return key;
+  }
+
   public readonly buildKey = {
-    asset(ws: string, project: string, asset: string): string {
-      return `ws/${ws}/p/${project}/assets/${asset}/original`;
+    asset: (ws: string, project: string, asset: string): string => {
+      return `ws/${this.assertSafeSegment(ws, 'workspace')}/p/${this.assertSafeSegment(project, 'project')}/assets/${this.assertSafeSegment(asset, 'asset')}/original`;
     },
-    compilation(ws: string, project: string, cid: string, name: string): string {
-      return `ws/${ws}/p/${project}/compilations/${cid}/${name}`;
+    compilation: (ws: string, project: string, cid: string, name: string): string => {
+      return `ws/${this.assertSafeSegment(ws, 'workspace')}/p/${this.assertSafeSegment(project, 'project')}/compilations/${this.assertSafeSegment(cid, 'compilation')}/${this.assertSafeSegment(name, 'artifact')}`;
     },
   };
 
@@ -68,13 +82,14 @@ export class S3StorageService implements StorageService {
     key: string,
     options: PresignPutOptions = {},
   ): Promise<{ url: string; headers?: Record<string, string> }> {
+    const safeKey = this.assertSafeKey(key);
     const command = new PutObjectCommand({
       Bucket: this.bucket,
-      Key: key,
+      Key: safeKey,
       ContentType: options.contentType,
     });
 
-    const ttl = options.ttlSeconds ?? 600; // 10 minutes default
+    const ttl = Math.min(Math.max(1, options.ttlSeconds ?? 600), 3600);
     const url = await getSignedUrl(this.client, command, { expiresIn: ttl });
     const headers: Record<string, string> = {};
     if (options.contentType) {
@@ -84,7 +99,8 @@ export class S3StorageService implements StorageService {
   }
 
   public async presignGet(key: string, options: PresignGetOptions = {}): Promise<string> {
-    const ttl = options.ttlSeconds ?? 300; // 5 minutes default
+    const safeKey = this.assertSafeKey(key);
+    const ttl = Math.min(Math.max(1, options.ttlSeconds ?? 300), 3600);
     let contentDisposition: string | undefined;
 
     if (options.downloadName) {
@@ -97,7 +113,7 @@ export class S3StorageService implements StorageService {
 
     const command = new GetObjectCommand({
       Bucket: this.bucket,
-      Key: key,
+      Key: safeKey,
       ResponseContentType: options.contentType,
       ResponseContentDisposition: contentDisposition,
     });

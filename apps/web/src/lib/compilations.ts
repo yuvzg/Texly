@@ -3,6 +3,10 @@ import {
   type CompilationLogDTO,
   type CompilationPdfResponseData,
   type CreateCompilationRequest,
+  type SyncTexForwardRequest,
+  type SyncTexForwardResponseData,
+  type SyncTexInverseRequest,
+  type SyncTexInverseResponseData,
   ErrorCodeEnum,
 } from '@texly/shared';
 import { apiClient, ApiClientError } from './api-client';
@@ -120,4 +124,24 @@ export async function fetchCompilationPdf(
 
 export async function cancelCompilation(compilationId: string): Promise<CompilationDTO> {
   return apiClient.delete<CompilationDTO>(`/compilations/${compilationId}`);
+}
+
+export async function syncTexForward(
+  compilationId: string,
+  request: SyncTexForwardRequest,
+): Promise<SyncTexForwardResponseData> {
+  return apiClient.post<SyncTexForwardResponseData>(
+    `/compilations/${compilationId}/synctex/forward`,
+    request,
+  );
+}
+
+export async function syncTexInverse(
+  compilationId: string,
+  request: SyncTexInverseRequest,
+): Promise<SyncTexInverseResponseData> {
+  return apiClient.post<SyncTexInverseResponseData>(
+    `/compilations/${compilationId}/synctex/inverse`,
+    request,
+  );
 }

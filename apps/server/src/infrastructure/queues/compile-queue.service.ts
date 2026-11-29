@@ -1,17 +1,23 @@
 import { Queue } from 'bullmq';
 import type { ConnectionOptions } from 'bullmq';
-import { COMPILE_QUEUE, type CompileJobV1 } from '@texly/shared';
+import type { Redis } from 'ioredis';
+import { COMPILE_QUEUE, CompileJobV1Schema, type CompileJobV1 } from '@texly/shared';
 import { logger } from '../../logging/logger.js';
+
+export const COMPILE_CANCEL_CHANNEL = 'compile:cancel';
 
 export interface CompileQueueServiceOptions {
   connection?: ConnectionOptions;
   queueInstance?: Queue<CompileJobV1>;
+  redisPublisher?: Redis | undefined;
 }
 
 export class CompileQueueService {
   private readonly queue: Queue<CompileJobV1>;
+  private readonly redisPublisher: Redis | undefined;
 
   constructor(options: CompileQueueServiceOptions) {
+    this.redisPublisher = options.redisPublisher;
     if (options.queueInstance) {
       this.queue = options.queueInstance;
     } else {
@@ -26,8 +32,9 @@ export class CompileQueueService {
   }
 
   public async addCompileJob(job: CompileJobV1, priority?: number): Promise<void> {
-    await this.queue.add('compile-job', job, {
-      jobId: job.compilationId,
+    const validated = CompileJobV1Schema.parse(job);
+    await this.queue.add('compile-job', validated, {
+      jobId: validated.compilationId,
       attempts: 2,
       backoff: {
         type: 'exponential',
@@ -38,9 +45,25 @@ export class CompileQueueService {
       ...(priority !== undefined ? { priority } : {}),
     });
     logger.info(
-      { compilationId: job.compilationId, projectId: job.projectId },
+      { compilationId: validated.compilationId, projectId: validated.projectId },
       'Enqueued compile job',
     );
+  }
+
+  public async publishCancellation(compilationId: string): Promise<void> {
+    if (!this.redisPublisher) {
+      logger.debug({ compilationId }, 'No Redis publisher configured for active compile cancellation');
+      return;
+    }
+    try {
+      await this.redisPublisher.publish(
+        COMPILE_CANCEL_CHANNEL,
+        JSON.stringify({ compilationId, timestamp: new Date().toISOString() }),
+      );
+      logger.info({ compilationId }, 'Published active compilation cancellation signal');
+    } catch (err) {
+      logger.warn({ err, compilationId }, 'Failed to publish compilation cancellation signal');
+    }
   }
 
   public async removeJob(compilationId: string): Promise<boolean> {

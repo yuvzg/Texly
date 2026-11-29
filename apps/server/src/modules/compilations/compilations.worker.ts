@@ -4,6 +4,7 @@ import type { PrismaClient, DiagnosticLevel } from '@texly/db';
 import { withTransaction } from '@texly/db';
 import { logger } from '../../logging/logger.js';
 import type { CompilationsRepository } from './compilations.repository.js';
+import { isTerminalCompilationStatus } from './compilations.service.js';
 import type { StorageService } from '../../infrastructure/storage/storage.interface.js';
 import type { RealtimeEmitter } from '../../realtime/realtime-emitter.js';
 
@@ -83,11 +84,19 @@ export class CompilationsWorker {
     }
 
     const startedAt = new Date();
-    await this.compilationsRepo.update(compilationId, {
+    const updated = await this.compilationsRepo.updateIfStatusIn(compilationId, ['QUEUED'], {
       status: 'RUNNING',
       startedAt,
       workerId: payload.workerId ?? null,
     });
+
+    if (!updated) {
+      logger.debug(
+        { compilationId },
+        'Compilation no longer QUEUED when applying started transition; ignoring',
+      );
+      return;
+    }
 
     await this.realtimeEmitter.emitCompilationStarted({
       projectId,
@@ -96,7 +105,14 @@ export class CompilationsWorker {
       timestamp: startedAt.toISOString(),
     });
 
-    logger.info({ compilationId, projectId }, 'Compilation marked RUNNING');
+    logger.info(
+      {
+        compilationId,
+        projectId,
+        queueWaitMs: Math.max(0, startedAt.getTime() - compilation.queuedAt.getTime()),
+      },
+      'Compilation marked RUNNING',
+    );
   }
 
   public async handleFinished(data: unknown): Promise<void> {
@@ -119,12 +135,7 @@ export class CompilationsWorker {
     }
 
     // Never regress from terminal states
-    if (
-      compilation.status === 'SUCCEEDED' ||
-      compilation.status === 'FAILED' ||
-      compilation.status === 'CANCELLED' ||
-      compilation.status === 'SUPERSEDED'
-    ) {
+    if (isTerminalCompilationStatus(compilation.status)) {
       logger.info(
         { compilationId, currentStatus: compilation.status },
         'Compilation already in terminal state; ignoring late finished message',
@@ -162,10 +173,10 @@ export class CompilationsWorker {
         )
       : null;
 
-    const actualPdfKey = result.outputs.pdfKey && expectedPdfKey ? expectedPdfKey : null;
-    const actualSynctexKey =
+    let actualPdfKey = result.outputs.pdfKey && expectedPdfKey ? expectedPdfKey : null;
+    let actualSynctexKey =
       result.outputs.synctexKey && expectedSynctexKey ? expectedSynctexKey : null;
-    const actualLogKey = result.outputs.logKey && expectedLogKey ? expectedLogKey : null;
+    let actualLogKey = result.outputs.logKey && expectedLogKey ? expectedLogKey : null;
 
     // Verify uploaded artifacts via HEAD requests
     if (finalStatus === 'SUCCEEDED' && actualPdfKey) {
@@ -177,31 +188,55 @@ export class CompilationsWorker {
         );
         finalStatus = 'FAILED';
         errorCode = 'INFRA_ARTIFACT_MISSING';
+        actualPdfKey = null;
+        if (actualSynctexKey) {
+          await this.storageService.delete(actualSynctexKey).catch(() => {});
+          actualSynctexKey = null;
+        }
+      }
+    }
+
+    if (actualLogKey) {
+      const logHead = await this.storageService.head(actualLogKey).catch(() => null);
+      if (!logHead) {
+        actualLogKey = null;
       }
     }
 
     // Transactionally update compilation and insert diagnostics
     const finishedAt = new Date();
-    await withTransaction(this.prisma, async (tx) => {
-      await this.compilationsRepo.update(
+    const effectiveStartedAt =
+      compilation.startedAt ??
+      new Date(Math.max(compilation.queuedAt.getTime(), finishedAt.getTime() - result.durationMs));
+
+    const persisted = await withTransaction(this.prisma, async (tx) => {
+      const updated = await this.compilationsRepo.updateIfStatusIn(
         compilationId,
+        ['QUEUED', 'RUNNING'],
         {
           status: finalStatus,
+          startedAt: effectiveStartedAt,
           finishedAt,
           durationMs: result.durationMs,
           exitCode: result.exitCode,
           errorCode: errorCode ?? null,
           pdfKey: finalStatus === 'SUCCEEDED' ? actualPdfKey : null,
           pdfSizeBytes:
-            result.outputSizes.pdfBytes !== undefined ? BigInt(result.outputSizes.pdfBytes) : null,
-          pageCount: result.pageCount ?? null,
-          synctexKey: actualSynctexKey,
+            finalStatus === 'SUCCEEDED' && result.outputSizes.pdfBytes !== undefined
+              ? BigInt(result.outputSizes.pdfBytes)
+              : null,
+          pageCount: finalStatus === 'SUCCEEDED' ? (result.pageCount ?? null) : null,
+          synctexKey: finalStatus === 'SUCCEEDED' ? actualSynctexKey : null,
           logKey: actualLogKey,
           errorCount: result.errorCount,
           warningCount: result.warningCount,
         },
         tx,
       );
+
+      if (!updated) {
+        return false;
+      }
 
       // Save diagnostics
       if (result.diagnostics.length > 0) {
@@ -222,7 +257,17 @@ export class CompilationsWorker {
         }));
         await this.compilationsRepo.createLogs(compilationId, diagnosticLogs, tx);
       }
+
+      return true;
     });
+
+    if (!persisted) {
+      logger.info(
+        { compilationId },
+        'Compilation transitioned to terminal state concurrently; skipping duplicate notification',
+      );
+      return;
+    }
 
     await this.realtimeEmitter.emitCompilationFinished({
       projectId,

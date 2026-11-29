@@ -32,5 +32,7 @@ export function createWorkspacesRouter(options: WorkspacesRouterOptions): Router
     return options.controller.createWorkspace(req, res, next);
   });
 
+  router.delete('/:workspaceId', options.controller.deleteWorkspace);
+
   return router;
 }

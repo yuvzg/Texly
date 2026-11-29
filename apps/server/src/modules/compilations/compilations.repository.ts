@@ -221,6 +221,39 @@ export class CompilationsRepository {
     });
   }
 
+  public async updateIfStatusIn(
+    id: string,
+    allowedStatuses: CompilationStatus[],
+    data: UpdateCompilationInput,
+    tx?: TransactionClient | undefined,
+  ): Promise<boolean> {
+    const client = tx ?? this.prisma;
+    const result = await client.compilation.updateMany({
+      where: {
+        id,
+        status: { in: allowedStatuses },
+      },
+      data: {
+        ...(data.status ? { status: data.status } : {}),
+        ...(data.startedAt !== undefined ? { startedAt: data.startedAt } : {}),
+        ...(data.finishedAt !== undefined ? { finishedAt: data.finishedAt } : {}),
+        ...(data.durationMs !== undefined ? { durationMs: data.durationMs } : {}),
+        ...(data.exitCode !== undefined ? { exitCode: data.exitCode } : {}),
+        ...(data.errorCode !== undefined ? { errorCode: data.errorCode } : {}),
+        ...(data.pdfKey !== undefined ? { pdfKey: data.pdfKey } : {}),
+        ...(data.pdfSizeBytes !== undefined ? { pdfSizeBytes: data.pdfSizeBytes } : {}),
+        ...(data.pageCount !== undefined ? { pageCount: data.pageCount } : {}),
+        ...(data.synctexKey !== undefined ? { synctexKey: data.synctexKey } : {}),
+        ...(data.logKey !== undefined ? { logKey: data.logKey } : {}),
+        ...(data.errorCount !== undefined ? { errorCount: data.errorCount } : {}),
+        ...(data.warningCount !== undefined ? { warningCount: data.warningCount } : {}),
+        ...(data.workerId !== undefined ? { workerId: data.workerId } : {}),
+        ...(data.bullJobId !== undefined ? { bullJobId: data.bullJobId } : {}),
+      },
+    });
+    return result.count > 0;
+  }
+
   public async update(
     id: string,
     data: UpdateCompilationInput,

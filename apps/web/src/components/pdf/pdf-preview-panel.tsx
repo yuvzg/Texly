@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import {
   Maximize2,
   Minimize2,
@@ -15,10 +15,15 @@ import {
   Play,
   Loader2,
   RotateCw,
+  ArrowLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CompileStatusChip } from '@/components/editor/compile-status-chip';
-import { PdfViewer } from '@/components/pdf/pdf-viewer';
+import {
+  PdfViewer,
+  type PdfSyncTexHighlight,
+  type PdfViewerControlHandle,
+} from '@/components/pdf/pdf-viewer';
 import type { CompilationDTO } from '@texly/shared';
 import { cn } from '@/lib/utils';
 
@@ -28,6 +33,11 @@ export interface PdfPreviewPanelProps {
   lastSuccessCompilation?: CompilationDTO | null | undefined;
   isCompiling: boolean;
   projectName?: string | undefined;
+  highlightTarget?: PdfSyncTexHighlight | null | undefined;
+  isViewingHistorical?: boolean | undefined;
+  onReturnToLatest?: (() => void) | undefined;
+  onGoToPdf?: (() => void) | undefined;
+  onInverseSyncTex?: ((page: number, xPt: number, yPt: number) => void) | undefined;
   onCompile?: (() => void) | undefined;
   onViewLog?: (() => void) | undefined;
   className?: string | undefined;
@@ -39,6 +49,11 @@ export function PdfPreviewPanel({
   lastSuccessCompilation = null,
   isCompiling,
   projectName = 'document',
+  highlightTarget = null,
+  isViewingHistorical = false,
+  onReturnToLatest,
+  onGoToPdf,
+  onInverseSyncTex,
   onCompile,
   onViewLog,
   className = '',
@@ -49,6 +64,16 @@ export function PdfPreviewPanel({
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const containerRef = useRef<HTMLDivElement>(null);
+  const viewerControlRef = useRef<PdfViewerControlHandle | null>(null);
+
+  const handleViewportChange = useCallback(
+    (state: { currentPage: number; numPages: number; scale: number }) => {
+      setCurrentPage(state.currentPage);
+      setTotalPages(Math.max(1, state.numPages));
+      setZoomLevel(Math.round(state.scale * 100));
+    },
+    [],
+  );
 
   const toggleFullscreen = () => {
     if (!containerRef.current) return;
@@ -75,8 +100,20 @@ export function PdfPreviewPanel({
     document.body.removeChild(a);
   };
 
-  const handleZoomIn = () => setZoomLevel((prev) => Math.min(prev + 15, 300));
-  const handleZoomOut = () => setZoomLevel((prev) => Math.max(prev - 15, 50));
+  const handleZoomIn = () => {
+    if (viewerControlRef.current) {
+      viewerControlRef.current.zoomIn();
+    } else {
+      setZoomLevel((prev) => Math.min(prev + 15, 400));
+    }
+  };
+  const handleZoomOut = () => {
+    if (viewerControlRef.current) {
+      viewerControlRef.current.zoomOut();
+    } else {
+      setZoomLevel((prev) => Math.max(prev - 15, 50));
+    }
+  };
 
   return (
     <div
@@ -165,7 +202,11 @@ export function PdfPreviewPanel({
                   type="button"
                   onClick={() => {
                     setIsMoreMenuOpen(false);
-                    setZoomLevel(100);
+                    if (viewerControlRef.current) {
+                      viewerControlRef.current.setScale(1.0);
+                    } else {
+                      setZoomLevel(100);
+                    }
                   }}
                   className="w-full px-3 py-1.5 flex items-center gap-2 text-zinc-200 hover:bg-[#003D30]/40 hover:text-[#00D69A] text-left cursor-pointer"
                 >
@@ -178,6 +219,26 @@ export function PdfPreviewPanel({
         </div>
       </div>
 
+      {/* Historical compilation banner */}
+      {isViewingHistorical && onReturnToLatest && (
+        <div
+          className="px-3 py-1.5 bg-amber-950/50 border-b border-amber-700/40 text-amber-200 text-[11px] flex items-center justify-between shrink-0"
+          data-testid="pdf-historical-banner"
+        >
+          <span>
+            Viewing historical compilation
+            {compilation?.queuedAt ? ` (${new Date(compilation.queuedAt).toLocaleTimeString()})` : ''}
+          </span>
+          <button
+            type="button"
+            onClick={onReturnToLatest}
+            className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-900/60 hover:bg-amber-800/80 text-amber-100 font-medium transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="h-3 w-3" /> Return to latest
+          </button>
+        </div>
+      )}
+
       {/* 2. Main PDF Viewport with Light Background for pages */}
       <div className="flex-1 overflow-hidden relative bg-[#1A1F1D] flex flex-col items-center justify-center">
         {pdfUrl ? (
@@ -186,6 +247,10 @@ export function PdfPreviewPanel({
             compilation={compilation ?? lastSuccessCompilation}
             isCompiling={isCompiling}
             projectName={projectName}
+            highlightTarget={highlightTarget}
+            onInverseSyncTex={onInverseSyncTex}
+            onViewportChange={handleViewportChange}
+            controlRef={viewerControlRef}
             onCompile={onCompile}
             onViewLog={onViewLog}
             className="w-full h-full"
@@ -266,7 +331,14 @@ export function PdfPreviewPanel({
             <div className="flex items-center gap-1 border-r border-[#003D30]/60 pr-2">
               <button
                 type="button"
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                onClick={() => {
+                  const next = Math.max(currentPage - 1, 1);
+                  if (viewerControlRef.current) {
+                    viewerControlRef.current.goToPage(next);
+                  } else {
+                    setCurrentPage(next);
+                  }
+                }}
                 disabled={currentPage <= 1}
                 className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#003D30]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
                 title="Previous Page"
@@ -279,7 +351,14 @@ export function PdfPreviewPanel({
               </span>
               <button
                 type="button"
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                onClick={() => {
+                  const next = Math.min(currentPage + 1, totalPages);
+                  if (viewerControlRef.current) {
+                    viewerControlRef.current.goToPage(next);
+                  } else {
+                    setCurrentPage(next);
+                  }
+                }}
                 disabled={currentPage >= totalPages}
                 className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#003D30]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
                 title="Next Page"
@@ -289,10 +368,12 @@ export function PdfPreviewPanel({
               </button>
             </div>
 
-            {/* Go to PDF (SyncTeX forward jump placeholder) */}
+            {/* Go to PDF (SyncTeX forward jump) */}
             <button
               type="button"
-              className="flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-[#003D30]/50 text-[#00D69A] font-medium transition-colors cursor-pointer text-[11px]"
+              onClick={onGoToPdf}
+              disabled={!onGoToPdf}
+              className="flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-[#003D30]/50 text-[#00D69A] font-medium transition-colors cursor-pointer disabled:opacity-40 text-[11px]"
               title="Go to PDF (SyncTeX forward sync)"
               aria-label="Go to PDF"
               data-testid="go-to-pdf-button"

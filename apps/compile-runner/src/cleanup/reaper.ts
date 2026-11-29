@@ -56,63 +56,70 @@ export class Reaper {
     const now = Date.now();
 
     try {
-      // 1. Sweep Docker containers labeled texly.job
-      const containers = await this.docker.listContainers({
-        all: true,
-        filters: { label: ['texly.job'] },
-      });
-
-      for (const info of containers) {
-        const jobId = info.Labels['texly.job'];
-        const deadlineStr = info.Labels['texly.deadline'];
-        const deadline = deadlineStr ? parseInt(deadlineStr, 10) : 0;
-
-        // On startup recovery remove all orphaned texly.job containers;
-        // during normal run remove if past deadline + 30 seconds or if dead/exited
-        const isExpired = deadline > 0 && now > deadline + 30000;
-        const isDeadOrExited = info.State === 'exited' || info.State === 'dead';
-
-        if (startupRecovery || isExpired || isDeadOrExited) {
-          try {
-            const container = this.docker.getContainer(info.Id);
-            await container.remove({ force: true, v: true });
-            containersRemoved++;
-            logger.info(
-              { containerId: info.Id, jobId },
-              'Reaper force-removed stale compile container',
-            );
-          } catch {
-            // Ignore removal errors
-          }
-        }
-      }
-
-      // 2. Sweep stale job directories
-      if (fs.existsSync(this.jobsRootDir)) {
-        const entries = await fs.promises.readdir(this.jobsRootDir, {
-          withFileTypes: true,
+      // 1. Sweep Docker containers labeled texly.job (isolated error handling)
+      try {
+        const containers = await this.docker.listContainers({
+          all: true,
+          filters: { label: ['texly.job'] },
         });
 
-        for (const entry of entries) {
-          if (!entry.isDirectory()) continue;
-          const dirPath = path.join(this.jobsRootDir, entry.name);
+        for (const info of containers) {
+          const jobId = info.Labels['texly.job'];
+          const deadlineStr = info.Labels['texly.deadline'];
+          const deadline = deadlineStr ? parseInt(deadlineStr, 10) : 0;
 
-          try {
-            const stat = await fs.promises.stat(dirPath);
-            const ageMs = now - stat.mtimeMs;
+          // On startup recovery remove all orphaned texly.job containers;
+          // during normal run remove if past deadline + 30 seconds or if dead/exited
+          const isExpired = deadline > 0 && now > deadline + 30000;
+          const isDeadOrExited = info.State === 'exited' || info.State === 'dead';
 
-            if (startupRecovery || ageMs > this.dirStaleAgeMs) {
-              await fs.promises.rm(dirPath, { recursive: true, force: true });
-              directoriesRemoved++;
-              logger.info({ dirPath, ageMs }, 'Reaper removed stale job directory');
+          if (startupRecovery || isExpired || isDeadOrExited) {
+            try {
+              const container = this.docker.getContainer(info.Id);
+              await container.remove({ force: true, v: true });
+              containersRemoved++;
+              logger.info(
+                { containerId: info.Id, jobId },
+                'Reaper force-removed stale compile container',
+              );
+            } catch {
+              // Ignore removal errors
             }
-          } catch {
-            // Ignore
           }
         }
+      } catch (err) {
+        logger.warn({ err }, 'Reaper container sweep skipped due to Docker error');
       }
-    } catch (err) {
-      logger.error({ err }, 'Reaper sweep encounter error');
+
+      // 2. Sweep stale job directories (runs even if Docker sweep failed)
+      try {
+        if (fs.existsSync(this.jobsRootDir)) {
+          const entries = await fs.promises.readdir(this.jobsRootDir, {
+            withFileTypes: true,
+          });
+
+          for (const entry of entries) {
+            if (!entry.isDirectory()) continue;
+            const dirPath = path.join(this.jobsRootDir, entry.name);
+
+            try {
+              const stat = await fs.promises.lstat(dirPath);
+              if (stat.isSymbolicLink()) continue;
+              const ageMs = now - stat.mtimeMs;
+
+              if (startupRecovery || ageMs > this.dirStaleAgeMs) {
+                await fs.promises.rm(dirPath, { recursive: true, force: true });
+                directoriesRemoved++;
+                logger.info({ dirPath, ageMs }, 'Reaper removed stale job directory');
+              }
+            } catch {
+              // Ignore
+            }
+          }
+        }
+      } catch (err) {
+        logger.error({ err }, 'Reaper directory sweep encountered error');
+      }
     } finally {
       this.isSweeping = false;
     }

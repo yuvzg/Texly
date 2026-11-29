@@ -70,6 +70,9 @@ export function useWorkspacePreferences() {
   const updatePreference = useCallback(
     <K extends keyof WorkspacePreferences>(key: K, value: WorkspacePreferences[K]) => {
       setPreferences((prev) => {
+        if (prev[key] === value) {
+          return prev;
+        }
         const next = { ...prev, [key]: value };
         try {
           localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(next));
@@ -82,15 +85,40 @@ export function useWorkspacePreferences() {
     [],
   );
 
+  const setSidebarCollapsed = useCallback(
+    (val: boolean) => updatePreference('isSidebarCollapsed', val),
+    [updatePreference],
+  );
+  const setPdfCollapsed = useCallback(
+    (val: boolean) => updatePreference('isPdfCollapsed', val),
+    [updatePreference],
+  );
+  const setAiExpanded = useCallback(
+    (val: boolean) => updatePreference('isAiExpanded', val),
+    [updatePreference],
+  );
+  const setSidebarTab = useCallback(
+    (val: 'files' | 'chats') => updatePreference('sidebarTab', val),
+    [updatePreference],
+  );
+  const setMobileTab = useCallback(
+    (val: MobileWorkspaceTab) => updatePreference('mobileTab', val),
+    [updatePreference],
+  );
+  const setLastProjectId = useCallback(
+    (val: string | null) => updatePreference('lastProjectId', val),
+    [updatePreference],
+  );
+
   return {
     preferences,
     isHydrated,
-    setSidebarCollapsed: (val: boolean) => updatePreference('isSidebarCollapsed', val),
-    setPdfCollapsed: (val: boolean) => updatePreference('isPdfCollapsed', val),
-    setAiExpanded: (val: boolean) => updatePreference('isAiExpanded', val),
-    setSidebarTab: (val: 'files' | 'chats') => updatePreference('sidebarTab', val),
-    setMobileTab: (val: MobileWorkspaceTab) => updatePreference('mobileTab', val),
-    setLastProjectId: (val: string | null) => updatePreference('lastProjectId', val),
+    setSidebarCollapsed,
+    setPdfCollapsed,
+    setAiExpanded,
+    setSidebarTab,
+    setMobileTab,
+    setLastProjectId,
   };
 }
 

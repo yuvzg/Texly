@@ -6,6 +6,7 @@ import type {
   CompilationFinishedEvent,
   DocumentRevisionChangedEvent,
   FileTreeChangedEvent,
+  AIProposalUpdatedEvent,
 } from '@texly/shared';
 import { logger } from '../logging/logger.js';
 
@@ -128,6 +129,26 @@ export class RealtimeEmitter {
         );
       } catch (err) {
         logger.warn({ err, event }, 'Failed to publish realtime event to Redis');
+      }
+    }
+  }
+
+  public async emitAIProposalUpdated(event: AIProposalUpdatedEvent): Promise<void> {
+    const room = `project:${event.projectId}`;
+    const eventName = 'ai.proposal.updated';
+
+    if (this.io) {
+      this.io.to(room).emit(eventName, event);
+    }
+
+    if (this.redisPublisher) {
+      try {
+        await this.redisPublisher.publish(
+          'realtime:events',
+          JSON.stringify({ room, eventName, payload: event }),
+        );
+      } catch (err) {
+        logger.warn({ err, event }, 'Failed to publish AI proposal realtime event to Redis');
       }
     }
   }

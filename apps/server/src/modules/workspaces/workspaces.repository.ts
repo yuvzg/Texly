@@ -169,4 +169,46 @@ export class WorkspacesRepository {
       };
     });
   }
+
+  async deleteWorkspace(
+    userId: string,
+    workspaceId: string,
+  ): Promise<'deleted' | 'not_found' | 'forbidden' | 'personal'> {
+    const workspace = await this.prisma.workspace.findFirst({
+      where: { id: workspaceId, deletedAt: null },
+      include: {
+        members: {
+          where: { userId },
+          select: { role: true },
+        },
+      },
+    });
+
+    if (!workspace || workspace.members.length === 0) {
+      return 'not_found';
+    }
+
+    if (workspace.members[0]?.role !== 'OWNER') {
+      return 'forbidden';
+    }
+
+    if (workspace.isPersonal) {
+      return 'personal';
+    }
+
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.project.updateMany({
+        where: { workspaceId, trashedAt: null },
+        data: { trashedAt: now },
+      });
+
+      await tx.workspace.update({
+        where: { id: workspaceId },
+        data: { deletedAt: now },
+      });
+    });
+
+    return 'deleted';
+  }
 }

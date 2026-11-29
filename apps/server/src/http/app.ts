@@ -6,7 +6,6 @@ import cookieParser from 'cookie-parser';
 import { requestIdMiddleware } from './middleware/request-id.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { createApiRouter } from './routes.js';
-import { checkDbHealth } from '@texly/db';
 import { buildContainer, type ContainerDependencies, type AppContainer } from '../container.js';
 
 export interface CreateAppOptions {
@@ -25,8 +24,20 @@ export function createApp(options: CreateAppOptions = {}): Express {
     helmet({
       contentSecurityPolicy: false, // API server: web app serves its own CSP
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      hsts:
+        container.env.NODE_ENV === 'production'
+          ? { maxAge: 31536000, includeSubDomains: true }
+          : false,
+      xContentTypeOptions: true,
     }),
   );
+
+  // Prevent caching of authenticated JSON API responses
+  app.use('/api/v1', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
 
   // Exact CORS allowlist
   app.use(
@@ -60,12 +71,12 @@ export function createApp(options: CreateAppOptions = {}): Express {
     res.status(200).json({ status: 'ok', uptime: process.uptime() });
   });
 
-  app.get('/readyz', (_req: Request, res: Response) => {
-    const db = checkDbHealth();
-    if (db.connected) {
-      res.status(200).json({ status: 'ready', checks: { database: db } });
+  app.get('/readyz', async (_req: Request, res: Response) => {
+    const readiness = await container.checkReadiness();
+    if (readiness.ready) {
+      res.status(200).json({ status: 'ready', checks: readiness.checks });
     } else {
-      res.status(503).json({ status: 'not_ready', checks: { database: db } });
+      res.status(503).json({ status: 'not_ready', checks: readiness.checks });
     }
   });
 

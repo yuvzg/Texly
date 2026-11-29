@@ -59,22 +59,25 @@ export class CompilationsReconciler {
     for (const comp of staleQueued) {
       const jobState = await this.compileQueueService.getJobState(comp.id);
       if (!jobState || jobState === 'failed' || jobState === 'completed') {
-        logger.warn(
-          { compilationId: comp.id, projectId: comp.projectId, jobState },
-          'Stale QUEUED compilation found with dead or missing BullMQ job. Marking FAILED(INFRA)',
-        );
-        await this.compilationsRepo.update(comp.id, {
+        const errorCode = jobState === 'completed' ? 'RESULT_LOST' : 'ORPHANED_QUEUED_JOB';
+        const updated = await this.compilationsRepo.updateIfStatusIn(comp.id, ['QUEUED'], {
           status: 'FAILED',
-          errorCode: 'ORPHANED_QUEUED_JOB',
+          errorCode,
           finishedAt: new Date(),
         });
-        await this.realtimeEmitter.emitCompilationFinished({
-          projectId: comp.projectId,
-          compilationId: comp.id,
-          status: 'FAILED',
-          timestamp: new Date().toISOString(),
-        });
-        recoveredQueued++;
+        if (updated) {
+          logger.warn(
+            { compilationId: comp.id, projectId: comp.projectId, jobState, errorCode },
+            'Stale QUEUED compilation found with dead, completed-without-result, or missing BullMQ job. Marked FAILED(INFRA)',
+          );
+          await this.realtimeEmitter.emitCompilationFinished({
+            projectId: comp.projectId,
+            compilationId: comp.id,
+            status: 'FAILED',
+            timestamp: new Date().toISOString(),
+          });
+          recoveredQueued++;
+        }
       }
     }
 
@@ -85,22 +88,25 @@ export class CompilationsReconciler {
     for (const comp of staleRunning) {
       const jobState = await this.compileQueueService.getJobState(comp.id);
       if (jobState !== 'active') {
-        logger.warn(
-          { compilationId: comp.id, projectId: comp.projectId, jobState },
-          'Stale RUNNING compilation exceeded deadline. Marking FAILED(INFRA)',
-        );
-        await this.compilationsRepo.update(comp.id, {
+        const errorCode = jobState === 'completed' ? 'RESULT_LOST' : 'RUNNER_TIMEOUT_OR_LOST';
+        const updated = await this.compilationsRepo.updateIfStatusIn(comp.id, ['RUNNING'], {
           status: 'FAILED',
-          errorCode: 'RUNNER_TIMEOUT_OR_LOST',
+          errorCode,
           finishedAt: new Date(),
         });
-        await this.realtimeEmitter.emitCompilationFinished({
-          projectId: comp.projectId,
-          compilationId: comp.id,
-          status: 'FAILED',
-          timestamp: new Date().toISOString(),
-        });
-        recoveredRunning++;
+        if (updated) {
+          logger.warn(
+            { compilationId: comp.id, projectId: comp.projectId, jobState, errorCode },
+            'Stale RUNNING compilation exceeded deadline. Marked FAILED(INFRA)',
+          );
+          await this.realtimeEmitter.emitCompilationFinished({
+            projectId: comp.projectId,
+            compilationId: comp.id,
+            status: 'FAILED',
+            timestamp: new Date().toISOString(),
+          });
+          recoveredRunning++;
+        }
       }
     }
 

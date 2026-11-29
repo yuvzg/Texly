@@ -111,6 +111,30 @@ const EnvSchema = z
       }),
     EMAIL_FROM: z.string().default('Texly <noreply@texly.app>'),
     APP_URL: z.string().url().default('http://localhost:3000'),
+
+    // Server-side LLM Provider Keys & Configuration (never exposed to browser or compile-runner)
+    OPENAI_API_KEY: z.string().optional(),
+    ANTHROPIC_API_KEY: z.string().optional(),
+    GEMINI_API_KEY: z.string().optional(),
+    OPENROUTER_API_KEY: z
+      .string()
+      .optional()
+      .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+    OPENROUTER_BASE_URL: z.string().url().default('https://openrouter.ai/api/v1'),
+    LLM_DEFAULT_PROVIDER: z.string().default('openrouter'),
+    LLM_DEFAULT_MODEL: z
+      .string()
+      .optional()
+      .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+    LLM_FALLBACK_MODEL: z
+      .string()
+      .optional()
+      .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+    LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
+    LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
+    LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(4096),
+    LLM_DAILY_USER_QUOTA: z.coerce.number().int().positive().default(100),
+    LLM_DAILY_WORKSPACE_QUOTA: z.coerce.number().int().positive().default(5_000_000),
   })
   .transform((data) => {
     let privateKeyPem = data.JWT_PRIVATE_KEY_PEM;

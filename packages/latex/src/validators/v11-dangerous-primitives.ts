@@ -6,10 +6,12 @@ const DANGEROUS_PATTERNS: Array<{ regex: RegExp; name: string }> = [
   { regex: /\\openin(?![a-zA-Z])/, name: '\\openin' },
   { regex: /\\openout(?![a-zA-Z])/, name: '\\openout' },
   { regex: /\\directlua(?![a-zA-Z])/, name: '\\directlua (Lua execution)' },
+  { regex: /\\luadirect(?![a-zA-Z])/, name: '\\luadirect (Lua execution)' },
   { regex: /\\usepackage(?:\s*\[[^\]]*\])?\s*\{shellesc\}/, name: '\\usepackage{shellesc}' },
   { regex: /\\catcode(?![a-zA-Z])/, name: '\\catcode (syntax alteration)' },
+  { regex: /\\special\s*\{/, name: '\\special (driver escape)' },
   {
-    regex: /\\(?:input|include)\s*\{(?:\/|\.\.\/)/,
+    regex: /\\(?:input|include|verbatiminput|lstinputlisting)\s*\{(?:\/|\\|\.\.(?:\/|\\))/,
     name: '\\input or \\include with absolute or parent directory path',
   },
 ];

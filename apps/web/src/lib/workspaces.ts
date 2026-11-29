@@ -14,3 +14,10 @@ export async function fetchWorkspaces(): Promise<WorkspaceWithRoleDTO[]> {
 export async function createWorkspace(data: CreateWorkspaceRequest): Promise<WorkspaceWithRoleDTO> {
   return apiClient.post<WorkspaceWithRoleDTO>('/workspaces', data);
 }
+
+/**
+ * Deletes a non-personal workspace.
+ */
+export async function deleteWorkspace(workspaceId: string): Promise<void> {
+  return apiClient.delete<void>(`/workspaces/${workspaceId}`);
+}

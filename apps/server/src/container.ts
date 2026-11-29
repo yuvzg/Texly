@@ -24,6 +24,12 @@ import {
   RedisRateLimitStore,
   type RateLimitStore,
 } from './http/middleware/rate-limiter.js';
+import {
+  type IdempotencyStore,
+  MemoryIdempotencyStore,
+  RedisIdempotencyStore,
+} from './infrastructure/cache/idempotency.js';
+import { checkDbHealth } from '@texly/db';
 import { AuthService } from './modules/auth/auth.service.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { UsersController } from './modules/users/users.controller.js';
@@ -36,7 +42,20 @@ import {
   MemoryStorageService,
 } from './infrastructure/storage/index.js';
 import { CompileQueueService } from './infrastructure/queues/compile-queue.service.js';
+import { AIQueueService } from './infrastructure/queues/ai-queue.service.js';
 import { RealtimeEmitter } from './realtime/realtime-emitter.js';
+import {
+  AIProviderRegistry,
+  AIRepository,
+  AIService,
+  AIController,
+  AIWorker,
+  AIReconciler,
+  createAIRouter,
+  createProjectAIRouter,
+  createDocumentAIProposalsRouter,
+} from './modules/ai/index.js';
+import type { LLMProvider } from '@texly/llm';
 import {
   CompilationsRepository,
   CompilationsService,
@@ -73,6 +92,8 @@ export interface ContainerDependencies {
   rateLimitStore?: RateLimitStore | undefined;
   storageService?: StorageService | undefined;
   compileQueueService?: CompileQueueService | undefined;
+  aiQueueService?: AIQueueService | undefined;
+  aiProviders?: LLMProvider[] | undefined;
   realtimeEmitter?: RealtimeEmitter | undefined;
   envOverrides?: Partial<ServerEnv> | undefined;
 }
@@ -81,21 +102,28 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   const currentEnv = { ...env, ...(dependencies.envOverrides ?? {}) };
   const db = dependencies.db ?? getDbClient();
 
-  // Rate limiting store
+  // Rate limiting & idempotency store
   let rateLimitStore: RateLimitStore;
+  let idempotencyStore: IdempotencyStore;
+  let sharedRedisClient: Redis | undefined;
   if (dependencies.rateLimitStore) {
     rateLimitStore = dependencies.rateLimitStore;
+    idempotencyStore = new MemoryIdempotencyStore();
   } else if (currentEnv.NODE_ENV === 'test') {
     rateLimitStore = new MemoryRateLimitStore();
+    idempotencyStore = new MemoryIdempotencyStore();
   } else {
     try {
       const redisClient = new Redis(currentEnv.REDIS_URL, {
         maxRetriesPerRequest: 1,
       });
       redisClient.on('error', (err) => logger.warn({ err }, 'Redis rate limit client error'));
+      sharedRedisClient = redisClient;
       rateLimitStore = new RedisRateLimitStore(redisClient);
+      idempotencyStore = new RedisIdempotencyStore(redisClient);
     } catch {
       rateLimitStore = new MemoryRateLimitStore();
+      idempotencyStore = new MemoryIdempotencyStore();
     }
   }
 
@@ -147,7 +175,29 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
       connection: {
         url: currentEnv.REDIS_URL,
       },
+      redisPublisher: sharedRedisClient,
     });
+  const aiQueueService =
+    dependencies.aiQueueService ??
+    new AIQueueService({
+      connection: {
+        url: currentEnv.REDIS_URL,
+      },
+      redisPublisher: sharedRedisClient,
+    });
+
+  const aiProviderRegistry = new AIProviderRegistry(
+    {
+      openaiApiKey: currentEnv.OPENAI_API_KEY,
+      anthropicApiKey: currentEnv.ANTHROPIC_API_KEY,
+      geminiApiKey: currentEnv.GEMINI_API_KEY,
+      openrouterApiKey: currentEnv.OPENROUTER_API_KEY,
+      openrouterBaseUrl: currentEnv.OPENROUTER_BASE_URL,
+      openrouterHttpReferer: currentEnv.APP_URL,
+      openrouterAppTitle: 'Texly',
+    },
+    dependencies.aiProviders ?? [],
+  );
 
   // Repositories
   const usersRepo = new UsersRepository(db.client);
@@ -159,6 +209,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   const documentsRepo = new DocumentsRepository(db.client);
   const filesRepo = new FilesRepository(db.client);
   const projectsRepo = new ProjectsRepository(db.client);
+  const aiRepo = new AIRepository(db.client);
 
   // Password & Breached check
   const breachedPasswordChecker = new BreachedPasswordClient({
@@ -235,7 +286,10 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   // Controllers
   const authController = new AuthController(authService, cookieOptions);
   const usersController = new UsersController(usersRepo, userSettingsRepo, workspacesRepo);
-  const compilationsController = new CompilationsController(compilationsService);
+  const compilationsController = new CompilationsController(
+    compilationsService,
+    idempotencyStore,
+  );
   const documentsController = new DocumentsController(documentsService);
   const filesController = new FilesController(filesService);
   const projectsController = new ProjectsController(projectsService);
@@ -255,6 +309,37 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     realtimeEmitter,
   );
   const compilationsRetention = new CompilationsRetention(db.client, storageService);
+
+  const aiService = new AIService(
+    db.client,
+    aiRepo,
+    aiQueueService,
+    realtimeEmitter,
+    aiProviderRegistry,
+    {
+      defaultProvider: currentEnv.LLM_DEFAULT_PROVIDER,
+      defaultModel: currentEnv.LLM_DEFAULT_MODEL,
+      fallbackModel: currentEnv.LLM_FALLBACK_MODEL,
+      dailyUserQuota: currentEnv.LLM_DAILY_USER_QUOTA,
+      dailyWorkspaceQuotaMicros: BigInt(currentEnv.LLM_DAILY_WORKSPACE_QUOTA),
+    },
+  );
+  const aiController = new AIController(aiService);
+  const aiWorker = new AIWorker(
+    db.client,
+    aiRepo,
+    aiProviderRegistry,
+    realtimeEmitter,
+    { url: currentEnv.REDIS_URL },
+    {
+      defaultProvider: currentEnv.LLM_DEFAULT_PROVIDER,
+      fallbackModel: currentEnv.LLM_FALLBACK_MODEL,
+      timeoutMs: currentEnv.LLM_TIMEOUT_MS,
+      maxRetries: currentEnv.LLM_MAX_RETRIES,
+      maxOutputTokens: currentEnv.LLM_MAX_OUTPUT_TOKENS,
+    },
+  );
+  const aiReconciler = new AIReconciler(aiRepo, realtimeEmitter);
 
   // Middlewares
   const authMiddleware = createAuthMiddleware(jwtService, sessionService, usersRepo);
@@ -309,13 +394,65 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     originMiddleware,
   });
 
+  const aiRouter = createAIRouter({
+    controller: aiController,
+    authMiddleware,
+    originMiddleware,
+  });
+
+  const projectAIRouter = createProjectAIRouter({
+    controller: aiController,
+    authMiddleware,
+    originMiddleware,
+  });
+
+  const documentAIProposalsRouter = createDocumentAIProposalsRouter({
+    controller: aiController,
+    authMiddleware,
+    originMiddleware,
+  });
+
+  const checkReadiness = async () => {
+    const database = checkDbHealth();
+
+    let redisHealthy = true;
+    if (sharedRedisClient) {
+      try {
+        const pong = await sharedRedisClient.ping();
+        redisHealthy = pong === 'PONG';
+      } catch {
+        redisHealthy = false;
+      }
+    }
+
+    let storageHealthy = true;
+    try {
+      await storageService.head('__healthcheck__');
+    } catch {
+      storageHealthy = false;
+    }
+
+    const ready = database.connected && redisHealthy && storageHealthy;
+    return {
+      ready,
+      checks: {
+        database,
+        redis: { connected: redisHealthy },
+        storage: { connected: storageHealthy },
+      },
+    };
+  };
+
   return {
     db,
     env: currentEnv,
+    checkReadiness,
     emailSender,
     rateLimiter,
     storageService,
     compileQueueService,
+    aiQueueService,
+    aiProviderRegistry,
     realtimeEmitter,
     usersRepo,
     userSettingsRepo,
@@ -326,6 +463,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     documentsRepo,
     filesRepo,
     projectsRepo,
+    aiRepo,
     passwordService,
     jwtService,
     sessionService,
@@ -335,6 +473,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     documentsService,
     filesService,
     projectsService,
+    aiService,
     authController,
     usersController,
     compilationsController,
@@ -342,9 +481,12 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     filesController,
     projectsController,
     workspacesController,
+    aiController,
     compilationsWorker,
     compilationsReconciler,
     compilationsRetention,
+    aiWorker,
+    aiReconciler,
     authMiddleware,
     originMiddleware,
     authRouter,
@@ -355,6 +497,9 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     filesRouter,
     projectsRouter,
     workspacesRouter,
+    aiRouter,
+    projectAIRouter,
+    documentAIProposalsRouter,
   };
 }
 

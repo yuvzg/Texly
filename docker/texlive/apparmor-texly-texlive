@@ -1,0 +1,49 @@
+#include <tunables/global>
+
+profile texly-texlive flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  # Deny all network access at the MAC layer (defense-in-depth over --network=none)
+  deny network,
+
+  # Deny dangerous kernel capabilities and privilege escalation
+  deny capability,
+  deny ptrace,
+  deny mount,
+  deny umount,
+  deny pivot_root,
+
+  # Deny sensitive kernel/proc/sys paths
+  deny /proc/kcore r,
+  deny /proc/sys/** w,
+  deny /proc/sysrq-trigger w,
+  deny /sys/** w,
+  deny /etc/shadow r,
+  deny /etc/passwd r,
+
+  # Allow read-only access to system libraries, TeX Live distribution, fonts, and config
+  /usr/** r,
+  /lib/** r,
+  /lib64/** r,
+  /etc/ld.so.* r,
+  /etc/fonts/** r,
+  /var/cache/fontconfig/** r,
+  /opt/texly/texmf.cnf r,
+
+  # Allow executing TeX Live, Perl, Ghostscript, qpdf, and timeout binaries
+  /usr/local/texlive/** rix,
+  /usr/bin/** rix,
+  /bin/** rix,
+
+  # Allow read/write ONLY inside /work and /tmp (noexec enforced by mount flags on /tmp)
+  /work/ rw,
+  /work/** rwk,
+  /tmp/ rw,
+  /tmp/** rwk,
+
+  # Standard devices
+  /dev/null rw,
+  /dev/zero r,
+  /dev/urandom r,
+  /dev/random r,
+}

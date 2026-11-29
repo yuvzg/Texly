@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { redactPresignedUrl } from '../logging/logger.js';
 
 export class UploadError extends Error {
   constructor(
@@ -56,10 +57,13 @@ export async function uploadArtifact(
       throw err;
     }
     if ((err as { name?: string }).name === 'AbortError') {
-      throw new UploadError(`Upload timed out after ${timeoutMs}ms`, 'TIMEOUT');
+      throw new UploadError(
+        `Upload timed out after ${timeoutMs}ms (${redactPresignedUrl(presignedPutUrl)})`,
+        'TIMEOUT',
+      );
     }
     throw new UploadError(
-      `Artifact upload failed: ${(err as Error).message || String(err)}`,
+      `Artifact upload failed for ${redactPresignedUrl(presignedPutUrl)}: ${(err as Error).message || String(err)}`,
       'NETWORK_ERROR',
     );
   } finally {

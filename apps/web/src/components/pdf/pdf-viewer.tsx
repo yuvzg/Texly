@@ -8,12 +8,32 @@ import { PdfEmptyState } from './pdf-empty-state';
 import type { CompilationDTO } from '@texly/shared';
 import { Loader2 } from 'lucide-react';
 
+export interface PdfSyncTexHighlight {
+  page: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface PdfViewerControlHandle {
+  zoomIn: () => void;
+  zoomOut: () => void;
+  setScale: (scale: number) => void;
+  goToPage: (page: number) => void;
+  refresh: () => void;
+}
+
 export interface PdfViewerProps {
   pdfUrl: string | null;
   compilation?: CompilationDTO | null | undefined;
   isCompiling?: boolean | undefined;
   onCompile?: (() => void) | undefined;
   onViewLog?: (() => void) | undefined;
+  highlightTarget?: PdfSyncTexHighlight | null | undefined;
+  onInverseSyncTex?: ((page: number, xPt: number, yPt: number) => void) | undefined;
+  onViewportChange?: ((state: { currentPage: number; numPages: number; scale: number }) => void) | undefined;
+  controlRef?: React.MutableRefObject<PdfViewerControlHandle | null> | undefined;
   projectName?: string | undefined;
   className?: string | undefined;
 }
@@ -24,6 +44,10 @@ export function PdfViewer({
   isCompiling = false,
   onCompile,
   onViewLog,
+  highlightTarget = null,
+  onInverseSyncTex,
+  onViewportChange,
+  controlRef,
   projectName = 'document',
   className = '',
 }: PdfViewerProps) {
@@ -40,6 +64,8 @@ export function PdfViewer({
   // Viewer geometry & navigation
   const [scale, setScale] = useState<number>(1.0);
   const [zoomMode, setZoomMode] = useState<'fit-width' | 'fit-page' | 'custom'>('fit-width');
+  const [viewMode, setViewMode] = useState<'continuous' | 'single'>('continuous');
+  const [reloadNonce, setReloadNonce] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [numPages, setNumPages] = useState<number>(0);
   const [basePageDims, setBasePageDims] = useState<{ width: number; height: number }>({
@@ -51,9 +77,10 @@ export function PdfViewer({
   const [isUpdatedFlash, setIsUpdatedFlash] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Stored state for scroll preservation
+  // Stored state for scroll preservation and cleanup
   const previousScrollRatioRef = useRef<number | null>(null);
   const previousPageRef = useRef<number>(1);
+  const activeDocRef = useRef<PDFDocumentProxy | null>(null);
 
   // 1. Initialize PDF.js engine on client mount
   useEffect(() => {
@@ -139,8 +166,9 @@ export function PdfViewer({
       return;
     }
 
-    // If this URL is already loaded and active, skip
-    if (pdfUrl === activeUrl) return;
+    // If this URL is already loaded and active (unless refresh requested), skip
+    const cacheKey = `${pdfUrl}::${reloadNonce}`;
+    if (cacheKey === activeUrl) return;
 
     let cancelled = false;
 
@@ -186,11 +214,18 @@ export function PdfViewer({
           previousPageRef.current = currentPage;
         }
 
-        // SWAP: Replace previous document with new document
+        // SWAP: Replace previous document with new document and defer cleanup until after render commit
+        const prevDoc = activeDocRef.current;
+        activeDocRef.current = newDoc;
         setActiveDoc(newDoc);
-        setActiveUrl(pdfUrl);
+        setActiveUrl(cacheKey);
         setNumPages(newDoc.numPages);
         setIsLoadingDoc(false);
+        if (prevDoc && prevDoc !== newDoc) {
+          setTimeout(() => {
+            void prevDoc.destroy();
+          }, 0);
+        }
 
         // Flash "Updated" badge if refreshing an existing document
         if (activeDoc) {
@@ -224,7 +259,22 @@ export function PdfViewer({
     return () => {
       cancelled = true;
     };
-  }, [pdfjs, pdfUrl, activeDoc, activeUrl, currentPage, compilation]);
+  }, [pdfjs, pdfUrl, reloadNonce, activeDoc, activeUrl, currentPage, compilation]);
+
+  // Cleanup active PDFDocumentProxy only on component unmount
+  useEffect(() => {
+    return () => {
+      if (activeDocRef.current) {
+        void activeDocRef.current.destroy();
+        activeDocRef.current = null;
+      }
+    };
+  }, []);
+
+  // Notify parent viewport state changes
+  useEffect(() => {
+    onViewportChange?.({ currentPage, numPages, scale });
+  }, [currentPage, numPages, scale, onViewportChange]);
 
   // 4. Ctrl + Wheel Zoom Handler
   useEffect(() => {
@@ -290,6 +340,37 @@ export function PdfViewer({
     [numPages],
   );
 
+  // Scroll to SyncTeX forward highlight target when it changes
+  useEffect(() => {
+    if (!highlightTarget || !numPages) return;
+    const clampedPage = Math.min(Math.max(highlightTarget.page, 1), numPages);
+    handlePageChange(clampedPage);
+  }, [highlightTarget, numPages, handlePageChange]);
+
+  // Expose imperative controls for synced floating toolbar
+  useEffect(() => {
+    if (!controlRef) return;
+    controlRef.current = {
+      zoomIn: () => {
+        setScale((s) => Math.min(parseFloat((s + 0.25).toFixed(2)), 4.0));
+        setZoomMode('custom');
+      },
+      zoomOut: () => {
+        setScale((s) => Math.max(parseFloat((s - 0.25).toFixed(2)), 0.5));
+        setZoomMode('custom');
+      },
+      setScale: (newScale: number) => {
+        setScale(Math.min(Math.max(newScale, 0.5), 4.0));
+        setZoomMode('custom');
+      },
+      goToPage: handlePageChange,
+      refresh: () => setReloadNonce((n) => n + 1),
+    };
+    return () => {
+      controlRef.current = null;
+    };
+  }, [controlRef, handlePageChange]);
+
   // 7. Fullscreen Toggle
   const handleToggleFullscreen = useCallback(() => {
     const container = containerRef.current;
@@ -351,6 +432,7 @@ export function PdfViewer({
           numPages={numPages}
           scale={scale}
           zoomMode={zoomMode}
+          viewMode={viewMode}
           isFullscreen={isFullscreen}
           isUpdatedFlash={isUpdatedFlash}
           isOutOfDate={isOutOfDate}
@@ -374,6 +456,12 @@ export function PdfViewer({
           onScaleChange={(newScale) => {
             setScale(newScale);
             setZoomMode('custom');
+          }}
+          onToggleViewMode={() => {
+            setViewMode((prev) => (prev === 'continuous' ? 'single' : 'continuous'));
+          }}
+          onRefresh={() => {
+            setReloadNonce((n) => n + 1);
           }}
           onToggleFullscreen={handleToggleFullscreen}
           onDownload={handleDownload}
@@ -405,20 +493,27 @@ export function PdfViewer({
           </div>
         )}
 
-        {/* State B: Document Rendered (Continuous Scrolling & Virtualized Pages) */}
+        {/* State B: Document Rendered (Continuous Scrolling or Single-Page View) */}
         {hasDocument && pdfjs && activeDoc && (
           <div className="flex flex-col items-center w-full min-h-full py-2">
-            {Array.from({ length: numPages }, (_, i) => i + 1).map((pageNum) => (
+            {(viewMode === 'single'
+              ? [Math.min(Math.max(currentPage, 1), numPages)]
+              : Array.from({ length: numPages }, (_, i) => i + 1)
+            ).map((pageNum) => (
               <PdfPage
-                key={`${activeDoc.numPages}-${pageNum}`}
+                key={`${activeUrl ?? activeDoc.numPages}-${pageNum}`}
                 doc={activeDoc}
                 pdfjs={pdfjs}
                 pageNumber={pageNum}
                 scale={scale}
                 defaultPageWidth={basePageDims.width}
                 defaultPageHeight={basePageDims.height}
+                highlightRect={
+                  highlightTarget && highlightTarget.page === pageNum ? highlightTarget : null
+                }
+                onPageDoubleClick={onInverseSyncTex}
                 onPageVisible={(p) => {
-                  if (Math.abs(p - currentPage) > 1) {
+                  if (viewMode === 'continuous' && Math.abs(p - currentPage) > 1) {
                     setCurrentPage(p);
                   }
                 }}

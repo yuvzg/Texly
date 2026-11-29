@@ -9,11 +9,15 @@ export function startWorker() {
   const container = buildContainer();
   container.compilationsWorker.start();
   container.compilationsReconciler.start();
+  container.aiWorker.start();
+  container.aiReconciler.start();
 
   const shutdown = async (signal: string) => {
     workerLogger.info({ signal }, 'Stopping worker gracefully');
     container.compilationsReconciler.stop();
+    container.aiReconciler.stop();
     await container.compilationsWorker.close();
+    await container.aiWorker.close();
     process.exit(0);
   };
 
