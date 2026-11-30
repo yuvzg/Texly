@@ -24,6 +24,17 @@ export interface PdfViewerControlHandle {
   refresh: () => void;
 }
 
+function safeDestroyPdfDoc(doc: PDFDocumentProxy | null | undefined): void {
+  if (!doc || typeof doc.destroy !== 'function') return;
+  try {
+    void Promise.resolve(doc.destroy()).catch(() => {
+      // Ignore PDF.js teardown errors (already destroyed or transport closed)
+    });
+  } catch {
+    // Ignore synchronous teardown errors
+  }
+}
+
 export interface PdfViewerProps {
   pdfUrl: string | null;
   compilation?: CompilationDTO | null | undefined;
@@ -188,14 +199,14 @@ export function PdfViewer({
 
         const newDoc = await loadingTask.promise;
         if (cancelled) {
-          void newDoc.destroy();
+          safeDestroyPdfDoc(newDoc);
           return;
         }
 
         // Fetch page 1 to extract base dimensions and verify renderability
         const firstPage = await newDoc.getPage(1);
         if (cancelled) {
-          void newDoc.destroy();
+          safeDestroyPdfDoc(newDoc);
           return;
         }
 
@@ -223,8 +234,8 @@ export function PdfViewer({
         setIsLoadingDoc(false);
         if (prevDoc && prevDoc !== newDoc) {
           setTimeout(() => {
-            void prevDoc.destroy();
-          }, 0);
+            safeDestroyPdfDoc(prevDoc);
+          }, 50);
         }
 
         // Flash "Updated" badge if refreshing an existing document
@@ -264,10 +275,9 @@ export function PdfViewer({
   // Cleanup active PDFDocumentProxy only on component unmount
   useEffect(() => {
     return () => {
-      if (activeDocRef.current) {
-        void activeDocRef.current.destroy();
-        activeDocRef.current = null;
-      }
+      const doc = activeDocRef.current;
+      activeDocRef.current = null;
+      safeDestroyPdfDoc(doc);
     };
   }, []);
 

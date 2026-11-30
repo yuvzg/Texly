@@ -18,6 +18,7 @@ import { AiPanel } from '@/components/editor/ai-panel';
 import type { DocumentTab } from '@/stores/editor.store';
 import type {
   ProjectDTO,
+  DocumentDTO,
   CompilationDiagnostic,
   CompilationLogDTO,
   Engine,
@@ -30,11 +31,16 @@ import { cn } from '@/lib/utils';
 export interface EditorColumnProps {
   projectId: string;
   activeTab?: DocumentTab | null | undefined;
-  document?: {
-    id: string;
-    path: string;
-    revision: number;
-  } | null | undefined;
+  document?:
+    | DocumentDTO
+    | {
+        id: string;
+        path: string;
+        revision: number;
+        content?: string | undefined;
+      }
+    | null
+    | undefined;
   content: string;
   onContentChange: (newContent: string, origin?: TransactionOrigin) => void;
   status: SaveStatus;
@@ -68,7 +74,7 @@ export interface EditorColumnProps {
 }
 
 export function EditorColumn({
-  projectId: _projectId,
+  projectId,
   activeTab,
   document,
   content,
@@ -160,6 +166,7 @@ export function EditorColumn({
                 {...(editorHandleRef ? { ref: editorHandleRef } : {})}
                 fileId={activeTab?.fileId || document?.id}
                 value={content}
+                readOnly={project?.role === 'VIEWER' || project?.role === 'COMMENTER'}
                 onChange={onContentChange}
                 diagnostics={diagnostics}
                 onCompile={onCompile}
@@ -205,6 +212,22 @@ export function EditorColumn({
               isExpanded={true}
               onToggleExpand={toggleAiExpanded}
               onCollapse={() => setIsAiExpanded(false)}
+              activeDocumentPath={document?.path || activeTab?.path || 'main.tex'}
+              activeDocumentRevision={document?.revision || 1}
+              projectId={projectId}
+              document={document}
+              saveStatus={status}
+              onFlushSave={
+                onFlushSave
+                  ? async () => {
+                      await onFlushSave();
+                    }
+                  : undefined
+              }
+              onReloadDocument={onReloadDocument}
+              onNavigateToLine={(line) => onNavigateToLine(line)}
+              editorHandleRef={editorHandleRef}
+              diagnostics={diagnostics}
               className="h-full"
             />
           </ResizablePanel>
@@ -214,6 +237,22 @@ export function EditorColumn({
             <AiPanel
               isExpanded={false}
               onToggleExpand={toggleAiExpanded}
+              activeDocumentPath={document?.path || activeTab?.path || 'main.tex'}
+              activeDocumentRevision={document?.revision || 1}
+              projectId={projectId}
+              document={document}
+              saveStatus={status}
+              onFlushSave={
+                onFlushSave
+                  ? async () => {
+                      await onFlushSave();
+                    }
+                  : undefined
+              }
+              onReloadDocument={onReloadDocument}
+              onNavigateToLine={(line) => onNavigateToLine(line)}
+              editorHandleRef={editorHandleRef}
+              diagnostics={diagnostics}
             />
           </div>
         )}

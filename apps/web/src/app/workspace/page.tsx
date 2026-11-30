@@ -11,6 +11,8 @@ import { ProtectedRoute } from '@/components/auth/route-guards';
 import { CompileToolbar } from '@/components/editor/compile-toolbar';
 import { SaveStatusIndicator } from '@/components/editor/save-status-indicator';
 import { ConflictModal } from '@/components/editor/conflict-modal';
+import { PresenceBar } from '@/components/editor/presence-bar';
+import { CollaboratorsModal } from '@/components/editor/collaborators-modal';
 import { ThemeToggle } from '@/providers/theme-provider';
 import { WorkspaceLayout } from '@/components/layout/workspace-layout';
 import { WorkspaceSidebar } from '@/components/sidebar/workspace-sidebar';
@@ -22,6 +24,7 @@ import type { ToolsPanelTab } from '@/components/editor/tools-panel';
 import { useDocumentAutosave } from '@/hooks/use-document-autosave';
 import { useAutoCompile } from '@/hooks/use-auto-compile';
 import { useRealtimeSync } from '@/hooks/use-realtime-sync';
+import { useCollaboration } from '@/hooks/use-collaboration';
 import { useEditorStore } from '@/stores/editor.store';
 import { useProjectFiles, useSetMainFile } from '@/hooks/use-files';
 import { fetchProject, updateProject } from '@/lib/projects';
@@ -80,6 +83,11 @@ function WorkspaceContent() {
   const [selectedLog, setSelectedLog] = useState<CompilationLogDTO | null>(null);
   const [isToolsOpen, setIsToolsOpen] = useState(false);
   const [toolsActiveTab, setToolsActiveTab] = useState<ToolsPanelTab>('problems');
+  const [isCollaboratorsOpen, setIsCollaboratorsOpen] = useState(false);
+  const [remoteNotice, setRemoteNotice] = useState<{
+    message: string;
+    variant: 'info' | 'warning';
+  } | null>(null);
 
   // Document Tabs & Editor State
   const tabs = useEditorStore((state) => state.tabs);
@@ -172,6 +180,7 @@ function WorkspaceContent() {
   } = useDocumentAutosave({
     projectId,
     documentId: activeDocumentId,
+    readOnly: project?.role === 'VIEWER' || project?.role === 'COMMENTER',
     debounceMs: 1500,
   });
 
@@ -187,13 +196,31 @@ function WorkspaceContent() {
     projectId,
     activeDocumentId,
     saveStatus: status,
-    onRemoteRevisionUpdate: () => {
+    onRemoteRevisionUpdate: (event) => {
       void reloadDocument();
+      setRemoteNotice({
+        message: `Document updated to Rev ${event.revision} by a collaborator.`,
+        variant: 'info',
+      });
     },
     onRemoteRevisionConflict: (event) => {
-      console.warn(
-        `Remote edit conflict: document ${event.documentId} modified to revision ${event.revision}`,
-      );
+      setRemoteNotice({
+        message: `Collaborator saved Rev ${event.revision} while you have unsaved local changes.`,
+        variant: 'warning',
+      });
+    },
+  });
+
+  // Real-time Presence & Membership Events
+  const { collaborators, connectionStatus, accessRevoked, currentUserId } = useCollaboration({
+    projectId,
+    workspaceId: project?.workspaceId,
+    activeDocumentId,
+    activity: status === 'DIRTY' || status === 'SAVING' ? 'editing' : 'viewing',
+    onMembershipChanged: () => {
+      void fetchProject(projectId)
+        .then((p) => setProject(p))
+        .catch(() => {});
     },
   });
 
@@ -431,6 +458,14 @@ function WorkspaceContent() {
       </div>
 
       <div className="flex items-center gap-1.5 sm:gap-2.5">
+        <PresenceBar
+          collaborators={collaborators}
+          currentUserId={currentUserId}
+          activeDocumentId={activeDocumentId}
+          connectionStatus={connectionStatus}
+          onOpenCollaborators={() => setIsCollaboratorsOpen(true)}
+        />
+
         <ThemeToggle />
 
         {/* Integrated Compile Toolbar */}
@@ -565,6 +600,45 @@ function WorkspaceContent() {
         onKeepMine={resolveConflictKeepMine}
         onClose={() => setIsConflictModalOpen(false)}
       />
+
+      {/* Collaborators & Invitations Modal */}
+      <CollaboratorsModal
+        isOpen={isCollaboratorsOpen}
+        projectId={projectId}
+        projectName={project?.name || 'Project'}
+        currentUserId={currentUserId}
+        currentUserRole={project?.role}
+        onClose={() => setIsCollaboratorsOpen(false)}
+      />
+
+      {/* Access Revoked / Remote Save Notification Banner */}
+      {(accessRevoked || remoteNotice) && (
+        <div
+          role="status"
+          data-testid={accessRevoked ? 'access-revoked-banner' : 'remote-save-notice'}
+          className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-lg border px-3.5 py-2 text-xs shadow-xl ${
+            accessRevoked || remoteNotice?.variant === 'warning'
+              ? 'border-amber-600/60 bg-amber-950/90 text-amber-100'
+              : 'border-[#003D30] bg-[#0A120E]/95 text-[#00D69A]'
+          }`}
+        >
+          <span>
+            {accessRevoked
+              ? 'Your access to this project was revoked. Please return to the dashboard.'
+              : remoteNotice?.message}
+          </span>
+          {!accessRevoked && (
+            <button
+              type="button"
+              onClick={() => setRemoteNotice(null)}
+              className="text-zinc-400 hover:text-white"
+              aria-label="Dismiss notification"
+            >
+              &times;
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 }

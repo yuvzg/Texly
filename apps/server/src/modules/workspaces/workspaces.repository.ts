@@ -1,6 +1,8 @@
 import type { PrismaClient, Workspace, WorkspaceRole, Plan } from '@texly/db';
+import { withTransaction } from '@texly/db';
 import type { DbClient } from '../auth/types.js';
-import type { WorkspaceWithRoleDTO } from '@texly/shared';
+import { ErrorCodeEnum, type WorkspaceMemberDTO, type WorkspaceWithRoleDTO } from '@texly/shared';
+import { AppError } from '../../http/middleware/error-handler.js';
 
 export interface UserWorkspaceSummary {
   id: string;
@@ -210,5 +212,196 @@ export class WorkspacesRepository {
     });
 
     return 'deleted';
+  }
+
+  async listMembers(workspaceId: string, userId: string): Promise<WorkspaceMemberDTO[]> {
+    const membership = await this.prisma.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId, userId } },
+      select: { role: true },
+    });
+    if (!membership) {
+      throw new AppError(ErrorCodeEnum.NOT_FOUND, 404, 'Workspace not found.');
+    }
+
+    const members = await this.prisma.workspaceMember.findMany({
+      where: { workspaceId },
+      include: {
+        user: { select: { id: true, name: true, email: true, emailVerifiedAt: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return members.map((m) => ({
+      id: `${m.workspaceId}:${m.userId}`,
+      workspaceId: m.workspaceId,
+      userId: m.userId,
+      role: m.role,
+      joinedAt: m.createdAt.toISOString(),
+      user: {
+        id: m.user.id,
+        name: m.user.name,
+        email: m.user.email,
+        emailVerified: Boolean(m.user.emailVerifiedAt),
+      },
+    }));
+  }
+
+  async updateMemberRole(
+    workspaceId: string,
+    actorId: string,
+    targetUserId: string,
+    role: WorkspaceRole,
+  ): Promise<WorkspaceMemberDTO> {
+    return withTransaction(this.prisma, async (tx) => {
+      const actor = await tx.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId: actorId } },
+        select: { role: true },
+      });
+      if (!actor) {
+        throw new AppError(ErrorCodeEnum.NOT_FOUND, 404, 'Workspace not found.');
+      }
+      if (actor.role !== 'OWNER' && actor.role !== 'ADMIN') {
+        throw new AppError(
+          ErrorCodeEnum.FORBIDDEN,
+          403,
+          'Only workspace owners and admins can change member roles.',
+        );
+      }
+
+      const target = await tx.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId: targetUserId } },
+        include: { user: { select: { id: true, name: true, email: true, emailVerifiedAt: true } } },
+      });
+      if (!target) {
+        throw new AppError(ErrorCodeEnum.NOT_FOUND, 404, 'Workspace member not found.');
+      }
+
+      if (actor.role === 'ADMIN' && (target.role === 'OWNER' || role === 'OWNER')) {
+        throw new AppError(
+          ErrorCodeEnum.FORBIDDEN,
+          403,
+          'Only workspace owners can modify owner roles.',
+        );
+      }
+
+      if (target.role === 'OWNER' && role !== 'OWNER') {
+        const ownerCount = await tx.workspaceMember.count({
+          where: { workspaceId, role: 'OWNER' },
+        });
+        if (ownerCount <= 1) {
+          throw new AppError(ErrorCodeEnum.CONFLICT, 409, 'Cannot demote the last workspace owner.');
+        }
+      }
+
+      const updated = await tx.workspaceMember.update({
+        where: { workspaceId_userId: { workspaceId, userId: targetUserId } },
+        data: { role },
+        include: { user: { select: { id: true, name: true, email: true, emailVerifiedAt: true } } },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          actorId,
+          action: 'workspace.member.role_updated',
+          targetType: 'workspace',
+          targetId: workspaceId,
+          metadata: { targetUserId, previousRole: target.role, newRole: role },
+        },
+      });
+
+      return {
+        id: `${updated.workspaceId}:${updated.userId}`,
+        workspaceId: updated.workspaceId,
+        userId: updated.userId,
+        role: updated.role,
+        joinedAt: updated.createdAt.toISOString(),
+        user: {
+          id: updated.user.id,
+          name: updated.user.name,
+          email: updated.user.email,
+          emailVerified: Boolean(updated.user.emailVerifiedAt),
+        },
+      };
+    });
+  }
+
+  async removeMember(
+    workspaceId: string,
+    actorId: string,
+    targetUserId: string,
+  ): Promise<string[]> {
+    return withTransaction(this.prisma, async (tx) => {
+      const actor = await tx.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId: actorId } },
+        select: { role: true },
+      });
+      if (!actor) {
+        throw new AppError(ErrorCodeEnum.NOT_FOUND, 404, 'Workspace not found.');
+      }
+      if (actor.role !== 'OWNER' && actor.role !== 'ADMIN' && actorId !== targetUserId) {
+        throw new AppError(
+          ErrorCodeEnum.FORBIDDEN,
+          403,
+          'Only workspace owners and admins can remove members.',
+        );
+      }
+
+      const target = await tx.workspaceMember.findUnique({
+        where: { workspaceId_userId: { workspaceId, userId: targetUserId } },
+        select: { role: true },
+      });
+      if (!target) {
+        throw new AppError(ErrorCodeEnum.NOT_FOUND, 404, 'Workspace member not found.');
+      }
+
+      if (actor.role === 'ADMIN' && target.role === 'OWNER') {
+        throw new AppError(
+          ErrorCodeEnum.FORBIDDEN,
+          403,
+          'Admins cannot remove workspace owners.',
+        );
+      }
+
+      if (target.role === 'OWNER') {
+        const ownerCount = await tx.workspaceMember.count({
+          where: { workspaceId, role: 'OWNER' },
+        });
+        if (ownerCount <= 1) {
+          throw new AppError(
+            ErrorCodeEnum.CONFLICT,
+            409,
+            'Cannot remove the last workspace owner.',
+          );
+        }
+      }
+
+      await tx.workspaceMember.delete({
+        where: { workspaceId_userId: { workspaceId, userId: targetUserId } },
+      });
+
+      // Also remove project memberships within this workspace so revoked users lose project access immediately
+      const workspaceProjects = await tx.project.findMany({
+        where: { workspaceId },
+        select: { id: true },
+      });
+      const projectIds = workspaceProjects.map((p) => p.id);
+      if (projectIds.length > 0) {
+        await tx.projectMember.deleteMany({
+          where: { projectId: { in: projectIds }, userId: targetUserId },
+        });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          actorId,
+          action: 'workspace.member.removed',
+          targetType: 'workspace',
+          targetId: workspaceId,
+          metadata: { targetUserId, previousRole: target.role },
+        },
+      });
+
+      return projectIds;
+    });
   }
 }

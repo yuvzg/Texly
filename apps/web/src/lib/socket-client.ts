@@ -2,11 +2,17 @@ import { io, Socket } from 'socket.io-client';
 import { getAccessToken } from './api-client';
 import type {
   AIProposalUpdatedEvent,
+  CollaborationMemberUpdatedEvent,
   CompilationQueuedEvent,
   CompilationStartedEvent,
   CompilationFinishedEvent,
   DocumentRevisionChangedEvent,
   FileTreeChangedEvent,
+  PresenceHeartbeatRequest,
+  PresenceJoinedEvent,
+  PresenceLeftEvent,
+  PresenceStateEvent,
+  PresenceUpdatedEvent,
   ProjectSyncResponse,
 } from '@texly/shared';
 
@@ -237,6 +243,49 @@ class SocketClientManager {
     return () => {
       socket.off(eventName, handler);
     };
+  }
+
+  public joinWorkspace(workspaceId: string): void {
+    const socket = this.connect();
+    if (socket?.connected) {
+      socket.emit('workspace.join', { workspaceId });
+    }
+  }
+
+  public leaveWorkspace(workspaceId: string): void {
+    if (this.socket?.connected) {
+      this.socket.emit('workspace.leave', { workspaceId });
+    }
+  }
+
+  public sendPresenceHeartbeat(payload: PresenceHeartbeatRequest): void {
+    if (this.socket?.connected) {
+      this.socket.emit('presence.heartbeat', payload);
+    }
+  }
+
+  public onPresenceState(handler: (event: PresenceStateEvent) => void): () => void {
+    return this.on<PresenceStateEvent>('presence:state', handler);
+  }
+
+  public onPresenceJoined(handler: (event: PresenceJoinedEvent) => void): () => void {
+    return this.on<PresenceJoinedEvent>('presence:joined', handler);
+  }
+
+  public onPresenceLeft(handler: (event: PresenceLeftEvent) => void): () => void {
+    return this.on<PresenceLeftEvent>('presence:left', handler);
+  }
+
+  public onPresenceUpdated(handler: (event: PresenceUpdatedEvent) => void): () => void {
+    return this.on<PresenceUpdatedEvent>('presence:updated', handler);
+  }
+
+  public onMemberUpdated(handler: (event: CollaborationMemberUpdatedEvent) => void): () => void {
+    return this.on<CollaborationMemberUpdatedEvent>('workspace:member_updated', handler);
+  }
+
+  public onMemberRemoved(handler: (event: CollaborationMemberUpdatedEvent) => void): () => void {
+    return this.on<CollaborationMemberUpdatedEvent>('workspace:member_removed', handler);
   }
 
   public on<T = unknown>(eventName: string, handler: (data: T) => void): () => void {

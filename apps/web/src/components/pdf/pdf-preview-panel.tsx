@@ -2,10 +2,6 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import {
-  Maximize2,
-  Minimize2,
-  Download,
-  MoreVertical,
   ZoomIn,
   ZoomOut,
   ChevronLeft,
@@ -14,11 +10,9 @@ import {
   FileText,
   Play,
   Loader2,
-  RotateCw,
   ArrowLeft,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CompileStatusChip } from '@/components/editor/compile-status-chip';
 import {
   PdfViewer,
   type PdfSyncTexHighlight,
@@ -58,12 +52,9 @@ export function PdfPreviewPanel({
   onViewLog,
   className = '',
 }: PdfPreviewPanelProps) {
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const containerRef = useRef<HTMLDivElement>(null);
   const viewerControlRef = useRef<PdfViewerControlHandle | null>(null);
 
   const handleViewportChange = useCallback(
@@ -74,31 +65,6 @@ export function PdfPreviewPanel({
     },
     [],
   );
-
-  const toggleFullscreen = () => {
-    if (!containerRef.current) return;
-    if (!document.fullscreenElement) {
-      containerRef.current
-        .requestFullscreen()
-        .then(() => setIsFullscreen(true))
-        .catch(() => {});
-    } else {
-      document
-        .exitFullscreen()
-        .then(() => setIsFullscreen(false))
-        .catch(() => {});
-    }
-  };
-
-  const handleDownload = () => {
-    if (!pdfUrl) return;
-    const a = document.createElement('a');
-    a.href = pdfUrl;
-    a.download = `${projectName.toLowerCase().replace(/\s+/g, '-')}.pdf`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  };
 
   const handleZoomIn = () => {
     if (viewerControlRef.current) {
@@ -117,108 +83,13 @@ export function PdfPreviewPanel({
 
   return (
     <div
-      ref={containerRef}
       className={cn(
         'flex flex-col h-full bg-[#050807] border-l border-[#003D30]/40 overflow-hidden relative select-none',
-        isFullscreen && 'fixed inset-0 z-50',
         className,
       )}
       data-testid="pdf-preview-panel"
       aria-label="PDF Preview"
     >
-      {/* 1. Header with compiled status indicator, fullscreen, download, more menu */}
-      <div
-        className="h-10 px-3 border-b border-[#003D30]/40 bg-[#0A120E] flex items-center justify-between shrink-0 text-xs"
-        data-testid="pdf-preview-header"
-      >
-        {/* Left: Compile Status Indicator */}
-        <div className="flex items-center gap-2 truncate">
-          <CompileStatusChip
-            currentCompilation={compilation}
-            lastSuccessfulCompilation={lastSuccessCompilation}
-            isCompiling={isCompiling}
-            isSaving={false}
-          />
-        </div>
-
-        {/* Right: Actions (Fullscreen, Download, More Menu) */}
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={toggleFullscreen}
-            className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40 cursor-pointer"
-            title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen (⛶)'}
-            aria-label="Toggle fullscreen"
-            data-testid="pdf-fullscreen-button"
-          >
-            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-          </Button>
-
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={handleDownload}
-            disabled={!pdfUrl}
-            className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40 disabled:opacity-40 cursor-pointer"
-            title="Download PDF (⬇)"
-            aria-label="Download PDF"
-            data-testid="pdf-download-button"
-          >
-            <Download className="h-4 w-4" />
-          </Button>
-
-          {/* More options menu (⋯) */}
-          <div className="relative">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setIsMoreMenuOpen((prev) => !prev)}
-              className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40 cursor-pointer"
-              title="More options (⋯)"
-              aria-label="More options"
-              data-testid="pdf-more-menu-button"
-            >
-              <MoreVertical className="h-4 w-4" />
-            </Button>
-
-            {isMoreMenuOpen && (
-              <div
-                className="absolute right-0 top-full mt-1 w-44 bg-[#0A120E] border border-[#003D30] rounded-md shadow-2xl py-1 z-30 text-xs animate-in fade-in"
-                data-testid="pdf-more-dropdown"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    onCompile?.();
-                  }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-zinc-200 hover:bg-[#003D30]/40 hover:text-[#00D69A] text-left cursor-pointer"
-                >
-                  <RotateCw className="h-3.5 w-3.5" />
-                  <span>Recompile Document</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMoreMenuOpen(false);
-                    if (viewerControlRef.current) {
-                      viewerControlRef.current.setScale(1.0);
-                    } else {
-                      setZoomLevel(100);
-                    }
-                  }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-zinc-200 hover:bg-[#003D30]/40 hover:text-[#00D69A] text-left cursor-pointer"
-                >
-                  <Maximize2 className="h-3.5 w-3.5" />
-                  <span>Reset Zoom (100%)</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
       {/* Historical compilation banner */}
       {isViewingHistorical && onReturnToLatest && (
         <div

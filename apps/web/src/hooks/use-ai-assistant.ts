@@ -22,9 +22,18 @@ import {
 import { socketClient } from '@/lib/socket-client';
 import type { SaveStatus } from './use-document-autosave';
 
+export type AIDocumentRef =
+  | DocumentDTO
+  | {
+      id: string;
+      path: string;
+      revision: number;
+      content?: string | undefined;
+    };
+
 export interface UseAIAssistantOptions {
   projectId?: string | undefined;
-  document?: DocumentDTO | null | undefined;
+  document?: AIDocumentRef | null | undefined;
   saveStatus?: SaveStatus | undefined;
   onFlushSave?: (() => Promise<void>) | undefined;
   onReloadDocument?: (() => Promise<void>) | undefined;

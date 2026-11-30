@@ -126,7 +126,7 @@ const EnvSchema = z
       .string()
       .optional()
       .transform((v) =>
-        v && v.trim() !== '' ? v.trim() : 'openrouter:nvidia/nemotron-3-ultra:free',
+        v && v.trim() !== '' ? v.trim() : 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free',
       ),
     LLM_FALLBACK_MODEL: z
       .string()

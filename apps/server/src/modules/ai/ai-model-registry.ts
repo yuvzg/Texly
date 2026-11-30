@@ -14,7 +14,7 @@ export interface ModelRegistryEntry {
   fallbackModel?: string | undefined;
 }
 
-export const DEFAULT_OPENROUTER_MODEL_ID = 'nvidia/nemotron-3-ultra:free';
+export const DEFAULT_OPENROUTER_MODEL_ID = 'nvidia/nemotron-3-ultra-550b-a55b:free';
 export const DEFAULT_OPENROUTER_MODEL_SPEC = `openrouter:${DEFAULT_OPENROUTER_MODEL_ID}`;
 
 export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
@@ -22,19 +22,6 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
   {
     providerId: 'openrouter',
     modelId: DEFAULT_OPENROUTER_MODEL_ID,
-    displayName: 'NVIDIA Nemotron 3 Ultra (Free, OpenRouter)',
-    contextWindow: 131_072,
-    maxOutputTokens: 8_192,
-    inputMicroUsdPerMillion: 0,
-    outputMicroUsdPerMillion: 0,
-    supportsStructuredOutput: false,
-    supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free',
-  },
-  {
-    providerId: 'openrouter',
-    modelId: 'nvidia/nemotron-3-ultra-550b-a55b:free',
     displayName: 'NVIDIA Nemotron 3 Ultra 550B (Free, OpenRouter)',
     contextWindow: 131_072,
     maxOutputTokens: 8_192,

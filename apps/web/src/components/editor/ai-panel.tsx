@@ -31,7 +31,7 @@ import type {
 } from '@texly/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { useAIAssistant } from '@/hooks/use-ai-assistant';
+import { useAIAssistant, type AIDocumentRef } from '@/hooks/use-ai-assistant';
 import type { SaveStatus } from '@/hooks/use-document-autosave';
 import type { CodeMirrorEditorHandle } from './codemirror-editor';
 import { AiDiffReview } from './ai-diff-review';
@@ -46,7 +46,7 @@ export interface AiPanelProps {
   onSendMessage?: ((text: string) => void) | undefined;
   // Phase 17 workspace integration props
   projectId?: string | undefined;
-  document?: DocumentDTO | null | undefined;
+  document?: AIDocumentRef | null | undefined;
   saveStatus?: SaveStatus | undefined;
   onFlushSave?: (() => Promise<void>) | undefined;
   onReloadDocument?: (() => Promise<void>) | undefined;
@@ -460,7 +460,10 @@ export function AiPanel({
                       </span>
                       <span className="text-[10px] text-zinc-500 font-mono">
                         Rev {prop.baseRevision} &middot;{' '}
-                        {new Date(prop.createdAt).toLocaleTimeString([], {
+                        {new Date(prop.createdAt).toLocaleString([], {
+                          month: 'short',
+                          day: 'numeric',
+                          year: 'numeric',
                           hour: '2-digit',
                           minute: '2-digit',
                         })}

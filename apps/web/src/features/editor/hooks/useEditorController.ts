@@ -285,8 +285,7 @@ export function useEditorController(
       const currentDoc = view.state.doc.toString();
       if (
         initialValue !== lastEmittedValueRef.current &&
-        initialValue !== currentDoc &&
-        !view.state.readOnly
+        initialValue !== currentDoc
       ) {
         lastEmittedValueRef.current = initialValue;
         // Replace document while preserving cursor position where possible

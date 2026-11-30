@@ -134,7 +134,13 @@ export function AiDiffReview({
           parent: host,
           gutter: true,
         });
-        cleanup = () => merge.destroy();
+        cleanup = () => {
+          try {
+            merge.destroy();
+          } catch {
+            // Ignore CodeMirror teardown errors if host already detached
+          }
+        };
       } else {
         const view = new EditorView({
           state: EditorState.create({
@@ -149,7 +155,13 @@ export function AiDiffReview({
           }),
           parent: host,
         });
-        cleanup = () => view.destroy();
+        cleanup = () => {
+          try {
+            view.destroy();
+          } catch {
+            // Ignore CodeMirror teardown errors if host already detached
+          }
+        };
       }
     } catch {
       setCmFallback(true);

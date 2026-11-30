@@ -72,3 +72,12 @@ export const UpdateWorkspaceRequestSchema = z
   })
   .strict();
 export type UpdateWorkspaceRequest = z.infer<typeof UpdateWorkspaceRequestSchema>;
+
+export const UpdateWorkspaceMemberRoleRequestSchema = z
+  .object({
+    role: WorkspaceRoleSchema,
+  })
+  .strict();
+export type UpdateWorkspaceMemberRoleRequest = z.infer<
+  typeof UpdateWorkspaceMemberRoleRequestSchema
+>;

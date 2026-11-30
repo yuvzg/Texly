@@ -100,6 +100,15 @@ export const AcceptInviteRequestSchema = z
   .strict();
 export type AcceptInviteRequest = z.infer<typeof AcceptInviteRequestSchema>;
 
+export const UpdateProjectMemberRoleRequestSchema = z
+  .object({
+    role: z.enum(['OWNER', 'EDITOR', 'COMMENTER', 'VIEWER']),
+  })
+  .strict();
+export type UpdateProjectMemberRoleRequest = z.infer<
+  typeof UpdateProjectMemberRoleRequestSchema
+>;
+
 export const ProjectListQuerySchema = z
   .object({
     workspaceId: WorkspaceIdSchema.optional(),

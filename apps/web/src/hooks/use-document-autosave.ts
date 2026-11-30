@@ -9,6 +9,7 @@ import {
   type DocumentDraft,
 } from '@/lib/draft-storage';
 import { useEditorStore, type DocumentSaveStatus, type DocumentConflictData } from '@/stores/editor.store';
+import { useAuthStore } from '@/stores/auth.store';
 import type { TransactionOrigin } from '@/features/editor';
 
 export type SaveStatus =
@@ -24,6 +25,7 @@ export type SaveStatus =
 export interface UseDocumentAutosaveOptions {
   projectId: string;
   documentId?: string | undefined;
+  readOnly?: boolean | undefined;
   debounceMs?: number | undefined;
   maxWaitMs?: number | undefined;
   onSaveSuccess?: ((revision: number) => void) | undefined;
@@ -38,12 +40,14 @@ const MAX_NETWORK_RETRIES = 3;
 export function useDocumentAutosave({
   projectId,
   documentId: explicitDocumentId,
+  readOnly = false,
   debounceMs = DEFAULT_DEBOUNCE_MS,
   maxWaitMs = DEFAULT_MAX_WAIT_MS,
   onSaveSuccess,
   onSaveConflict,
   onSaveError,
 }: UseDocumentAutosaveOptions) {
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const [document, setDocument] = useState<DocumentDTO | null>(null);
   const [content, setContentState] = useState<string>('');
   const [status, setStatusState] = useState<SaveStatus>('CLEAN');
@@ -245,6 +249,9 @@ export function useDocumentAutosave({
   // Set content handler (called on user typing or programmatic update)
   const setContent = useCallback(
     (newContent: string, origin: TransactionOrigin = 'user') => {
+      if (readOnly && origin === 'user') {
+        return;
+      }
       contentRef.current = newContent;
       setContentState(newContent);
 
@@ -275,6 +282,7 @@ export function useDocumentAutosave({
         void saveDraft({
           documentId: docId,
           projectId,
+          userId: currentUserId,
           content: newContent,
           baseRevision: revisionRef.current,
           baseHash: baseHashRef.current,
@@ -327,17 +335,24 @@ export function useDocumentAutosave({
       updateStatus('CLEAN');
       setLastSavedAt(new Date(doc.updatedAt));
 
-      // Check IndexedDB for uncommitted crash recovery draft
+      // Check IndexedDB for uncommitted crash recovery draft (only for same user & editable docs)
       const localDraft = await getDraft(doc.id);
-      if (localDraft && localDraft.content !== doc.content) {
-        const draftDate = new Date(localDraft.updatedAt).getTime();
-        const serverDate = new Date(doc.updatedAt).getTime();
-        if (draftDate >= serverDate) {
-          setUnrecoveredDraftState(localDraft);
-          setStoreUnrecoveredDraft(doc.id, localDraft);
-        } else {
-          // Stale local draft, delete it
+      if (localDraft) {
+        const wrongUser =
+          (currentUserId && localDraft.userId !== currentUserId) ||
+          (!currentUserId && Boolean(localDraft.userId));
+        if (readOnly || wrongUser) {
           await deleteDraft(doc.id);
+        } else if (localDraft.content !== doc.content) {
+          const draftDate = new Date(localDraft.updatedAt).getTime();
+          const serverDate = new Date(doc.updatedAt).getTime();
+          if (draftDate >= serverDate) {
+            setUnrecoveredDraftState(localDraft);
+            setStoreUnrecoveredDraft(doc.id, localDraft);
+          } else {
+            // Stale local draft, delete it
+            await deleteDraft(doc.id);
+          }
         }
       }
     } catch (err: unknown) {

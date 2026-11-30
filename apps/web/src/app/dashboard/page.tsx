@@ -63,13 +63,13 @@ export default function DashboardPage() {
   const activeWorkspacesList = localWorkspaces.length > 0 ? localWorkspaces : workspaces;
   const personalWorkspace = activeWorkspacesList.find((w) => w.isPersonal);
   const defaultWorkspaceId = personalWorkspace?.id || activeWorkspacesList[0]?.id;
-  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | undefined>(
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState<string | null | undefined>(
     defaultWorkspaceId,
   );
 
-  // Sync workspace ID when workspaces load
+  // Sync workspace ID only on initial load (preserve explicit null = All Workspaces)
   useEffect(() => {
-    if (!selectedWorkspaceId && defaultWorkspaceId) {
+    if (selectedWorkspaceId === undefined && defaultWorkspaceId) {
       setSelectedWorkspaceId(defaultWorkspaceId);
     }
   }, [defaultWorkspaceId, selectedWorkspaceId]);
@@ -78,7 +78,7 @@ export default function DashboardPage() {
     setIsLoadingProjects(true);
     setProjectsError(null);
     try {
-      const data = await fetchProjects({ workspaceId: selectedWorkspaceId });
+      const data = await fetchProjects({ workspaceId: selectedWorkspaceId ?? undefined });
       setProjects(data);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to load projects';
@@ -213,12 +213,13 @@ export default function DashboardPage() {
 
             <div className="space-y-1">
               <button
+                data-testid="all-workspaces-button"
                 onClick={() => {
-                  setSelectedWorkspaceId(undefined);
+                  setSelectedWorkspaceId(null);
                   setIsMobileDrawerOpen(false);
                 }}
-                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all text-left ${
-                  selectedWorkspaceId === undefined
+                className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all text-left cursor-pointer ${
+                  selectedWorkspaceId === null
                     ? 'bg-[#003D30]/80 text-[#00D69A] border border-[#00D69A]/30'
                     : 'text-[#94A3B8] hover:text-white hover:bg-[#003D30]/30'
                 }`}
@@ -388,6 +389,91 @@ export default function DashboardPage() {
               </div>
             )}
 
+            {/* All Workspaces Section (when All Workspaces is selected) */}
+            {selectedWorkspaceId === null && (
+              <section
+                data-testid="all-workspaces-section"
+                aria-label="All Workspaces"
+                className="space-y-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                      <span>Workspaces</span>
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/30">
+                        {activeWorkspacesList.length}
+                      </span>
+                    </h2>
+                    <p className="text-xs text-[#94A3B8] mt-0.5">
+                      All personal and shared workspaces you belong to
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setIsNewWorkspaceOpen(true)}
+                    className="h-8 border-[#003D30] bg-[#0A1310] text-xs text-[#00D69A] hover:bg-[#003D30]/50"
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" />
+                    New Workspace
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {activeWorkspacesList.map((w) => {
+                    const projectCount = projects.filter((p) => p.workspaceId === w.id).length;
+                    const canDelete = !w.isPersonal && w.role === 'OWNER';
+                    return (
+                      <div
+                        key={w.id}
+                        data-testid={`workspace-card-${w.id}`}
+                        onClick={() => setSelectedWorkspaceId(w.id)}
+                        className="group relative bg-[#0A1310] border border-[#00D69A]/15 hover:border-[#00D69A]/50 rounded-xl p-4 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="h-9 w-9 rounded-lg bg-[#003D30] text-[#00D69A] border border-[#00D69A]/25 flex items-center justify-center font-bold text-sm shrink-0">
+                              {w.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <h3 className="text-sm font-semibold text-white truncate group-hover:text-[#00D69A] transition-colors">
+                                {w.name}
+                              </h3>
+                              <p className="text-[11px] text-[#94A3B8]">
+                                {w.isPersonal ? 'Personal' : 'Shared'} &middot; {w.role}
+                              </p>
+                            </div>
+                          </div>
+
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setWorkspaceToDelete(w);
+                              }}
+                              title={`Delete ${w.name}`}
+                              aria-label={`Delete workspace ${w.name}`}
+                              className="p-1.5 rounded text-[#94A3B8] hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between text-[11px] text-[#94A3B8] pt-2 border-t border-[#003D30]/40">
+                          <span>
+                            {projectCount} project{projectCount === 1 ? '' : 's'}
+                          </span>
+                          <span className="font-mono truncate max-w-[140px]">/{w.slug}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            )}
+
             {/* Section Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -513,7 +599,7 @@ export default function DashboardPage() {
           onClose={() => setIsNewProjectOpen(false)}
           onSuccess={handleProjectCreated}
           workspaces={activeWorkspacesList}
-          defaultWorkspaceId={selectedWorkspaceId}
+          defaultWorkspaceId={selectedWorkspaceId ?? defaultWorkspaceId}
         />
 
         {/* New Workspace Modal */}

@@ -44,7 +44,7 @@ The workspace layout is built with modular components that decouple layout, pane
    - Top Header with Texly brand mark, "IDE" badge, and collapse button (`Mod-\`).
    - Workspace dropdown selector showing the current workspace (sourced from `useAuthStore`).
    - Project selector with command-palette hint (`Mod-K`).
-   - Dual-mode tab switcher (`Files` vs `AI Chats`).
+   - File explorer & document outline sidebar view.
    - Embedded `FileExplorer` (reusing existing file tree, main file star, context actions).
    - Embedded `DocumentOutline` accordion.
    - User Account Profile chip at bottom with user initials, name, email, subscription plan badge (`PRO`), and popover actions (Workspace Settings, Sign Out).

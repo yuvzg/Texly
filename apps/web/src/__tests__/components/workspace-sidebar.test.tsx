@@ -78,24 +78,12 @@ describe('WorkspaceSidebar Component', () => {
     expect(screen.getByTestId('project-selector')).toHaveTextContent('Quantum Paper');
   });
 
-  it('switches between Files and AI Chats tabs', () => {
+  it('renders file explorer and document outline in simplified sidebar', () => {
     renderWithProviders(<WorkspaceSidebar projectId="p-1" />);
 
-    // Files tab active by default
     expect(screen.getByTestId('mocked-file-explorer')).toBeInTheDocument();
     expect(screen.getByTestId('document-outline')).toBeInTheDocument();
-
-    // Switch to AI Chats
-    const chatsTab = screen.getByTestId('tab-chats');
-    fireEvent.click(chatsTab);
-
-    expect(screen.queryByTestId('mocked-file-explorer')).not.toBeInTheDocument();
-    expect(screen.getByText('New AI Conversation')).toBeInTheDocument();
-
-    // Switch back to Files
-    const filesTab = screen.getByTestId('tab-files');
-    fireEvent.click(filesTab);
-    expect(screen.getByTestId('mocked-file-explorer')).toBeInTheDocument();
+    expect(screen.queryByTestId('tab-chats')).not.toBeInTheDocument();
   });
 
   it('renders user account chip with initials and plan badge', () => {

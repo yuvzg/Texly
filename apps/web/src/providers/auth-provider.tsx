@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
+import { clearAllDrafts } from '@/lib/draft-storage';
 import { useAuthStore, type AuthStatus } from '@/stores/auth.store';
 import type {
   UserSummaryDTO,
@@ -137,6 +138,7 @@ function AuthProviderInternal({ children }: { children: React.ReactNode }) {
         apiClient.setToken(null);
         clearSession();
         queryClient.clear();
+        void clearAllDrafts();
       }
     },
     [clearSession, queryClient],

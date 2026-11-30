@@ -1,6 +1,7 @@
 export interface DocumentDraft {
   documentId: string;
   projectId: string;
+  userId?: string | undefined;
   content: string;
   baseRevision: number;
   baseHash: string;

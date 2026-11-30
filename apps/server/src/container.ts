@@ -74,6 +74,7 @@ import {
 } from './modules/documents/index.js';
 import {
   ProjectsRepository,
+  ProjectsCollaborationRepository,
   ProjectsService,
   ProjectsController,
   createProjectsRouter,
@@ -274,7 +275,15 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
 
   const documentsService = new DocumentsService(documentsRepo, realtimeEmitter);
   const filesService = new FilesService(filesRepo, realtimeEmitter);
-  const projectsService = new ProjectsService(projectsRepo, workspacesRepo);
+  const projectsCollabRepo = new ProjectsCollaborationRepository(db.client);
+  const projectsService = new ProjectsService(
+    projectsRepo,
+    workspacesRepo,
+    projectsCollabRepo,
+    realtimeEmitter,
+    emailService,
+    currentEnv.CORS_ALLOWED_ORIGINS[0] ?? 'http://localhost:3000',
+  );
 
   // Cookie configuration
   const cookieOptions = {
@@ -293,7 +302,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   const documentsController = new DocumentsController(documentsService);
   const filesController = new FilesController(filesService);
   const projectsController = new ProjectsController(projectsService);
-  const workspacesController = new WorkspacesController(workspacesRepo);
+  const workspacesController = new WorkspacesController(workspacesRepo, realtimeEmitter);
 
   // Compilation Background Workers & Jobs
   const compilationsWorker = new CompilationsWorker(
@@ -386,6 +395,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     controller: projectsController,
     authMiddleware,
     originMiddleware,
+    rateLimiter,
   });
 
   const workspacesRouter = createWorkspacesRouter({

@@ -112,6 +112,29 @@ export class EmailService {
     }
   }
 
+  async sendProjectInviteEmail(
+    to: string,
+    projectName: string,
+    role: string,
+    token: string,
+    appUrlOverride?: string,
+  ): Promise<void> {
+    const baseUrl = (appUrlOverride || this.appUrl).replace(/\/+$/, '');
+    const acceptUrl = `${baseUrl}/invites/accept?token=${encodeURIComponent(token)}`;
+    const subject = `You have been invited to collaborate on "${projectName}" in Texly`;
+    const text = `You have been invited as ${role} to collaborate on "${projectName}".\n\nAccept the invitation here:\n${acceptUrl}\n\nThis invitation expires in 7 days.`;
+    const html = `<p>You have been invited as <strong>${role}</strong> to collaborate on <strong>${projectName}</strong>.</p><p><a href="${acceptUrl}">Accept Invitation</a></p>`;
+
+    try {
+      await this.sender.sendEmail({ to, subject, html, text });
+    } catch (err: unknown) {
+      logger.warn(
+        { err: err instanceof Error ? err.message : String(err), to },
+        'Non-blocking error delivering project invitation email',
+      );
+    }
+  }
+
   async sendPasswordResetEmail(to: string, name: string, token: string): Promise<void> {
     const resetUrl = `${this.appUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
     const subject = 'Reset your Texly password';

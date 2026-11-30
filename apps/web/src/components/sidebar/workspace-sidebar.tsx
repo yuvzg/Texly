@@ -2,15 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Files,
-  Sparkles,
   PanelLeftClose,
   Plus,
   Command,
   ChevronDown,
   Settings,
   LogOut,
-  MessageSquare,
   Check,
   FolderPlus,
   FilePlus,
@@ -23,9 +20,14 @@ import { ProjectSelectorModal } from '@/components/sidebar/project-selector-moda
 import { NewProjectModal } from '@/components/dashboard/new-project-modal';
 import { useAuthStore } from '@/stores/auth.store';
 import { useProjects } from '@/hooks/use-projects';
+import { useWorkspaceLayout } from '@/components/layout/workspace-layout';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { ProjectFileDTO, ProjectDTO, AuthWorkspaceSummaryDTO } from '@texly/shared';
+import type {
+  ProjectFileDTO,
+  ProjectDTO,
+  AuthWorkspaceSummaryDTO,
+} from '@texly/shared';
 
 export interface WorkspaceSidebarProps {
   projectId: string;
@@ -120,6 +122,9 @@ export function WorkspaceSidebar({
       ? user.email.slice(0, 2).toUpperCase()
       : 'TX';
 
+  const layoutCtx = useWorkspaceLayout();
+  const handleToggleCollapse = onToggleCollapse ?? layoutCtx?.toggleSidebar;
+
   return (
     <aside
       className={cn(
@@ -135,7 +140,7 @@ export function WorkspaceSidebar({
         <Button
           size="sm"
           variant="ghost"
-          onClick={onToggleCollapse}
+          onClick={handleToggleCollapse}
           className="h-7 w-7 p-0 text-zinc-400 hover:text-[#00D69A] hover:bg-[#003D30]/40 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none"
           title="Collapse Sidebar (Mod-\)"
           aria-label="Collapse sidebar"
@@ -217,108 +222,28 @@ export function WorkspaceSidebar({
         </button>
       </div>
 
-      {/* 3. Files vs Chats Switcher Tabs */}
-      <div
-        role="tablist"
-        aria-label="Sidebar views"
-        className="px-2.5 pt-2 pb-1.5 flex items-center gap-1 shrink-0 bg-[#050807]"
-      >
-        <button
-          type="button"
-          role="tab"
-          id="sidebar-tab-files"
-          aria-selected={activeTab === 'files'}
-          aria-controls="sidebar-panel-files"
-          onClick={() => handleTabSelect('files')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded text-xs font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
-            activeTab === 'files'
-              ? 'bg-[#003D30]/60 text-[#00D69A] border border-[#00D69A]/30 shadow-sm'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/20 border border-transparent',
-          )}
-          data-testid="tab-files"
-        >
-          <Files className="h-3.5 w-3.5" />
-          <span>Files</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="sidebar-tab-chats"
-          aria-selected={activeTab === 'chats'}
-          aria-controls="sidebar-panel-chats"
-          onClick={() => handleTabSelect('chats')}
-          className={cn(
-            'flex-1 flex items-center justify-center gap-1.5 py-1 px-2 rounded text-xs font-medium transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
-            activeTab === 'chats'
-              ? 'bg-[#003D30]/60 text-[#00D69A] border border-[#00D69A]/30 shadow-sm'
-              : 'text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/20 border border-transparent',
-          )}
-          data-testid="tab-chats"
-        >
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>AI Chats</span>
-        </button>
-      </div>
-
-      {/* 4. Tab Content */}
+      {/* 3. Files & Document Outline */}
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        {activeTab === 'files' ? (
-          <div
-            id="sidebar-panel-files"
-            role="tabpanel"
-            aria-labelledby="sidebar-tab-files"
-            className="flex-1 flex flex-col overflow-hidden"
-          >
-            {/* File Explorer Tree Area */}
-            <div className="flex-1 overflow-hidden">
-              <FileExplorer
-                projectId={projectId}
-                className="h-full border-none"
-                {...(onFileSelect ? { onFileSelect } : {})}
-              />
-            </div>
-
-            {/* Document Outline Accordion at bottom of sidebar */}
-            <DocumentOutline
-              content={documentContent}
-              {...(onNavigateToLine ? { onSelectSection: onNavigateToLine } : {})}
-              className="shrink-0"
+        <div
+          id="sidebar-panel-files"
+          className="flex-1 flex flex-col overflow-hidden"
+        >
+          {/* File Explorer Tree Area */}
+          <div className="flex-1 overflow-hidden">
+            <FileExplorer
+              projectId={projectId}
+              className="h-full border-none"
+              {...(onFileSelect ? { onFileSelect } : {})}
             />
           </div>
-        ) : (
-          /* AI Chats Tab Content: Authentic Empty State per Section 2 */
-          <div
-            id="sidebar-panel-chats"
-            role="tabpanel"
-            aria-labelledby="sidebar-tab-chats"
-            className="flex-1 p-3 flex flex-col text-xs text-zinc-400 overflow-y-auto"
-            data-testid="ai-chats-tab-panel"
-          >
-            <div className="p-3 rounded-lg bg-[#0D1915] border border-[#003D30]/50 text-center mb-4">
-              <Sparkles className="h-5 w-5 text-[#00D69A] mx-auto mb-1.5" />
-              <h4 className="font-medium text-zinc-200">AI Assistant Ready</h4>
-              <p className="text-[11px] text-zinc-400 mt-1">
-                AI conversations and proposals for this project will be listed here.
-              </p>
-            </div>
 
-            <button
-              type="button"
-              className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-md bg-[#003D30]/40 text-[#00D69A] border border-[#00D69A]/30 hover:bg-[#003D30]/60 transition-colors font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A]"
-              data-testid="sidebar-new-ai-chat-btn"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>New AI Conversation</span>
-            </button>
-
-            <div className="mt-8 px-2 text-center text-zinc-500 text-[11px]">
-              <MessageSquare className="h-6 w-6 text-zinc-600 mx-auto mb-2 opacity-50" />
-              <p>No active conversations yet.</p>
-              <p className="mt-1 text-zinc-600">Use the docked composer below to begin.</p>
-            </div>
-          </div>
-        )}
+          {/* Document Outline Accordion at bottom of sidebar */}
+          <DocumentOutline
+            content={documentContent}
+            {...(onNavigateToLine ? { onSelectSection: onNavigateToLine } : {})}
+            className="shrink-0"
+          />
+        </div>
       </div>
 
       {/* 5. Account / Profile Popover Chip */}

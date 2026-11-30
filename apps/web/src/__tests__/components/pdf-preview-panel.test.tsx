@@ -30,7 +30,7 @@ describe('PdfPreviewPanel Component', () => {
     cacheHit: false,
   };
 
-  it('renders header, compile status, fullscreen, and download buttons', () => {
+  it('renders pdf preview panel without duplicate top header', () => {
     render(
       <PdfPreviewPanel
         pdfUrl="https://example.com/doc.pdf"
@@ -41,10 +41,8 @@ describe('PdfPreviewPanel Component', () => {
     );
 
     expect(screen.getByTestId('pdf-preview-panel')).toBeInTheDocument();
-    expect(screen.getByTestId('pdf-preview-header')).toBeInTheDocument();
-    expect(screen.getByTestId('pdf-fullscreen-button')).toBeInTheDocument();
-    expect(screen.getByTestId('pdf-download-button')).toBeInTheDocument();
-    expect(screen.getByTestId('pdf-more-menu-button')).toBeInTheDocument();
+    expect(screen.queryByTestId('pdf-preview-header')).not.toBeInTheDocument();
+    expect(screen.getByTestId('mocked-pdf-viewer')).toBeInTheDocument();
   });
 
   it('renders deliberate empty state when pdfUrl is null', () => {
@@ -82,28 +80,6 @@ describe('PdfPreviewPanel Component', () => {
     expect(screen.getByTestId('pdf-floating-pill')).toBeInTheDocument();
     expect(screen.getByText('100%')).toBeInTheDocument();
     expect(screen.getByText('Go to PDF')).toBeInTheDocument();
-  });
-
-  it('handles more menu actions', () => {
-    const onCompile = vi.fn();
-    render(
-      <PdfPreviewPanel
-        pdfUrl="https://example.com/doc.pdf"
-        compilation={dummyCompilation}
-        isCompiling={false}
-        onCompile={onCompile}
-      />,
-    );
-
-    const moreBtn = screen.getByTestId('pdf-more-menu-button');
-    fireEvent.click(moreBtn);
-
-    expect(screen.getByTestId('pdf-more-dropdown')).toBeInTheDocument();
-    expect(screen.getByText('Recompile Document')).toBeInTheDocument();
-    expect(screen.getByText('Reset Zoom (100%)')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByText('Recompile Document'));
-    expect(onCompile).toHaveBeenCalledTimes(1);
   });
 
   it('invokes onGoToPdf and renders historical compilation banner with return action', () => {

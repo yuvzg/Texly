@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import type { ImperativePanelHandle } from 'react-resizable-panels';
 import {
   Files,
@@ -9,6 +9,7 @@ import {
   FileText,
   X,
   Menu,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,17 @@ import { useWorkspacePreferences } from '@/hooks/use-workspace-preferences';
 import { cn } from '@/lib/utils';
 
 export type MobileWorkspaceTab = 'files' | 'editor' | 'ai' | 'pdf';
+
+interface WorkspaceLayoutContextValue {
+  toggleSidebar: () => void;
+  isSidebarCollapsed: boolean;
+}
+
+const WorkspaceLayoutContext = createContext<WorkspaceLayoutContextValue | null>(null);
+
+export function useWorkspaceLayout(): WorkspaceLayoutContextValue | null {
+  return useContext(WorkspaceLayoutContext);
+}
 
 export interface WorkspaceLayoutProps {
   sidebarContent: React.ReactNode;
@@ -120,10 +132,13 @@ export function WorkspaceLayout({
   }, [preferences.isPdfCollapsed, setPdfCollapsed]);
 
   return (
-    <div
-      className={cn('h-screen flex flex-col bg-[#050807] overflow-hidden select-none', className)}
-      data-testid="workspace-layout-root"
+    <WorkspaceLayoutContext.Provider
+      value={{ toggleSidebar, isSidebarCollapsed: preferences.isSidebarCollapsed }}
     >
+      <div
+        className={cn('h-screen flex flex-col bg-[#050807] overflow-hidden select-none', className)}
+        data-testid="workspace-layout-root"
+      >
       {/* Top Header Row (if supplied) */}
       {headerContent && (
         <div className="shrink-0 z-30" data-testid="workspace-header-container">
@@ -290,9 +305,21 @@ export function WorkspaceLayout({
       {/* 3. Desktop Three-Panel Resizable Layout (>= 1280px / xl)   */}
       {/* ============================================================ */}
       <div
-        className="hidden xl:flex flex-1 overflow-hidden"
+        className="hidden xl:flex flex-1 overflow-hidden relative"
         data-testid="desktop-workspace"
       >
+        {preferences.isSidebarCollapsed && (
+          <button
+            type="button"
+            onClick={toggleSidebar}
+            title="Expand Sidebar (Mod-\)"
+            aria-label="Expand sidebar"
+            data-testid="sidebar-expand-button"
+            className="absolute left-2 top-2 z-30 h-7 w-7 rounded-md border border-[#003D30] bg-[#0A120E] text-[#00D69A] flex items-center justify-center shadow-lg hover:bg-[#003D30]/60 cursor-pointer"
+          >
+            <PanelLeftOpen className="h-4 w-4" />
+          </button>
+        )}
         <ResizablePanelGroup
           direction="horizontal"
           autoSaveId="texly-desktop-3panel-workspace-v1"
@@ -346,6 +373,7 @@ export function WorkspaceLayout({
           </ResizablePanel>
         </ResizablePanelGroup>
       </div>
-    </div>
+      </div>
+    </WorkspaceLayoutContext.Provider>
   );
 }

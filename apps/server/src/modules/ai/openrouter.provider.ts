@@ -215,6 +215,32 @@ export class OpenRouterProvider implements LLMProvider {
         );
       }
 
+      // Normalize common open-weight model field aliases (e.g. type->op, text->content) before strict Zod validation
+      if (parsedJson && typeof parsedJson === 'object' && !Array.isArray(parsedJson)) {
+        const obj = parsedJson as Record<string, unknown>;
+        if (Array.isArray(obj['edits'])) {
+          obj['edits'] = obj['edits'].map((item, idx) => {
+            if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+            const rawEdit = { ...(item as Record<string, unknown>) };
+            if (rawEdit['op'] === undefined && typeof rawEdit['type'] === 'string') {
+              rawEdit['op'] = rawEdit['type'];
+              delete rawEdit['type'];
+            }
+            if (rawEdit['content'] === undefined && typeof rawEdit['text'] === 'string') {
+              rawEdit['content'] = rawEdit['text'];
+              delete rawEdit['text'];
+            }
+            if (rawEdit['id'] === undefined) {
+              rawEdit['id'] = `op-${idx + 1}`;
+            }
+            return rawEdit;
+          });
+        }
+        if (obj['warnings'] === undefined) {
+          obj['warnings'] = [];
+        }
+      }
+
       const parsed = request.schema.safeParse(parsedJson);
       if (!parsed.success) {
         throw new LLMValidationError(

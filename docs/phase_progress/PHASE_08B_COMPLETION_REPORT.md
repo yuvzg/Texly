@@ -50,7 +50,7 @@ The workspace strictly adheres to product requirements:
    - Project selector trigger connected to `ProjectSelectorModal`.
    - Dual-tab view:
      - `Files`: Houses `FileExplorer` and `DocumentOutline`.
-     - `AI Chats`: Authentic, non-fictitious empty state with a "+ New AI Conversation" action.
+     - `Files`: File explorer & document outline.
    - User account profile chip with plan pill (`PRO`/`FREE`), avatar initials, and accessible menu for Workspace Settings and Sign Out.
 
 2. **`components/editor/ai-panel.tsx`**:
