@@ -7,7 +7,10 @@ import type {
   DocumentMetadata,
 } from '../types/preamble.js';
 
-function extractBracketArg(content: string, startIdx: number): { value: string; endIndex: number } | null {
+function extractBracketArg(
+  content: string,
+  startIdx: number,
+): { value: string; endIndex: number } | null {
   let idx = startIdx;
   while (idx < content.length && /\s/.test(content.charAt(idx))) idx++;
   if (idx >= content.length || content.charAt(idx) !== '[') return null;
@@ -23,7 +26,10 @@ function extractBracketArg(content: string, startIdx: number): { value: string; 
   return { value, endIndex: idx + 1 };
 }
 
-function extractBracedArg(content: string, startIdx: number): { value: string; endIndex: number } | null {
+function extractBracedArg(
+  content: string,
+  startIdx: number,
+): { value: string; endIndex: number } | null {
   let idx = startIdx;
   while (idx < content.length && /\s/.test(content.charAt(idx))) idx++;
   if (idx >= content.length || content.charAt(idx) !== '{') return null;
@@ -105,7 +111,10 @@ export function parsePreamble(content: string): PreambleAnalysis {
   const docClassMatch = docClassRegex.exec(preambleContent);
   if (docClassMatch && docClassMatch[2]) {
     const options = docClassMatch[1]
-      ? docClassMatch[1].split(',').map((s) => s.trim()).filter(Boolean)
+      ? docClassMatch[1]
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
       : [];
     documentClass = {
       name: docClassMatch[2].trim(),
@@ -152,14 +161,20 @@ export function parsePreamble(content: string): PreambleAnalysis {
     const optArg = extractBracketArg(preambleContent, curIdx);
     if (optArg) {
       curIdx = optArg.endIndex;
-      options = optArg.value.split(',').map((s) => s.trim()).filter(Boolean);
+      options = optArg.value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
     }
 
     const reqArg = extractBracedArg(preambleContent, curIdx);
     if (!reqArg) continue;
 
     const line = getLine(cmdOffset);
-    const pkgNames = reqArg.value.split(',').map((s) => s.trim()).filter(Boolean);
+    const pkgNames = reqArg.value
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
 
     for (const name of pkgNames) {
       packages.push({
@@ -188,10 +203,7 @@ export function parsePreamble(content: string): PreambleAnalysis {
     if (inComment) continue;
 
     const cmdType = (match[1] ?? 'newcommand') as
-      | 'newcommand'
-      | 'renewcommand'
-      | 'def'
-      | 'DeclareRobustCommand';
+      'newcommand' | 'renewcommand' | 'def' | 'DeclareRobustCommand';
 
     let macroName = match[2]?.trim() ?? '';
     if (macroName.startsWith('{') && macroName.endsWith('}')) {

@@ -165,4 +165,3 @@ describe('WCAG 2.2 AA Accessibility Audits', () => {
     expect(nav).toHaveAttribute('aria-label', 'Mobile workspace navigation');
   });
 });
-

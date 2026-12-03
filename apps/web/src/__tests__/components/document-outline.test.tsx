@@ -55,4 +55,3 @@ Text
     expect(screen.getByText('Introduction')).toBeInTheDocument();
   });
 });
-

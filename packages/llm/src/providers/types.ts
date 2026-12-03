@@ -25,10 +25,7 @@ export interface LLMProvider {
   readonly name: string;
   readonly models: readonly LLMModelInfo[];
 
-  generateStructured<T>(
-    request: LLMStructuredRequest<T>
-  ): Promise<LLMStructuredResponse<T>>;
+  generateStructured<T>(request: LLMStructuredRequest<T>): Promise<LLMStructuredResponse<T>>;
 
   normalizeError(error: unknown): LLMError;
 }
-

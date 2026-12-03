@@ -34,4 +34,3 @@ class AutocompleteRegistry {
 }
 
 export const autocompleteRegistry = new AutocompleteRegistry();
-

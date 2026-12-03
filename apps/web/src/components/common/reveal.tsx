@@ -31,12 +31,7 @@ const DIRECTION_CLASSES: Record<RevealDirection, { hidden: string; visible: stri
   },
 };
 
-export function Reveal({
-  children,
-  direction = 'up',
-  delayMs = 0,
-  className,
-}: RevealProps) {
+export function Reveal({ children, direction = 'up', delayMs = 0, className }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
 

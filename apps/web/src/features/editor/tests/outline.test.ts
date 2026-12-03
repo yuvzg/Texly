@@ -57,10 +57,30 @@ More text
       expect(outline.length).toBe(5);
 
       expect(outline[0]).toMatchObject({ command: 'part', title: 'Part One', level: 0, line: 2 });
-      expect(outline[1]).toMatchObject({ command: 'chapter', title: 'First Chapter', level: 0, line: 3 });
-      expect(outline[2]).toMatchObject({ command: 'section', title: 'Introduction', level: 1, line: 4 });
-      expect(outline[3]).toMatchObject({ command: 'subsection', title: 'Background', level: 2, line: 6 });
-      expect(outline[4]).toMatchObject({ command: 'subsubsection', title: 'Details', level: 3, line: 8 });
+      expect(outline[1]).toMatchObject({
+        command: 'chapter',
+        title: 'First Chapter',
+        level: 0,
+        line: 3,
+      });
+      expect(outline[2]).toMatchObject({
+        command: 'section',
+        title: 'Introduction',
+        level: 1,
+        line: 4,
+      });
+      expect(outline[3]).toMatchObject({
+        command: 'subsection',
+        title: 'Background',
+        level: 2,
+        line: 6,
+      });
+      expect(outline[4]).toMatchObject({
+        command: 'subsubsection',
+        title: 'Details',
+        level: 3,
+        line: 8,
+      });
     });
 
     it('parses starred section variants', () => {
@@ -70,8 +90,16 @@ More text
 `;
       const outline = parser.parse(doc);
       expect(outline.length).toBe(2);
-      expect(outline[0]).toMatchObject({ command: 'section', isStarred: true, title: 'Acknowledgments' });
-      expect(outline[1]).toMatchObject({ command: 'subsection', isStarred: true, title: 'Funding' });
+      expect(outline[0]).toMatchObject({
+        command: 'section',
+        isStarred: true,
+        title: 'Acknowledgments',
+      });
+      expect(outline[1]).toMatchObject({
+        command: 'subsection',
+        isStarred: true,
+        title: 'Funding',
+      });
     });
 
     it('ignores commented out sections', () => {
@@ -146,4 +174,3 @@ More text
     });
   });
 });
-

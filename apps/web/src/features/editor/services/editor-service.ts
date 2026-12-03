@@ -99,4 +99,3 @@ export function buildEditorExtensions(options: BuildEditorExtensionsOptions): Ex
     ...extraExtensions,
   ];
 }
-

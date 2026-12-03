@@ -26,7 +26,7 @@ export const validateRemovedLabels: ValidatorFn = (input) => {
   }
 
   const referencedLabels = new Set(
-    propSymbols.filter((s) => s.kind === 'reference').map((s) => s.name)
+    propSymbols.filter((s) => s.kind === 'reference').map((s) => s.name),
   );
 
   if (input.projectFiles) {

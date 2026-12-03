@@ -124,7 +124,11 @@ describe('Docker Sandbox Hardening Configuration', () => {
       runtime: 'runsc',
     });
 
-    const opts = manager.buildContainerCreateOptions(createMockJob(), mockWorkDirs, Date.now() + 65000);
+    const opts = manager.buildContainerCreateOptions(
+      createMockJob(),
+      mockWorkDirs,
+      Date.now() + 65000,
+    );
     expect(opts.HostConfig?.Runtime).toBe('runsc');
     expect(opts.Labels?.['texly.runtime']).toBe('runsc');
   });

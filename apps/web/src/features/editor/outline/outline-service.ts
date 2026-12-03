@@ -45,4 +45,3 @@ export function getLatexOutline(
 ): OutlineItem[] {
   return parser.parse(content);
 }
-

@@ -6,10 +6,7 @@ import { Code2, Loader2 } from 'lucide-react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { EditorTabs } from '@/features/editor/components/EditorTabs';
 import { EditorStatusBar } from '@/features/editor/components/EditorStatusBar';
-import {
-  CodeEditor,
-  type CodeEditorHandle,
-} from '@/features/editor/components/CodeEditor';
+import { CodeEditor, type CodeEditorHandle } from '@/features/editor/components/CodeEditor';
 import type { DocumentStats } from '@/features/editor/services/editor-service';
 import type { TransactionOrigin } from '@/features/editor';
 import { DraftRecoveryBanner } from '@/components/editor/draft-recovery-banner';
@@ -67,11 +64,13 @@ export interface EditorColumnProps {
   mainFileId?: string | null | undefined;
   onSetMainFile: (fileId: string) => Promise<void>;
   project?: ProjectDTO | null | undefined;
-  onUpdateSettings?: ((settings: {
-    engine?: Engine | undefined;
-    bibTool?: BibTool | undefined;
-    autoCompile?: boolean | undefined;
-  }) => Promise<void>) | undefined;
+  onUpdateSettings?:
+    | ((settings: {
+        engine?: Engine | undefined;
+        bibTool?: BibTool | undefined;
+        autoCompile?: boolean | undefined;
+      }) => Promise<void>)
+    | undefined;
   editorHandleRef?: React.RefObject<CodeEditorHandle | null> | undefined;
   className?: string | undefined;
 }

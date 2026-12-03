@@ -3,10 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  ArrowLeft,
-  ChevronRight,
-} from 'lucide-react';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { ProtectedRoute } from '@/components/auth/route-guards';
 import { CompileToolbar } from '@/components/editor/compile-toolbar';
 import { SaveStatusIndicator } from '@/components/editor/save-status-indicator';
@@ -69,9 +66,11 @@ function WorkspaceContent() {
   const [historicalCompilation, setHistoricalCompilation] = useState<CompilationDTO | null>(null);
   const [highlightTarget, setHighlightTarget] = useState<PdfSyncTexHighlight | null>(null);
   const highlightTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const pendingJumpRef = useRef<{ fileId: string; line: number; column?: number | undefined } | null>(
-    null,
-  );
+  const pendingJumpRef = useRef<{
+    fileId: string;
+    line: number;
+    column?: number | undefined;
+  } | null>(null);
   const [isCompiling, setIsCompiling] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [_pageCount, setPageCount] = useState<number | null>(null);
@@ -349,9 +348,7 @@ function WorkspaceContent() {
                 f.nodeType === 'FILE' &&
                 (f.path === normalized || f.path.toLowerCase() === normalized.toLowerCase()),
             ) ??
-            filesData.files.find(
-              (f) => f.nodeType === 'FILE' && f.path.endsWith(`/${normalized}`),
-            );
+            filesData.files.find((f) => f.nodeType === 'FILE' && f.path.endsWith(`/${normalized}`));
           if (targetFile) {
             pendingJumpRef.current = { fileId: targetFile.id, line, column };
             openTab({

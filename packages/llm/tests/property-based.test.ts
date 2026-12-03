@@ -36,7 +36,10 @@ Section C content.
 
   it('Invariant 2: Unrelated content preservation — text outside edit anchors is strictly untouched', () => {
     // Generate a document with 50 distinct paragraphs
-    const paragraphs = Array.from({ length: 50 }, (_, i) => `Paragraph ${i + 1}: Content for section ${i + 1}.`);
+    const paragraphs = Array.from(
+      { length: 50 },
+      (_, i) => `Paragraph ${i + 1}: Content for section ${i + 1}.`,
+    );
     const doc = paragraphs.join('\n\n');
 
     // Edit only paragraphs 10, 25, 40
@@ -100,7 +103,8 @@ Section C content.
   });
 
   it('Invariant 4: Line ending normalization does not corrupt document structure or math', () => {
-    const crlfDoc = '\\documentclass{article}\r\n\\begin{document}\r\n$E = mc^2$\r\n\\end{document}\r\n';
+    const crlfDoc =
+      '\\documentclass{article}\r\n\\begin{document}\r\n$E = mc^2$\r\n\\end{document}\r\n';
     const edits: EditOp[] = [
       {
         id: 'e1',
@@ -116,4 +120,3 @@ Section C content.
     expect(result.proposedContent).toContain('$E^2 = (mc^2)^2 + (pc)^2$');
   });
 });
-

@@ -1,9 +1,5 @@
 import type { EditOp } from '../schemas/index.js';
-import {
-  LLMAnchorError,
-  LLMMassDeletionError,
-  LLMValidationError,
-} from '../errors/index.js';
+import { LLMAnchorError, LLMMassDeletionError, LLMValidationError } from '../errors/index.js';
 import type {
   ApplyEditsOptions,
   ApplyEditsResult,
@@ -14,7 +10,7 @@ import type {
 
 export const MAX_ALLOWED_EDITS = 40;
 export const DEFAULT_MAX_DELETION_RATIO = 0.25; // 25% max deletion
-export const DEFAULT_MAX_SINGLE_ANCHOR_RATIO = 0.60; // 60% max single replace/delete
+export const DEFAULT_MAX_SINGLE_ANCHOR_RATIO = 0.6; // 60% max single replace/delete
 
 /**
  * Normalizes all CRLF line endings to LF.
@@ -55,17 +51,15 @@ function lineToOffset(lines: string[], targetLine: number): number {
 export function applyEdits(
   baseDocument: string,
   edits: readonly EditOp[],
-  options?: ApplyEditsOptions
+  options?: ApplyEditsOptions,
 ): ApplyEditsResult {
   // 1. CRLF normalization
-  const base = options?.normalizeCrlf !== false
-    ? normalizeLineEndings(baseDocument)
-    : baseDocument;
+  const base = options?.normalizeCrlf !== false ? normalizeLineEndings(baseDocument) : baseDocument;
 
   // 2. Validate edit count
   if (edits.length > MAX_ALLOWED_EDITS) {
     throw new LLMValidationError(
-      `Exceeded maximum of ${MAX_ALLOWED_EDITS} edit operations (received ${edits.length})`
+      `Exceeded maximum of ${MAX_ALLOWED_EDITS} edit operations (received ${edits.length})`,
     );
   }
 
@@ -112,9 +106,8 @@ export function applyEdits(
 
   // 3. Resolve all anchors against the immutable base document
   for (const edit of edits) {
-    const anchor = options?.normalizeCrlf !== false
-      ? normalizeLineEndings(edit.anchor)
-      : edit.anchor;
+    const anchor =
+      options?.normalizeCrlf !== false ? normalizeLineEndings(edit.anchor) : edit.anchor;
 
     if (!anchor) {
       errors.push(
@@ -122,7 +115,7 @@ export function applyEdits(
           code: 'ANCHOR_NOT_FOUND',
           editId: edit.id,
           anchor: '',
-        })
+        }),
       );
       continue;
     }
@@ -137,8 +130,8 @@ export function applyEdits(
             code: 'ANCHOR_NOT_FOUND',
             editId: edit.id,
             anchor,
-          }
-        )
+          },
+        ),
       );
       continue;
     }
@@ -155,8 +148,8 @@ export function applyEdits(
               anchor,
               occurrence: edit.occurrence,
               details: { totalMatches: occurrences.length },
-            }
-          )
+            },
+          ),
         );
         continue;
       }
@@ -171,8 +164,8 @@ export function applyEdits(
               editId: edit.id,
               anchor,
               details: { occurrences: occurrences.length },
-            }
-          )
+            },
+          ),
         );
         continue;
       }
@@ -192,8 +185,8 @@ export function applyEdits(
               editId: edit.id,
               anchor,
               details: { scopeStart, scopeEnd, matchStart: chosenStart, matchEnd: chosenEnd },
-            }
-          )
+            },
+          ),
         );
         continue;
       }
@@ -205,39 +198,44 @@ export function applyEdits(
     let charsAdded = 0;
 
     if (edit.op === 'replace') {
-      replacementText = options?.normalizeCrlf !== false
-        ? normalizeLineEndings(edit.content)
-        : edit.content;
+      replacementText =
+        options?.normalizeCrlf !== false ? normalizeLineEndings(edit.content) : edit.content;
       charsRemoved = anchor.length;
       charsAdded = replacementText.length;
 
       // Check single anchor ratio
-      if (base.length > 200 && anchor.length / base.length > maxSingleRatio && options?.scope !== 'file') {
+      if (
+        base.length > 200 &&
+        anchor.length / base.length > maxSingleRatio &&
+        options?.scope !== 'file'
+      ) {
         throw new LLMMassDeletionError(
-          `Replace operation '${edit.id}' covers ${(anchor.length / base.length * 100).toFixed(1)}% of file (limit ${(maxSingleRatio * 100)}%)`,
-          { editId: edit.id, anchorLength: anchor.length, fileLength: base.length }
+          `Replace operation '${edit.id}' covers ${((anchor.length / base.length) * 100).toFixed(1)}% of file (limit ${maxSingleRatio * 100}%)`,
+          { editId: edit.id, anchorLength: anchor.length, fileLength: base.length },
         );
       }
     } else if (edit.op === 'delete') {
       replacementText = '';
       charsRemoved = anchor.length;
 
-      if (base.length > 200 && anchor.length / base.length > maxSingleRatio && options?.scope !== 'file') {
+      if (
+        base.length > 200 &&
+        anchor.length / base.length > maxSingleRatio &&
+        options?.scope !== 'file'
+      ) {
         throw new LLMMassDeletionError(
-          `Delete operation '${edit.id}' covers ${(anchor.length / base.length * 100).toFixed(1)}% of file (limit ${(maxSingleRatio * 100)}%)`,
-          { editId: edit.id, anchorLength: anchor.length, fileLength: base.length }
+          `Delete operation '${edit.id}' covers ${((anchor.length / base.length) * 100).toFixed(1)}% of file (limit ${maxSingleRatio * 100}%)`,
+          { editId: edit.id, anchorLength: anchor.length, fileLength: base.length },
         );
       }
     } else if (edit.op === 'insert_before') {
-      const inserted = options?.normalizeCrlf !== false
-        ? normalizeLineEndings(edit.content)
-        : edit.content;
+      const inserted =
+        options?.normalizeCrlf !== false ? normalizeLineEndings(edit.content) : edit.content;
       replacementText = inserted + anchor;
       charsAdded = inserted.length;
     } else if (edit.op === 'insert_after') {
-      const inserted = options?.normalizeCrlf !== false
-        ? normalizeLineEndings(edit.content)
-        : edit.content;
+      const inserted =
+        options?.normalizeCrlf !== false ? normalizeLineEndings(edit.content) : edit.content;
       replacementText = anchor + inserted;
       charsAdded = inserted.length;
     }
@@ -286,8 +284,8 @@ export function applyEdits(
               secondEditId: next.op.id,
               overlapRange: [next.startOffset, Math.min(current.endOffset, next.endOffset)],
             },
-          }
-        )
+          },
+        ),
       );
     }
   }
@@ -309,7 +307,7 @@ export function applyEdits(
     if (ratio > maxDeletionRatio) {
       throw new LLMMassDeletionError(
         `Mass deletion prevented: proposal would delete ${Math.round(ratio * 100)}% of document characters (${netDeletion} net characters removed, limit ${Math.round(maxDeletionRatio * 100)}%)`,
-        { netDeletion, baseLength: base.length, ratio }
+        { netDeletion, baseLength: base.length, ratio },
       );
     }
   }
@@ -367,4 +365,3 @@ export function applyEdits(
     diffStats,
   };
 }
-

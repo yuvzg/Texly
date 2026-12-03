@@ -153,7 +153,10 @@ describe('use-files Hooks (TanStack Query File System)', () => {
     });
 
     await result.current.mutateAsync('file-1');
-    expect(apiClient.post).toHaveBeenCalledWith(`/projects/${mockProjectId}/files/file-1/set-main`, {});
+    expect(apiClient.post).toHaveBeenCalledWith(
+      `/projects/${mockProjectId}/files/file-1/set-main`,
+      {},
+    );
   });
 
   it('useDocument fetches document content by documentId', async () => {
@@ -168,4 +171,3 @@ describe('use-files Hooks (TanStack Query File System)', () => {
     expect(apiClient.get).toHaveBeenCalledWith(`/projects/${mockProjectId}/documents/doc-1`);
   });
 });
-

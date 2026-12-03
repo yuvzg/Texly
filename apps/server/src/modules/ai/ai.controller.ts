@@ -19,7 +19,8 @@ export class AIController {
   public listModels = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const models = this.aiService.listAvailableModels();
       res.status(200).json({
@@ -34,7 +35,8 @@ export class AIController {
   public getHealth = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const health = this.aiService.getHealthStats();
       res.status(200).json({
@@ -53,7 +55,8 @@ export class AIController {
   ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const TestSchema = z
         .object({
@@ -85,7 +88,8 @@ export class AIController {
   ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const projectId = paramString(req.params['projectId']);
       if (!projectId) throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Missing projectId');
@@ -114,7 +118,8 @@ export class AIController {
   ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const projectId = paramString(req.params['projectId']);
       if (!projectId) throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Missing projectId');
@@ -132,7 +137,8 @@ export class AIController {
   public sendMessage = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const conversationId = paramString(req.params['conversationId']);
       if (!conversationId) {
@@ -163,7 +169,8 @@ export class AIController {
   ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const projectId = paramString(req.params['projectId']);
       const documentId = paramString(req.params['documentId']);
@@ -199,7 +206,8 @@ export class AIController {
   public getProposal = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const proposalId = paramString(req.params['proposalId']);
       if (!proposalId) throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Missing proposalId');
@@ -221,7 +229,8 @@ export class AIController {
   ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const projectId = paramString(req.params['projectId']);
       const documentId = paramString(req.params['documentId']);
@@ -253,7 +262,8 @@ export class AIController {
   ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const proposalId = paramString(req.params['proposalId']);
       if (!proposalId) throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Missing proposalId');
@@ -268,10 +278,15 @@ export class AIController {
     }
   };
 
-  public acceptProposal = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public acceptProposal = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const proposalId = paramString(req.params['proposalId']);
       if (!proposalId) throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Missing proposalId');
@@ -297,10 +312,15 @@ export class AIController {
     }
   };
 
-  public rejectProposal = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public rejectProposal = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
 
       const proposalId = paramString(req.params['proposalId']);
       if (!proposalId) throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, 'Missing proposalId');

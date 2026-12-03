@@ -360,7 +360,8 @@ export function createCompileWorker(services: CompileRunnerServices): Worker {
     if (job.attemptsMade < maxAttempts) {
       return;
     }
-    const data = job.data as { compilationId?: string; projectId?: string; mainFile?: string } | undefined;
+    const data = job.data as
+      { compilationId?: string; projectId?: string; mainFile?: string } | undefined;
     if (data?.compilationId && data?.projectId) {
       try {
         await publisher.publishFinished({

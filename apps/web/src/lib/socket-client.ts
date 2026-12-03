@@ -212,7 +212,9 @@ class SocketClientManager {
     };
   }
 
-  public onDocumentRevisionChanged(handler: (event: DocumentRevisionChangedEvent) => void): () => void {
+  public onDocumentRevisionChanged(
+    handler: (event: DocumentRevisionChangedEvent) => void,
+  ): () => void {
     const socket = this.connect();
     if (!socket) return () => {};
 

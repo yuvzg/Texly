@@ -62,4 +62,3 @@ export function diagnosticsExtension(): Extension[] {
 }
 
 export { nextDiagnostic, previousDiagnostic };
-

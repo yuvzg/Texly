@@ -1,8 +1,36 @@
 const ACCENT_MAP: Record<string, Record<string, string>> = {
   '`': { a: 'à', e: 'è', i: 'ì', o: 'ò', u: 'ù', A: 'À', E: 'È', I: 'Ì', O: 'Ò', U: 'Ù' },
-  "'": { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', c: 'ć', y: 'ý', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú', C: 'Ć', Y: 'Ý' },
+  "'": {
+    a: 'á',
+    e: 'é',
+    i: 'í',
+    o: 'ó',
+    u: 'ú',
+    c: 'ć',
+    y: 'ý',
+    A: 'Á',
+    E: 'É',
+    I: 'Í',
+    O: 'Ó',
+    U: 'Ú',
+    C: 'Ć',
+    Y: 'Ý',
+  },
   '^': { a: 'â', e: 'ê', i: 'î', o: 'ô', u: 'û', A: 'Â', E: 'Ê', I: 'Î', O: 'Ô', U: 'Û' },
-  '"': { a: 'ä', e: 'ë', i: 'ï', o: 'ö', u: 'ü', y: 'ÿ', A: 'Ä', E: 'Ë', I: 'Ï', O: 'Ö', U: 'Ü', Y: 'Ÿ' },
+  '"': {
+    a: 'ä',
+    e: 'ë',
+    i: 'ï',
+    o: 'ö',
+    u: 'ü',
+    y: 'ÿ',
+    A: 'Ä',
+    E: 'Ë',
+    I: 'Ï',
+    O: 'Ö',
+    U: 'Ü',
+    Y: 'Ÿ',
+  },
   '~': { a: 'ã', n: 'ñ', o: 'õ', A: 'Ã', N: 'Ñ', O: 'Õ' },
   '=': { a: 'ā', e: 'ē', i: 'ī', o: 'ō', u: 'ū', A: 'Ā', E: 'Ē', I: 'Ī', O: 'Ō', U: 'Ū' },
   '.': { z: 'ż', Z: 'Ż', c: 'ċ', C: 'Ċ' },
@@ -37,7 +65,8 @@ export function sanitizeLatexTitle(raw: string): string {
 
   // 4. Accents: e.g. \'{e}, \"{o}, \v{s}, \c{c}, \'e, \"o, etc.
   for (const [accent, mapping] of Object.entries(ACCENT_MAP)) {
-    const escapedAccent = accent === '^' || accent === '.' || accent === '~' ? `\\${accent}` : accent;
+    const escapedAccent =
+      accent === '^' || accent === '.' || accent === '~' ? `\\${accent}` : accent;
     for (const [letter, accentedLetter] of Object.entries(mapping)) {
       const regexBraced = new RegExp(`\\\\${escapedAccent}\\{${letter}\\}`, 'g');
       text = text.replace(regexBraced, accentedLetter);
@@ -52,7 +81,7 @@ export function sanitizeLatexTitle(raw: string): string {
     prevText = text;
     text = text.replace(
       /\\(?:textbf|textit|emph|textsc|textsf|texttt|underline|text|mathrm|mathbf|mathit)\*?\{([^{}]*)\}/g,
-      '$1'
+      '$1',
     );
   }
 

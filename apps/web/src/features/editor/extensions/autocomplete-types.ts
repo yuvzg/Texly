@@ -14,4 +14,3 @@ export interface AutocompleteProvider {
 }
 
 export type { Completion };
-

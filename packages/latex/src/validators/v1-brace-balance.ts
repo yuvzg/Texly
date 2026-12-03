@@ -34,4 +34,3 @@ export const validateBraceBalance: ValidatorFn = (input) => {
 
   return issues;
 };
-

@@ -105,9 +105,7 @@ export const UpdateProjectMemberRoleRequestSchema = z
     role: z.enum(['OWNER', 'EDITOR', 'COMMENTER', 'VIEWER']),
   })
   .strict();
-export type UpdateProjectMemberRoleRequest = z.infer<
-  typeof UpdateProjectMemberRoleRequestSchema
->;
+export type UpdateProjectMemberRoleRequest = z.infer<typeof UpdateProjectMemberRoleRequestSchema>;
 
 export const ProjectListQuerySchema = z
   .object({

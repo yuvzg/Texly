@@ -80,20 +80,22 @@ export function useRealtimeSync({
   useEffect(() => {
     if (!projectId) return;
 
-    const unsubscribe = socketClient.onDocumentRevisionChanged((event: DocumentRevisionChangedEvent) => {
-      if (event.projectId !== projectId) return;
+    const unsubscribe = socketClient.onDocumentRevisionChanged(
+      (event: DocumentRevisionChangedEvent) => {
+        if (event.projectId !== projectId) return;
 
-      if (event.documentId === activeDocumentId) {
-        const currentStatus = saveStatusRef.current;
-        if (currentStatus === 'DIRTY' || currentStatus === 'SAVING') {
-          // User is actively editing or saving - do not overwrite! Flag potential conflict
-          onRemoteRevisionConflict?.(event);
-        } else {
-          // Clean state - can safely reload document
-          onRemoteRevisionUpdate?.(event);
+        if (event.documentId === activeDocumentId) {
+          const currentStatus = saveStatusRef.current;
+          if (currentStatus === 'DIRTY' || currentStatus === 'SAVING') {
+            // User is actively editing or saving - do not overwrite! Flag potential conflict
+            onRemoteRevisionConflict?.(event);
+          } else {
+            // Clean state - can safely reload document
+            onRemoteRevisionUpdate?.(event);
+          }
         }
-      }
-    });
+      },
+    );
 
     return unsubscribe;
   }, [projectId, activeDocumentId, onRemoteRevisionUpdate, onRemoteRevisionConflict]);

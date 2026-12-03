@@ -73,11 +73,7 @@ export class ProjectsCollaborationRepository {
           where: { projectId, role: 'OWNER' },
         });
         if (ownerCount <= 1) {
-          throw new AppError(
-            ErrorCodeEnum.CONFLICT,
-            409,
-            'Cannot demote the last project owner.',
-          );
+          throw new AppError(ErrorCodeEnum.CONFLICT, 409, 'Cannot demote the last project owner.');
         }
       }
 
@@ -135,11 +131,7 @@ export class ProjectsCollaborationRepository {
           where: { projectId, role: 'OWNER' },
         });
         if (ownerCount <= 1) {
-          throw new AppError(
-            ErrorCodeEnum.CONFLICT,
-            409,
-            'Cannot remove the last project owner.',
-          );
+          throw new AppError(ErrorCodeEnum.CONFLICT, 409, 'Cannot remove the last project owner.');
         }
       }
 

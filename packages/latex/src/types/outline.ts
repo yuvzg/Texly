@@ -3,13 +3,7 @@
  */
 
 export type SectionCommand =
-  | 'part'
-  | 'chapter'
-  | 'section'
-  | 'subsection'
-  | 'subsubsection'
-  | 'paragraph'
-  | 'subparagraph';
+  'part' | 'chapter' | 'section' | 'subsection' | 'subsubsection' | 'paragraph' | 'subparagraph';
 
 export interface OutlineItem {
   id: string;

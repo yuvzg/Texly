@@ -28,11 +28,7 @@ function TestEditorComponent({
         {controller.cursorPos.line}:{controller.cursorPos.ch}
       </span>
       <span data-testid="words-display">{controller.stats.words}</span>
-      <button
-        type="button"
-        data-testid="goto-btn"
-        onClick={() => controller.goToLine(2, 3)}
-      >
+      <button type="button" data-testid="goto-btn" onClick={() => controller.goToLine(2, 3)}>
         Go
       </button>
     </div>
@@ -74,7 +70,9 @@ describe('useEditorController', () => {
     expect(screen.getByTestId('words-display')).toHaveTextContent('4');
 
     // Switch to doc2
-    rerender(<TestEditorComponent fileId="doc2" initialValue="Different content in second document" />);
+    rerender(
+      <TestEditorComponent fileId="doc2" initialValue="Different content in second document" />,
+    );
     expect(screen.getByTestId('words-display')).toHaveTextContent('5');
 
     // Switch back to doc1 (cached state)

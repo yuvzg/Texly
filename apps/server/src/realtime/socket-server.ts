@@ -130,8 +130,14 @@ export function setupSocketServer(options: SetupSocketOptions): SocketIOServer {
             select: { role: true },
           });
           if (!member) {
-            logger.warn({ socketId: socket.id, userId, workspaceId }, 'Unauthorized workspace.join attempt');
-            socket.emit('error', { code: 'FORBIDDEN', message: 'Not authorized for this workspace' });
+            logger.warn(
+              { socketId: socket.id, userId, workspaceId },
+              'Unauthorized workspace.join attempt',
+            );
+            socket.emit('error', {
+              code: 'FORBIDDEN',
+              message: 'Not authorized for this workspace',
+            });
             callback?.({ ok: false, error: 'Unauthorized' });
             return;
           }
@@ -183,7 +189,10 @@ export function setupSocketServer(options: SetupSocketOptions): SocketIOServer {
         if (options.documentsRepository) {
           const access = await options.documentsRepository.getProjectAccess(projectId, userId);
           if (!access.hasAccess) {
-            logger.warn({ socketId: socket.id, userId, projectId }, 'Unauthorized project.join attempt');
+            logger.warn(
+              { socketId: socket.id, userId, projectId },
+              'Unauthorized project.join attempt',
+            );
             socket.emit('error', {
               code: 'FORBIDDEN',
               message: 'Not authorized for this project',

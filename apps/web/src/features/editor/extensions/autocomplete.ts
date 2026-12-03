@@ -126,8 +126,16 @@ export const latexSnippets: Completion[] = [
   }),
 
   // Headings
-  snippetCompletion('\\part{${1:title}}', { label: '\\part', detail: 'Part division', type: 'keyword' }),
-  snippetCompletion('\\chapter{${1:title}}', { label: '\\chapter', detail: 'Chapter heading', type: 'keyword' }),
+  snippetCompletion('\\part{${1:title}}', {
+    label: '\\part',
+    detail: 'Part division',
+    type: 'keyword',
+  }),
+  snippetCompletion('\\chapter{${1:title}}', {
+    label: '\\chapter',
+    detail: 'Chapter heading',
+    type: 'keyword',
+  }),
   snippetCompletion('\\section{${1:title}}\n\\label{sec:${2:label}}', {
     label: '\\section',
     detail: 'Section heading with label',
@@ -150,25 +158,73 @@ export const latexSnippets: Completion[] = [
   }),
 
   // Text Formatting Macros
-  snippetCompletion('\\textbf{${1:text}}', { label: '\\textbf', detail: 'Bold text', type: 'function' }),
-  snippetCompletion('\\textit{${1:text}}', { label: '\\textit', detail: 'Italic text', type: 'function' }),
-  snippetCompletion('\\emph{${1:text}}', { label: '\\emph', detail: 'Emphasized text', type: 'function' }),
-  snippetCompletion('\\underline{${1:text}}', { label: '\\underline', detail: 'Underlined text', type: 'function' }),
-  snippetCompletion('\\texttt{${1:text}}', { label: '\\texttt', detail: 'Monospace text', type: 'function' }),
+  snippetCompletion('\\textbf{${1:text}}', {
+    label: '\\textbf',
+    detail: 'Bold text',
+    type: 'function',
+  }),
+  snippetCompletion('\\textit{${1:text}}', {
+    label: '\\textit',
+    detail: 'Italic text',
+    type: 'function',
+  }),
+  snippetCompletion('\\emph{${1:text}}', {
+    label: '\\emph',
+    detail: 'Emphasized text',
+    type: 'function',
+  }),
+  snippetCompletion('\\underline{${1:text}}', {
+    label: '\\underline',
+    detail: 'Underlined text',
+    type: 'function',
+  }),
+  snippetCompletion('\\texttt{${1:text}}', {
+    label: '\\texttt',
+    detail: 'Monospace text',
+    type: 'function',
+  }),
 
   // References and Citations
-  snippetCompletion('\\cite{${1:key}}', { label: '\\cite', detail: 'Citation reference', type: 'function' }),
-  snippetCompletion('\\ref{${1:label}}', { label: '\\ref', detail: 'Cross-reference', type: 'function' }),
-  snippetCompletion('\\eqref{${1:eq:label}}', { label: '\\eqref', detail: 'Equation reference', type: 'function' }),
-  snippetCompletion('\\label{${1:key}}', { label: '\\label', detail: 'Cross-reference target', type: 'function' }),
+  snippetCompletion('\\cite{${1:key}}', {
+    label: '\\cite',
+    detail: 'Citation reference',
+    type: 'function',
+  }),
+  snippetCompletion('\\ref{${1:label}}', {
+    label: '\\ref',
+    detail: 'Cross-reference',
+    type: 'function',
+  }),
+  snippetCompletion('\\eqref{${1:eq:label}}', {
+    label: '\\eqref',
+    detail: 'Equation reference',
+    type: 'function',
+  }),
+  snippetCompletion('\\label{${1:key}}', {
+    label: '\\label',
+    detail: 'Cross-reference target',
+    type: 'function',
+  }),
   snippetCompletion('\\includegraphics[width=${1:0.8}\\linewidth]{${2:image}}', {
     label: '\\includegraphics',
     detail: 'Include graphics image',
     type: 'function',
   }),
-  snippetCompletion('\\caption{${1:caption}}', { label: '\\caption', detail: 'Figure/Table caption', type: 'function' }),
-  snippetCompletion('\\bibliography{${1:references}}', { label: '\\bibliography', detail: 'BibTeX database file', type: 'function' }),
-  snippetCompletion('\\bibliographystyle{${1:plain}}', { label: '\\bibliographystyle', detail: 'Bibliography style', type: 'function' }),
+  snippetCompletion('\\caption{${1:caption}}', {
+    label: '\\caption',
+    detail: 'Figure/Table caption',
+    type: 'function',
+  }),
+  snippetCompletion('\\bibliography{${1:references}}', {
+    label: '\\bibliography',
+    detail: 'BibTeX database file',
+    type: 'function',
+  }),
+  snippetCompletion('\\bibliographystyle{${1:plain}}', {
+    label: '\\bibliographystyle',
+    detail: 'Bibliography style',
+    type: 'function',
+  }),
 
   // Mathematical Commands & Symbols
   snippetCompletion('\\frac{${1:numerator}}{${2:denominator}}', {
@@ -177,30 +233,86 @@ export const latexSnippets: Completion[] = [
     type: 'function',
   }),
   snippetCompletion('\\sqrt{${1:x}}', { label: '\\sqrt', detail: 'Square root', type: 'function' }),
-  snippetCompletion('\\sum_{${1:i=1}}^{${2:n}}', { label: '\\sum', detail: 'Summation with limits', type: 'function' }),
-  snippetCompletion('\\int_{${1:a}}^{${2:b}}', { label: '\\int', detail: 'Definite integral', type: 'function' }),
-  snippetCompletion('\\alpha', { label: '\\alpha', detail: 'Greek letter alpha', type: 'variable' }),
+  snippetCompletion('\\sum_{${1:i=1}}^{${2:n}}', {
+    label: '\\sum',
+    detail: 'Summation with limits',
+    type: 'function',
+  }),
+  snippetCompletion('\\int_{${1:a}}^{${2:b}}', {
+    label: '\\int',
+    detail: 'Definite integral',
+    type: 'function',
+  }),
+  snippetCompletion('\\alpha', {
+    label: '\\alpha',
+    detail: 'Greek letter alpha',
+    type: 'variable',
+  }),
   snippetCompletion('\\beta', { label: '\\beta', detail: 'Greek letter beta', type: 'variable' }),
-  snippetCompletion('\\gamma', { label: '\\gamma', detail: 'Greek letter gamma', type: 'variable' }),
-  snippetCompletion('\\delta', { label: '\\delta', detail: 'Greek letter delta', type: 'variable' }),
-  snippetCompletion('\\epsilon', { label: '\\epsilon', detail: 'Greek letter epsilon', type: 'variable' }),
-  snippetCompletion('\\theta', { label: '\\theta', detail: 'Greek letter theta', type: 'variable' }),
-  snippetCompletion('\\lambda', { label: '\\lambda', detail: 'Greek letter lambda', type: 'variable' }),
+  snippetCompletion('\\gamma', {
+    label: '\\gamma',
+    detail: 'Greek letter gamma',
+    type: 'variable',
+  }),
+  snippetCompletion('\\delta', {
+    label: '\\delta',
+    detail: 'Greek letter delta',
+    type: 'variable',
+  }),
+  snippetCompletion('\\epsilon', {
+    label: '\\epsilon',
+    detail: 'Greek letter epsilon',
+    type: 'variable',
+  }),
+  snippetCompletion('\\theta', {
+    label: '\\theta',
+    detail: 'Greek letter theta',
+    type: 'variable',
+  }),
+  snippetCompletion('\\lambda', {
+    label: '\\lambda',
+    detail: 'Greek letter lambda',
+    type: 'variable',
+  }),
   snippetCompletion('\\mu', { label: '\\mu', detail: 'Greek letter mu', type: 'variable' }),
   snippetCompletion('\\pi', { label: '\\pi', detail: 'Greek letter pi', type: 'variable' }),
-  snippetCompletion('\\sigma', { label: '\\sigma', detail: 'Greek letter sigma', type: 'variable' }),
-  snippetCompletion('\\omega', { label: '\\omega', detail: 'Greek letter omega', type: 'variable' }),
-  snippetCompletion('\\partial', { label: '\\partial', detail: 'Partial derivative symbol', type: 'variable' }),
-  snippetCompletion('\\nabla', { label: '\\nabla', detail: 'Del/Nabla operator', type: 'variable' }),
+  snippetCompletion('\\sigma', {
+    label: '\\sigma',
+    detail: 'Greek letter sigma',
+    type: 'variable',
+  }),
+  snippetCompletion('\\omega', {
+    label: '\\omega',
+    detail: 'Greek letter omega',
+    type: 'variable',
+  }),
+  snippetCompletion('\\partial', {
+    label: '\\partial',
+    detail: 'Partial derivative symbol',
+    type: 'variable',
+  }),
+  snippetCompletion('\\nabla', {
+    label: '\\nabla',
+    detail: 'Del/Nabla operator',
+    type: 'variable',
+  }),
   snippetCompletion('\\infty', { label: '\\infty', detail: 'Infinity symbol', type: 'variable' }),
   snippetCompletion('\\cdot', { label: '\\cdot', detail: 'Multiplication dot', type: 'variable' }),
-  snippetCompletion('\\times', { label: '\\times', detail: 'Multiplication cross', type: 'variable' }),
+  snippetCompletion('\\times', {
+    label: '\\times',
+    detail: 'Multiplication cross',
+    type: 'variable',
+  }),
   snippetCompletion('\\leq', { label: '\\leq', detail: 'Less than or equal', type: 'variable' }),
   snippetCompletion('\\geq', { label: '\\geq', detail: 'Greater than or equal', type: 'variable' }),
   snippetCompletion('\\neq', { label: '\\neq', detail: 'Not equal', type: 'variable' }),
   snippetCompletion('\\in', { label: '\\in', detail: 'Set membership', type: 'variable' }),
   snippetCompletion('\\to', { label: '\\to', detail: 'Right arrow', type: 'variable' }),
-  snippetCompletion('\\Rightarrow', { label: '\\Rightarrow', detail: 'Implication arrow', type: 'variable' }),
+  snippetCompletion('\\Rightarrow', {
+    label: '\\Rightarrow',
+    detail: 'Implication arrow',
+    type: 'variable',
+  }),
 ];
 
 /**

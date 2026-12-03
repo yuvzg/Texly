@@ -10,7 +10,11 @@ const VERBATIM_ENVS = new Set([
   'comment',
 ]);
 
-function checkEnvironmentMatching(content: string): { balanced: boolean; unclosed?: string | undefined; mismatched?: string | undefined } {
+function checkEnvironmentMatching(content: string): {
+  balanced: boolean;
+  unclosed?: string | undefined;
+  mismatched?: string | undefined;
+} {
   const tokens = tokenizeLatex(content);
   const stack: string[] = [];
 

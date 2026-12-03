@@ -229,8 +229,14 @@ export function PdfToolbar({
             size="sm"
             variant="ghost"
             onClick={onToggleViewMode}
-            aria-label={viewMode === 'single' ? 'Switch to continuous scroll' : 'Switch to single-page view'}
-            title={viewMode === 'single' ? 'Single-page view (click for continuous)' : 'Continuous scroll (click for single-page)'}
+            aria-label={
+              viewMode === 'single' ? 'Switch to continuous scroll' : 'Switch to single-page view'
+            }
+            title={
+              viewMode === 'single'
+                ? 'Single-page view (click for continuous)'
+                : 'Continuous scroll (click for single-page)'
+            }
             data-testid="pdf-view-mode-toggle"
             className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40"
           >

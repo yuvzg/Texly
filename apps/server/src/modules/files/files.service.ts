@@ -20,11 +20,7 @@ export class FilesService {
     return this.filesRepository.listFiles(projectId);
   }
 
-  public async getFile(
-    projectId: string,
-    fileId: string,
-    userId: string,
-  ): Promise<ProjectFileDTO> {
+  public async getFile(projectId: string, fileId: string, userId: string): Promise<ProjectFileDTO> {
     const access = await this.filesRepository.getProjectAccess(projectId, userId);
     if (!access.hasAccess) {
       throw new AppError(ErrorCodeEnum.NOT_FOUND, 404, 'Project not found.');
@@ -264,4 +260,3 @@ export class FilesService {
     }
   }
 }
-

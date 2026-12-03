@@ -261,11 +261,7 @@ export function NewProjectModal({
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex items-center gap-2"
-            >
+            <Button type="submit" disabled={isSubmitting} className="flex items-center gap-2">
               {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
               {isSubmitting ? 'Creating Project...' : 'Create & Open Project'}
             </Button>

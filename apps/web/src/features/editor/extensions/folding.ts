@@ -7,10 +7,5 @@ import { keymap } from '@codemirror/view';
 import type { Extension } from '@codemirror/state';
 
 export function foldingExtension(): Extension[] {
-  return [
-    codeFolding(),
-    foldGutter(),
-    keymap.of(foldKeymap),
-  ];
+  return [codeFolding(), foldGutter(), keymap.of(foldKeymap)];
 }
-

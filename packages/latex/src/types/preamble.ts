@@ -43,4 +43,3 @@ export interface PreambleAnalysis {
   issues: PreambleIssue[];
   rawPreamble: string;
 }
-

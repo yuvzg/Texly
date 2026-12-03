@@ -33,4 +33,3 @@ describe('EditorStatusBar Component', () => {
     expect(screen.getByTestId('cursor-position')).toHaveTextContent('Ln 1, Col 10 (15 selected)');
   });
 });
-

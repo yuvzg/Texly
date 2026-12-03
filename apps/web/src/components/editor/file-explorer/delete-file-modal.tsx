@@ -41,9 +41,7 @@ export function DeleteFileModal({
         <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-[#2563EB]/10">
           <div className="flex items-center gap-2.5 text-rose-500 dark:text-rose-400 font-semibold text-base">
             <Trash2 className="h-5 w-5" />
-            <span id="delete-file-title">
-              Delete {isFolder ? 'Folder' : 'File'}
-            </span>
+            <span id="delete-file-title">Delete {isFolder ? 'Folder' : 'File'}</span>
           </div>
           <button
             type="button"
@@ -67,8 +65,11 @@ export function DeleteFileModal({
             <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
               <span>
-                This folder contains <strong>{childCount} item{childCount > 1 ? 's' : ''}</strong>.
-                Deleting it will also delete all files and subdirectories inside it.
+                This folder contains{' '}
+                <strong>
+                  {childCount} item{childCount > 1 ? 's' : ''}
+                </strong>
+                . Deleting it will also delete all files and subdirectories inside it.
               </span>
             </div>
           )}
@@ -77,8 +78,9 @@ export function DeleteFileModal({
             <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-lg text-xs text-rose-700 dark:text-rose-300 flex items-start gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
               <span>
-                <strong>Warning:</strong> {isMainFile ? 'This file' : 'This folder'} is or contains the
-                project&apos;s <strong>main compilation document</strong>. Deleting it will clear the main document setting.
+                <strong>Warning:</strong> {isMainFile ? 'This file' : 'This folder'} is or contains
+                the project&apos;s <strong>main compilation document</strong>. Deleting it will
+                clear the main document setting.
               </span>
             </div>
           )}
@@ -109,4 +111,3 @@ export function DeleteFileModal({
     </div>
   );
 }
-

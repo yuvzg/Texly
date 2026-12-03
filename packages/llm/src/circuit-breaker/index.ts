@@ -92,7 +92,7 @@ export class CircuitBreaker {
       const remainingMs = Math.max(0, this.resetTimeoutMs - (Date.now() - this.lastFailureTime));
       throw new LLMCircuitBreakerError(
         `Circuit breaker is OPEN. Requests blocked for ${Math.ceil(remainingMs / 1000)}s`,
-        remainingMs
+        remainingMs,
       );
     }
 
@@ -106,4 +106,3 @@ export class CircuitBreaker {
     }
   }
 }
-

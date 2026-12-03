@@ -121,7 +121,10 @@ export function FileTreeItem({
 
   // Drag and Drop handlers
   const handleDragStart = (e: React.DragEvent) => {
-    e.dataTransfer.setData('application/json', JSON.stringify({ fileId: node.id, path: node.path }));
+    e.dataTransfer.setData(
+      'application/json',
+      JSON.stringify({ fileId: node.id, path: node.path }),
+    );
     e.dataTransfer.effectAllowed = 'move';
   };
 
@@ -327,4 +330,3 @@ export function FileTreeItem({
     </div>
   );
 }
-

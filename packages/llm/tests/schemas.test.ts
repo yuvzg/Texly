@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  parseStructuredLLMResponse,
-} from '../src/schemas/index.js';
+import { parseStructuredLLMResponse } from '../src/schemas/index.js';
 import { LLMInvalidStructuredOutputError } from '../src/errors/index.js';
 
 describe('Structured LLM Response Schemas', () => {
@@ -34,7 +32,7 @@ describe('Structured LLM Response Schemas', () => {
 
   it('throws on malformed JSON', () => {
     expect(() => parseStructuredLLMResponse('{ invalid json')).toThrow(
-      LLMInvalidStructuredOutputError
+      LLMInvalidStructuredOutputError,
     );
   });
 
@@ -43,7 +41,7 @@ describe('Structured LLM Response Schemas', () => {
       edits: [],
     };
     expect(() => parseStructuredLLMResponse(missingSummary)).toThrow(
-      LLMInvalidStructuredOutputError
+      LLMInvalidStructuredOutputError,
     );
   });
 
@@ -58,9 +56,7 @@ describe('Structured LLM Response Schemas', () => {
         },
       ],
     };
-    expect(() => parseStructuredLLMResponse(unknownOp)).toThrow(
-      LLMInvalidStructuredOutputError
-    );
+    expect(() => parseStructuredLLMResponse(unknownOp)).toThrow(LLMInvalidStructuredOutputError);
   });
 
   it('rejects delete operation without confirmDeletion: true', () => {
@@ -75,7 +71,7 @@ describe('Structured LLM Response Schemas', () => {
       ],
     };
     expect(() => parseStructuredLLMResponse(deleteWithoutConfirm)).toThrow(
-      LLMInvalidStructuredOutputError
+      LLMInvalidStructuredOutputError,
     );
   });
 
@@ -90,7 +86,7 @@ describe('Structured LLM Response Schemas', () => {
       })),
     };
     expect(() => parseStructuredLLMResponse(excessiveEdits)).toThrow(
-      LLMInvalidStructuredOutputError
+      LLMInvalidStructuredOutputError,
     );
   });
 });

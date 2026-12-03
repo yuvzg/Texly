@@ -111,4 +111,3 @@ describe('LaTeX Autocomplete Extension', () => {
     expect(autocompleteRegistry.getProviders().length).toBe(0);
   });
 });
-

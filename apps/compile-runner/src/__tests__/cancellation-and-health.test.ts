@@ -86,7 +86,9 @@ describe('Active Cancellation and Readiness Health Checks', () => {
     expect(okRes.docker).toBe(true);
     expect(okRes.redis).toBe(true);
 
-    const failingRedis = { ping: vi.fn().mockRejectedValue(new Error('ECONNREFUSED')) } as unknown as Redis;
+    const failingRedis = {
+      ping: vi.fn().mockRejectedValue(new Error('ECONNREFUSED')),
+    } as unknown as Redis;
     const failRes = await monitor.checkReadiness(failingRedis);
     expect(failRes.healthy).toBe(false);
     expect(failRes.redis).toBe(false);

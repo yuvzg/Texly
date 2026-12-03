@@ -44,7 +44,7 @@ See Section~\\ref{sec:intro}.
       baseContent: baseDocument,
       proposedContent: baseDocument.replace(
         'Here is equation:',
-        'Braces \\{ like this \\} and \\begin{verbatim} { unbalanced \\end{verbatim}'
+        'Braces \\{ like this \\} and \\begin{verbatim} { unbalanced \\end{verbatim}',
       ),
     };
     const report = validateProposal(input);
@@ -96,21 +96,28 @@ See Section~\\ref{sec:intro}.
   it('V5: detects duplicate package declarations and option clashes', () => {
     const inputDup: ValidationInput = {
       baseContent: baseDocument,
-      proposedContent: baseDocument.replace('\\usepackage{amsmath}', '\\usepackage{amsmath}\n\\usepackage{amsmath}'),
+      proposedContent: baseDocument.replace(
+        '\\usepackage{amsmath}',
+        '\\usepackage{amsmath}\n\\usepackage{amsmath}',
+      ),
     };
     const reportDup = validateProposal(inputDup);
-    const dupIssue = reportDup.issues.find((i) => i.code === 'V5_PACKAGE_COHERENCE' && i.severity === 'error');
+    const dupIssue = reportDup.issues.find(
+      (i) => i.code === 'V5_PACKAGE_COHERENCE' && i.severity === 'error',
+    );
     expect(dupIssue).toBeDefined();
 
     const inputClash: ValidationInput = {
       baseContent: baseDocument,
       proposedContent: baseDocument.replace(
         '\\usepackage{amsmath}',
-        '\\usepackage[cmex10]{amsmath}\n\\usepackage[intlimits]{amsmath}'
+        '\\usepackage[cmex10]{amsmath}\n\\usepackage[intlimits]{amsmath}',
       ),
     };
     const reportClash = validateProposal(inputClash);
-    const clashIssue = reportClash.issues.find((i) => i.code === 'V5_PACKAGE_COHERENCE' && i.severity === 'warning');
+    const clashIssue = reportClash.issues.find(
+      (i) => i.code === 'V5_PACKAGE_COHERENCE' && i.severity === 'warning',
+    );
     expect(clashIssue).toBeDefined();
   });
 
@@ -156,7 +163,7 @@ See Section~\\ref{sec:intro}.
       baseContent: baseDocument,
       proposedContent: baseDocument.replace(
         'See Section~\\ref{sec:intro}.',
-        'See Section~\\ref{sec:nonexistent} and \\cite{fake2024}.'
+        'See Section~\\ref{sec:nonexistent} and \\cite{fake2024}.',
       ),
       bibFiles: {
         'refs.bib': '@article{einstein1905, title={Relativity}, year={1905}}',
@@ -265,4 +272,3 @@ See Section~\\ref{sec:intro}.
     expect(issueXe?.severity).toBe('warning');
   });
 });
-

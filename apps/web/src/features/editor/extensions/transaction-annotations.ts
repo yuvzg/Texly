@@ -7,11 +7,7 @@
 import { Annotation, type Transaction } from '@codemirror/state';
 
 export type TransactionOrigin =
-  | 'user'
-  | 'programmatic'
-  | 'ai-review'
-  | 'server-sync'
-  | 'draft-restore';
+  'user' | 'programmatic' | 'ai-review' | 'server-sync' | 'draft-restore';
 
 /**
  * CodeMirror Annotation identifying the origin of an editor transaction.
@@ -31,4 +27,3 @@ export function getTransactionOrigin(transactions: readonly Transaction[]): Tran
   }
   return 'user';
 }
-

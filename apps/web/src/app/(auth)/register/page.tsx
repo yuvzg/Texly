@@ -79,89 +79,87 @@ function RegisterContent() {
   };
 
   return (
-      <div className="space-y-5">
-        <div className="space-y-1 text-center sm:text-left">
-          <h2 className="text-2xl font-bold tracking-tight text-white">Create an account</h2>
-          <p className="text-sm text-[#A1A1AA]">
-            Sign up to start drafting LaTeX documents with AI
-          </p>
-        </div>
-
-        {isAuthenticated && user && (
-          <div className="rounded-xl border border-[#27272A] bg-[#172554]/35 px-3.5 py-2.5 text-xs text-[#93C5FD] flex items-center justify-between gap-3">
-            <span>
-              Signed in as <strong className="text-white">{user.email}</strong>. Registering will
-              switch to the new account.
-            </span>
-            <Link href="/dashboard" className="text-[#60A5FA] font-semibold hover:underline shrink-0">
-              Dashboard
-            </Link>
-          </div>
-        )}
-
-        {apiError && <AuthAlert variant="error" message={apiError} />}
-
-        <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-          <FormField id="name" label="Full Name" error={errors.name}>
-            <input
-              id="name"
-              type="text"
-              autoComplete="name"
-              placeholder="Ada Lovelace"
-              value={name}
-              disabled={isSubmitting}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
-            />
-          </FormField>
-
-          <FormField id="email" label="Email Address" error={errors.email}>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              placeholder="name@example.com"
-              value={email}
-              disabled={isSubmitting}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
-            />
-          </FormField>
-
-          <FormField
-            id="password"
-            label="Password"
-            error={errors.password}
-            hint="Must be at least 10 characters long"
-          >
-            <PasswordInput
-              id="password"
-              autoComplete="new-password"
-              placeholder="••••••••••••"
-              value={password}
-              disabled={isSubmitting}
-              onChange={(e) => setPassword(e.target.value)}
-              error={!!errors.password}
-            />
-          </FormField>
-
-          <Button
-            className="w-full mt-4 flex items-center justify-center gap-2"
-            type="submit"
-            disabled={isSubmitting}
-          >
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
-            {isSubmitting ? 'Creating Account...' : 'Create Account'}
-          </Button>
-        </form>
-
-        <p className="text-center text-xs text-[#A1A1AA] pt-2 border-t border-[#27272A]">
-          Already have an account?{' '}
-          <Link href="/login" className="text-[#60A5FA] font-semibold hover:underline">
-            Sign in
-          </Link>
-        </p>
+    <div className="space-y-5">
+      <div className="space-y-1 text-center sm:text-left">
+        <h2 className="text-2xl font-bold tracking-tight text-white">Create an account</h2>
+        <p className="text-sm text-[#A1A1AA]">Sign up to start drafting LaTeX documents with AI</p>
       </div>
+
+      {isAuthenticated && user && (
+        <div className="rounded-xl border border-[#27272A] bg-[#172554]/35 px-3.5 py-2.5 text-xs text-[#93C5FD] flex items-center justify-between gap-3">
+          <span>
+            Signed in as <strong className="text-white">{user.email}</strong>. Registering will
+            switch to the new account.
+          </span>
+          <Link href="/dashboard" className="text-[#60A5FA] font-semibold hover:underline shrink-0">
+            Dashboard
+          </Link>
+        </div>
+      )}
+
+      {apiError && <AuthAlert variant="error" message={apiError} />}
+
+      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+        <FormField id="name" label="Full Name" error={errors.name}>
+          <input
+            id="name"
+            type="text"
+            autoComplete="name"
+            placeholder="Ada Lovelace"
+            value={name}
+            disabled={isSubmitting}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
+          />
+        </FormField>
+
+        <FormField id="email" label="Email Address" error={errors.email}>
+          <input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="name@example.com"
+            value={email}
+            disabled={isSubmitting}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
+          />
+        </FormField>
+
+        <FormField
+          id="password"
+          label="Password"
+          error={errors.password}
+          hint="Must be at least 10 characters long"
+        >
+          <PasswordInput
+            id="password"
+            autoComplete="new-password"
+            placeholder="••••••••••••"
+            value={password}
+            disabled={isSubmitting}
+            onChange={(e) => setPassword(e.target.value)}
+            error={!!errors.password}
+          />
+        </FormField>
+
+        <Button
+          className="w-full mt-4 flex items-center justify-center gap-2"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
+          {isSubmitting ? 'Creating Account...' : 'Create Account'}
+        </Button>
+      </form>
+
+      <p className="text-center text-xs text-[#A1A1AA] pt-2 border-t border-[#27272A]">
+        Already have an account?{' '}
+        <Link href="/login" className="text-[#60A5FA] font-semibold hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </div>
   );
 }
 

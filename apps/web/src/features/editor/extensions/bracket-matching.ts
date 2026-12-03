@@ -8,10 +8,5 @@ import { keymap } from '@codemirror/view';
 import type { Extension } from '@codemirror/state';
 
 export function bracketMatchingExtension(): Extension[] {
-  return [
-    bracketMatching(),
-    closeBrackets(),
-    keymap.of(closeBracketsKeymap),
-  ];
+  return [bracketMatching(), closeBrackets(), keymap.of(closeBracketsKeymap)];
 }
-

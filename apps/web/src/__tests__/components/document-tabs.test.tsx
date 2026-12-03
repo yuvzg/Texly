@@ -97,9 +97,7 @@ describe('DocumentTabs Component (Multiple Document Tabs)', () => {
 
     // Dialog should appear
     expect(screen.getByText('Unsaved Changes')).toBeInTheDocument();
-    expect(
-      screen.getByText(/This document has unsaved modifications/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/This document has unsaved modifications/i)).toBeInTheDocument();
 
     // Tab is not closed yet
     expect(useEditorStore.getState().tabs).toHaveLength(1);
@@ -148,4 +146,3 @@ describe('DocumentTabs Component (Multiple Document Tabs)', () => {
     expect(useEditorStore.getState().tabs[0]?.fileId).toBe('file-2');
   });
 });
-

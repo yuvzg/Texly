@@ -491,7 +491,13 @@ export class AIRepository {
 
       // 2. Lock authoritative document row FOR UPDATE
       const lockedRows = await tx.$queryRaw<
-        Array<{ id: string; file_id: string; content: string; content_hash: string; revision: number }>
+        Array<{
+          id: string;
+          file_id: string;
+          content: string;
+          content_hash: string;
+          revision: number;
+        }>
       >`SELECT id, file_id, content, content_hash, revision
         FROM documents
         WHERE id = ${proposal.documentId}
@@ -524,9 +530,7 @@ export class AIRepository {
 
       // 4. Revalidate stored edit operations and recompute proposed content deterministically
       const engineName = proposal.document.project.engine.toLowerCase() as
-        | 'pdflatex'
-        | 'xelatex'
-        | 'lualatex';
+        'pdflatex' | 'xelatex' | 'lualatex';
       const { proposedContent, contentHash } = params.recomputeProposedContent({
         baseContent: lockedDoc.content,
         editOps: proposal.editOps,

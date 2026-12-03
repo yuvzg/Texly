@@ -67,7 +67,9 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     });
     const duration = performance.now() - start;
 
-    console.log(`[PERFORMANCE] 1 MB CodeMirror EditorState initialization: ${duration.toFixed(2)} ms`);
+    console.log(
+      `[PERFORMANCE] 1 MB CodeMirror EditorState initialization: ${duration.toFixed(2)} ms`,
+    );
     expect(state.doc.length).toBeGreaterThanOrEqual(ONE_MB);
     expect(duration).toBeLessThan(150);
   });
@@ -101,7 +103,9 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     const outline = parser.parse(largeDoc);
     const duration = performance.now() - start;
 
-    console.log(`[PERFORMANCE] 1 MB Outline parsing: ${duration.toFixed(2)} ms (${outline.length} sections found)`);
+    console.log(
+      `[PERFORMANCE] 1 MB Outline parsing: ${duration.toFixed(2)} ms (${outline.length} sections found)`,
+    );
     expect(outline.length).toBeGreaterThan(50);
     expect(duration).toBeLessThan(200);
   });
@@ -124,4 +128,3 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     expect(duration).toBeLessThan(15);
   });
 });
-

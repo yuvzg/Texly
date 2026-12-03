@@ -6,9 +6,7 @@ import { CodeEditor, type CodeEditorHandle } from '../components/CodeEditor';
 describe('CodeEditor Component', () => {
   it('renders container with dark emerald styling', () => {
     render(
-      <CodeEditor
-        value="\documentclass{article}\n\begin{document}\nHello World\n\end{document}"
-      />,
+      <CodeEditor value="\documentclass{article}\n\begin{document}\nHello World\n\end{document}" />,
     );
 
     const container = screen.getByTestId('codemirror-editor-container');
@@ -38,4 +36,3 @@ describe('CodeEditor Component', () => {
     }).not.toThrow();
   });
 });
-

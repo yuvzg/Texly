@@ -4,12 +4,7 @@
  */
 
 export type SectionCommand =
-  | 'part'
-  | 'chapter'
-  | 'section'
-  | 'subsection'
-  | 'subsubsection'
-  | 'paragraph';
+  'part' | 'chapter' | 'section' | 'subsection' | 'subsubsection' | 'paragraph';
 
 export interface OutlineItem {
   id: string;
@@ -31,4 +26,3 @@ export interface OutlineParser {
   name: string;
   parse(content: string): OutlineItem[];
 }
-

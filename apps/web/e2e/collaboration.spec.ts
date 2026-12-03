@@ -34,8 +34,18 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
               data: {
                 user:
                   role === 'OWNER'
-                    ? { id: 'u-owner', email: 'owner@texly.app', name: 'Owner', emailVerified: true }
-                    : { id: 'u-editor', email: 'editor@texly.app', name: 'Editor', emailVerified: true },
+                    ? {
+                        id: 'u-owner',
+                        email: 'owner@texly.app',
+                        name: 'Owner',
+                        emailVerified: true,
+                      }
+                    : {
+                        id: 'u-editor',
+                        email: 'editor@texly.app',
+                        name: 'Editor',
+                        emailVerified: true,
+                      },
                 accessToken: `mock-${role}`,
               },
             }),
@@ -96,12 +106,20 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
               since: new Date().toISOString(),
             });
           }
-          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: list }) });
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: list }),
+          });
         }
 
         if (url.includes(`/projects/${projectId}/members/u-editor`) && method === 'DELETE') {
           editorHasAccess = false;
-          return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: { removed: true } }) });
+          return route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ data: { removed: true } }),
+          });
         }
 
         if (url.endsWith(`/projects/${projectId}`)) {
@@ -109,7 +127,14 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
             status: 200,
             contentType: 'application/json',
             body: JSON.stringify({
-              data: { id: projectId, workspaceId: 'ws-1', name: 'Shared', engine: 'PDFLATEX', role, mainFileId: fileId },
+              data: {
+                id: projectId,
+                workspaceId: 'ws-1',
+                name: 'Shared',
+                engine: 'PDFLATEX',
+                role,
+                mainFileId: fileId,
+              },
             }),
           });
         }
@@ -121,7 +146,17 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
             body: JSON.stringify({
               data: {
                 mainFileId: fileId,
-                files: [{ id: fileId, projectId, documentId, path: 'main.tex', name: 'main.tex', nodeType: 'FILE', kind: 'TEXT' }],
+                files: [
+                  {
+                    id: fileId,
+                    projectId,
+                    documentId,
+                    path: 'main.tex',
+                    name: 'main.tex',
+                    nodeType: 'FILE',
+                    kind: 'TEXT',
+                  },
+                ],
               },
             }),
           });
@@ -129,12 +164,17 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
 
         if (url.includes(`/documents/${documentId}`) || url.includes(`/documents/main`)) {
           if (method === 'PUT') {
-            const body = route.request().postDataJSON() as { expectedRevision: number; content: string };
+            const body = route.request().postDataJSON() as {
+              expectedRevision: number;
+              content: string;
+            };
             if (body.expectedRevision !== currentRevision) {
               return route.fulfill({
                 status: 409,
                 contentType: 'application/json',
-                body: JSON.stringify({ error: { code: 'REVISION_CONFLICT', message: 'Stale revision' } }),
+                body: JSON.stringify({
+                  error: { code: 'REVISION_CONFLICT', message: 'Stale revision' },
+                }),
               });
             }
             currentRevision += 1;
@@ -143,7 +183,17 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
               status: 200,
               contentType: 'application/json',
               body: JSON.stringify({
-                data: { id: documentId, projectId, fileId, path: 'main.tex', content: currentContent, contentHash: 'h', sizeBytes: currentContent.length, revision: currentRevision, updatedAt: new Date().toISOString() },
+                data: {
+                  id: documentId,
+                  projectId,
+                  fileId,
+                  path: 'main.tex',
+                  content: currentContent,
+                  contentHash: 'h',
+                  sizeBytes: currentContent.length,
+                  revision: currentRevision,
+                  updatedAt: new Date().toISOString(),
+                },
               }),
             });
           }
@@ -151,12 +201,26 @@ test.describe('Phase 18: Multi-User Collaboration E2E', () => {
             status: 200,
             contentType: 'application/json',
             body: JSON.stringify({
-              data: { id: documentId, projectId, fileId, path: 'main.tex', content: currentContent, contentHash: 'h', sizeBytes: currentContent.length, revision: currentRevision, updatedAt: new Date().toISOString() },
+              data: {
+                id: documentId,
+                projectId,
+                fileId,
+                path: 'main.tex',
+                content: currentContent,
+                contentHash: 'h',
+                sizeBytes: currentContent.length,
+                revision: currentRevision,
+                updatedAt: new Date().toISOString(),
+              },
             }),
           });
         }
 
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ data: [] }),
+        });
       });
     };
 

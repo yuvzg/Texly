@@ -256,17 +256,19 @@ export class DockerManager {
       await container.start();
 
       // Host-side deadline watchdog
-      const timeoutPromise = new Promise<{ isTimeout: boolean; isCancelled?: boolean }>((resolve) => {
-        timerId = setTimeout(async () => {
-          timedOut = true;
-          try {
-            await container.kill({ signal: 'SIGKILL' });
-          } catch {
-            // Container may have already terminated
-          }
-          resolve({ isTimeout: true });
-        }, hostDeadlineMs);
-      });
+      const timeoutPromise = new Promise<{ isTimeout: boolean; isCancelled?: boolean }>(
+        (resolve) => {
+          timerId = setTimeout(async () => {
+            timedOut = true;
+            try {
+              await container.kill({ signal: 'SIGKILL' });
+            } catch {
+              // Container may have already terminated
+            }
+            resolve({ isTimeout: true });
+          }, hostDeadlineMs);
+        },
+      );
 
       const abortPromise = new Promise<{ isTimeout: boolean; isCancelled?: boolean }>((resolve) => {
         if (!abortSignal) return;
@@ -284,11 +286,14 @@ export class DockerManager {
         }
       });
 
-      const waitPromise: Promise<{ isTimeout: boolean; isCancelled?: boolean; statusCode?: number }> =
-        container.wait().then((res) => ({
-          isTimeout: false,
-          statusCode: (res as { StatusCode?: number }).StatusCode ?? 0,
-        }));
+      const waitPromise: Promise<{
+        isTimeout: boolean;
+        isCancelled?: boolean;
+        statusCode?: number;
+      }> = container.wait().then((res) => ({
+        isTimeout: false,
+        statusCode: (res as { StatusCode?: number }).StatusCode ?? 0,
+      }));
 
       const raceResult = await Promise.race([
         waitPromise,
@@ -315,13 +320,7 @@ export class DockerManager {
       } catch {
         // Container may already be removed or unreachable on abort
       }
-      const exitCode = cancelled
-        ? 137
-        : timedOut
-          ? 124
-          : oomKilled
-            ? 137
-            : inspectExitCode;
+      const exitCode = cancelled ? 137 : timedOut ? 124 : oomKilled ? 137 : inspectExitCode;
 
       const stdout = Buffer.concat(stdoutChunks).toString('utf-8');
       const stderr = Buffer.concat(stderrChunks).toString('utf-8');

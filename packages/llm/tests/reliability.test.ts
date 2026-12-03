@@ -24,7 +24,7 @@ describe('Reliability Utilities', () => {
           }
           return 'Success';
         },
-        { initialDelayMs: 10, maxDelayMs: 50, maxAttempts: 4, jitter: false }
+        { initialDelayMs: 10, maxDelayMs: 50, maxAttempts: 4, jitter: false },
       );
 
       expect(result).toBe('Success');
@@ -42,8 +42,8 @@ describe('Reliability Utilities', () => {
               isRetryable: false,
             });
           },
-          { maxAttempts: 3, initialDelayMs: 10 }
-        )
+          { maxAttempts: 3, initialDelayMs: 10 },
+        ),
       ).rejects.toThrow(LLMProviderError);
 
       expect(attempts).toBe(1);
@@ -54,10 +54,7 @@ describe('Reliability Utilities', () => {
       controller.abort();
 
       await expect(
-        withRetry(
-          async () => 'Never reached',
-          { signal: controller.signal }
-        )
+        withRetry(async () => 'Never reached', { signal: controller.signal }),
       ).rejects.toThrow(LLMCancellationError);
     });
   });
@@ -76,7 +73,7 @@ describe('Reliability Utilities', () => {
       await expect(
         breaker.execute(async () => {
           throw new Error('Failure 1');
-        })
+        }),
       ).rejects.toThrow('Failure 1');
       expect(breaker.getState()).toBe('CLOSED');
 
@@ -84,13 +81,13 @@ describe('Reliability Utilities', () => {
       await expect(
         breaker.execute(async () => {
           throw new Error('Failure 2');
-        })
+        }),
       ).rejects.toThrow('Failure 2');
       expect(breaker.getState()).toBe('OPEN');
 
       // Subsequent call while OPEN fails with LLMCircuitBreakerError immediately
       await expect(breaker.execute(async () => 'Should not run')).rejects.toThrow(
-        LLMCircuitBreakerError
+        LLMCircuitBreakerError,
       );
     });
 
@@ -104,7 +101,7 @@ describe('Reliability Utilities', () => {
       await expect(
         breaker.execute(async () => {
           throw new Error('Fail');
-        })
+        }),
       ).rejects.toThrow('Fail');
       expect(breaker.getState()).toBe('OPEN');
 

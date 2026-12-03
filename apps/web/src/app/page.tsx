@@ -82,7 +82,6 @@ const TECH_STACK = [
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col relative overflow-hidden">
-
       {/* Navigation Header */}
       <header className="h-18 border-b border-[#27272A] px-6 sm:px-12 flex items-center justify-between z-20 backdrop-blur-md bg-[#050505]/75 sticky top-0 animate-texly-fade-down">
         <TexlyLogo size="md" subtitle="LaTeX Editor" />
@@ -211,9 +210,7 @@ export default function HomePage() {
                   <span className="font-mono text-[#60A5FA] bg-[#050505]/80 px-2.5 py-1 rounded-md border border-[#27272A]">
                     TEXLY STUDIO · DARK EMERALD WORKSPACE
                   </span>
-                  <span className="text-[#CBD5E1] font-mono hidden sm:inline">
-                    TeX Live 2024
-                  </span>
+                  <span className="text-[#CBD5E1] font-mono hidden sm:inline">TeX Live 2024</span>
                 </div>
               </div>
 
@@ -357,8 +354,8 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">Collaborative Workspaces</h3>
                 <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                  Share projects with Owner, Editor, and Viewer roles, see live collaborator presence,
-                  and stay synchronized with revision-aware conflict detection.
+                  Share projects with Owner, Editor, and Viewer roles, see live collaborator
+                  presence, and stay synchronized with revision-aware conflict detection.
                 </p>
               </div>
             </Reveal>
@@ -370,8 +367,8 @@ export default function HomePage() {
                 </div>
                 <h3 className="text-lg font-bold text-white mb-2">PDF &amp; SyncTeX Preview</h3>
                 <p className="text-sm text-[#A1A1AA] leading-relaxed">
-                  Switch between continuous scroll and single-page view, inspect compilation logs, and
-                  jump directly between LaTeX source lines and PDF coordinates.
+                  Switch between continuous scroll and single-page view, inspect compilation logs,
+                  and jump directly between LaTeX source lines and PDF coordinates.
                 </p>
               </div>
             </Reveal>
@@ -384,7 +381,8 @@ export default function HomePage() {
                 <h3 className="text-lg font-bold text-white mb-2">Figures &amp; Asset Pipeline</h3>
                 <p className="text-sm text-[#A1A1AA] leading-relaxed">
                   Upload PNG, JPG, SVG, EPS, or PDF figures directly into your project tree, preview
-                  them inline, and copy ready-to-use <code className="text-[#60A5FA]">\includegraphics</code> snippets.
+                  them inline, and copy ready-to-use{' '}
+                  <code className="text-[#60A5FA]">\includegraphics</code> snippets.
                 </p>
               </div>
             </Reveal>
@@ -447,8 +445,8 @@ export default function HomePage() {
                     <Server className="h-4 w-4" /> Notification-Only Realtime (ADR-007)
                   </div>
                   <p className="text-xs text-[#A1A1AA] leading-relaxed">
-                    Socket.IO broadcasts presence and document-change notifications across authorized
-                    rooms while REST APIs handle all mutations.
+                    Socket.IO broadcasts presence and document-change notifications across
+                    authorized rooms while REST APIs handle all mutations.
                   </p>
                 </div>
               </div>
@@ -494,8 +492,24 @@ export default function HomePage() {
                   </defs>
 
                   {/* Client Box */}
-                  <rect x="16" y="24" width="136" height="72" rx="10" fill="#111114" stroke="#2563EB" strokeOpacity="0.5" />
-                  <text x="84" y="52" textAnchor="middle" fill="#F5F5F5" fontSize="12" fontWeight="700">
+                  <rect
+                    x="16"
+                    y="24"
+                    width="136"
+                    height="72"
+                    rx="10"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.5"
+                  />
+                  <text
+                    x="84"
+                    y="52"
+                    textAnchor="middle"
+                    fill="#F5F5F5"
+                    fontSize="12"
+                    fontWeight="700"
+                  >
                     Next.js Workspace
                   </text>
                   <text x="84" y="70" textAnchor="middle" fill="#A1A1AA" fontSize="10">
@@ -503,8 +517,24 @@ export default function HomePage() {
                   </text>
 
                   {/* API Box */}
-                  <rect x="192" y="24" width="136" height="72" rx="10" fill="#172554" fillOpacity="0.65" stroke="#2563EB" />
-                  <text x="260" y="52" textAnchor="middle" fill="#F5F5F5" fontSize="12" fontWeight="700">
+                  <rect
+                    x="192"
+                    y="24"
+                    width="136"
+                    height="72"
+                    rx="10"
+                    fill="#172554"
+                    fillOpacity="0.65"
+                    stroke="#2563EB"
+                  />
+                  <text
+                    x="260"
+                    y="52"
+                    textAnchor="middle"
+                    fill="#F5F5F5"
+                    fontSize="12"
+                    fontWeight="700"
+                  >
                     REST API + RBAC
                   </text>
                   <text x="260" y="70" textAnchor="middle" fill="#93C5FD" fontSize="10">
@@ -512,8 +542,24 @@ export default function HomePage() {
                   </text>
 
                   {/* Postgres Box */}
-                  <rect x="368" y="24" width="136" height="72" rx="10" fill="#111114" stroke="#2563EB" strokeOpacity="0.5" />
-                  <text x="436" y="52" textAnchor="middle" fill="#F5F5F5" fontSize="12" fontWeight="700">
+                  <rect
+                    x="368"
+                    y="24"
+                    width="136"
+                    height="72"
+                    rx="10"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.5"
+                  />
+                  <text
+                    x="436"
+                    y="52"
+                    textAnchor="middle"
+                    fill="#F5F5F5"
+                    fontSize="12"
+                    fontWeight="700"
+                  >
                     PostgreSQL
                   </text>
                   <text x="436" y="70" textAnchor="middle" fill="#A1A1AA" fontSize="10">
@@ -521,8 +567,24 @@ export default function HomePage() {
                   </text>
 
                   {/* Redis / BullMQ */}
-                  <rect x="192" y="132" width="136" height="54" rx="10" fill="#111114" stroke="#2563EB" strokeOpacity="0.45" />
-                  <text x="260" y="156" textAnchor="middle" fill="#F5F5F5" fontSize="11" fontWeight="700">
+                  <rect
+                    x="192"
+                    y="132"
+                    width="136"
+                    height="54"
+                    rx="10"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.45"
+                  />
+                  <text
+                    x="260"
+                    y="156"
+                    textAnchor="middle"
+                    fill="#F5F5F5"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
                     Redis &amp; BullMQ
                   </text>
                   <text x="260" y="172" textAnchor="middle" fill="#A1A1AA" fontSize="10">
@@ -530,8 +592,24 @@ export default function HomePage() {
                   </text>
 
                   {/* Docker Compile Sandbox */}
-                  <rect x="28" y="216" width="144" height="64" rx="10" fill="#111114" stroke="#2563EB" strokeOpacity="0.5" />
-                  <text x="100" y="243" textAnchor="middle" fill="#2563EB" fontSize="11" fontWeight="700">
+                  <rect
+                    x="28"
+                    y="216"
+                    width="144"
+                    height="64"
+                    rx="10"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.5"
+                  />
+                  <text
+                    x="100"
+                    y="243"
+                    textAnchor="middle"
+                    fill="#2563EB"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
                     TeX Live Sandbox
                   </text>
                   <text x="100" y="260" textAnchor="middle" fill="#A1A1AA" fontSize="10">
@@ -539,8 +617,24 @@ export default function HomePage() {
                   </text>
 
                   {/* AI Worker */}
-                  <rect x="192" y="216" width="136" height="64" rx="10" fill="#111114" stroke="#2563EB" strokeOpacity="0.5" />
-                  <text x="260" y="243" textAnchor="middle" fill="#2563EB" fontSize="11" fontWeight="700">
+                  <rect
+                    x="192"
+                    y="216"
+                    width="136"
+                    height="64"
+                    rx="10"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.5"
+                  />
+                  <text
+                    x="260"
+                    y="243"
+                    textAnchor="middle"
+                    fill="#2563EB"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
                     AI Proposal Worker
                   </text>
                   <text x="260" y="260" textAnchor="middle" fill="#A1A1AA" fontSize="10">
@@ -548,8 +642,24 @@ export default function HomePage() {
                   </text>
 
                   {/* Object Storage */}
-                  <rect x="348" y="216" width="156" height="64" rx="10" fill="#111114" stroke="#2563EB" strokeOpacity="0.5" />
-                  <text x="426" y="243" textAnchor="middle" fill="#2563EB" fontSize="11" fontWeight="700">
+                  <rect
+                    x="348"
+                    y="216"
+                    width="156"
+                    height="64"
+                    rx="10"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.5"
+                  />
+                  <text
+                    x="426"
+                    y="243"
+                    textAnchor="middle"
+                    fill="#2563EB"
+                    fontSize="11"
+                    fontWeight="700"
+                  >
                     S3 / Object Storage
                   </text>
                   <text x="426" y="260" textAnchor="middle" fill="#A1A1AA" fontSize="10">
@@ -557,12 +667,60 @@ export default function HomePage() {
                   </text>
 
                   {/* Arrows */}
-                  <line x1="152" y1="60" x2="186" y2="60" stroke="#2563EB" strokeWidth="1.5" markerEnd="url(#arrowMint)" />
-                  <line x1="328" y1="60" x2="362" y2="60" stroke="#2563EB" strokeWidth="1.5" markerEnd="url(#arrowMint)" />
-                  <line x1="260" y1="96" x2="260" y2="126" stroke="#2563EB" strokeWidth="1.5" markerEnd="url(#arrowMint)" />
-                  <line x1="218" y1="186" x2="132" y2="212" stroke="#2563EB" strokeWidth="1.5" markerEnd="url(#arrowMint)" />
-                  <line x1="260" y1="186" x2="260" y2="210" stroke="#2563EB" strokeWidth="1.5" markerEnd="url(#arrowMint)" />
-                  <line x1="302" y1="186" x2="392" y2="212" stroke="#2563EB" strokeWidth="1.5" markerEnd="url(#arrowMint)" />
+                  <line
+                    x1="152"
+                    y1="60"
+                    x2="186"
+                    y2="60"
+                    stroke="#2563EB"
+                    strokeWidth="1.5"
+                    markerEnd="url(#arrowMint)"
+                  />
+                  <line
+                    x1="328"
+                    y1="60"
+                    x2="362"
+                    y2="60"
+                    stroke="#2563EB"
+                    strokeWidth="1.5"
+                    markerEnd="url(#arrowMint)"
+                  />
+                  <line
+                    x1="260"
+                    y1="96"
+                    x2="260"
+                    y2="126"
+                    stroke="#2563EB"
+                    strokeWidth="1.5"
+                    markerEnd="url(#arrowMint)"
+                  />
+                  <line
+                    x1="218"
+                    y1="186"
+                    x2="132"
+                    y2="212"
+                    stroke="#2563EB"
+                    strokeWidth="1.5"
+                    markerEnd="url(#arrowMint)"
+                  />
+                  <line
+                    x1="260"
+                    y1="186"
+                    x2="260"
+                    y2="210"
+                    stroke="#2563EB"
+                    strokeWidth="1.5"
+                    markerEnd="url(#arrowMint)"
+                  />
+                  <line
+                    x1="302"
+                    y1="186"
+                    x2="392"
+                    y2="212"
+                    stroke="#2563EB"
+                    strokeWidth="1.5"
+                    markerEnd="url(#arrowMint)"
+                  />
                 </svg>
               </div>
             </Reveal>
@@ -576,7 +734,11 @@ export default function HomePage() {
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 xl:gap-14 items-center">
             {/* Left Column: Security Photo + Boundaries Diagram */}
-            <Reveal direction="right" delayMs={120} className="lg:col-span-7 space-y-5 order-2 lg:order-1">
+            <Reveal
+              direction="right"
+              delayMs={120}
+              className="lg:col-span-7 space-y-5 order-2 lg:order-1"
+            >
               <div className="relative rounded-2xl overflow-hidden border border-[#27272A] h-48 sm:h-56 group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -602,7 +764,17 @@ export default function HomePage() {
                   aria-label="Texly Security Boundaries Diagram"
                 >
                   {/* Outer Ring: Auth & Origin */}
-                  <rect x="16" y="16" width="448" height="228" rx="16" fill="#111114" stroke="#2563EB" strokeOpacity="0.35" strokeDasharray="6 4" />
+                  <rect
+                    x="16"
+                    y="16"
+                    width="448"
+                    height="228"
+                    rx="16"
+                    fill="#111114"
+                    stroke="#2563EB"
+                    strokeOpacity="0.35"
+                    strokeDasharray="6 4"
+                  />
                   <text x="32" y="38" fill="#2563EB" fontSize="11" fontWeight="700">
                     LAYER 1 · AUTHENTICATION &amp; ORIGIN VALIDATION
                   </text>
@@ -611,17 +783,43 @@ export default function HomePage() {
                   </text>
 
                   {/* Middle Ring: RBAC */}
-                  <rect x="36" y="70" width="408" height="156" rx="14" fill="#050505" stroke="#2563EB" strokeOpacity="0.5" />
+                  <rect
+                    x="36"
+                    y="70"
+                    width="408"
+                    height="156"
+                    rx="14"
+                    fill="#050505"
+                    stroke="#2563EB"
+                    strokeOpacity="0.5"
+                  />
                   <text x="52" y="92" fill="#F5F5F5" fontSize="11" fontWeight="700">
                     LAYER 2 · SERVER-SIDE WORKSPACE &amp; PROJECT RBAC
                   </text>
                   <text x="52" y="108" fill="#A1A1AA" fontSize="10">
-                    Membership verified per REST call &amp; Socket.IO room · Read-only Viewers enforced
+                    Membership verified per REST call &amp; Socket.IO room · Read-only Viewers
+                    enforced
                   </text>
 
                   {/* Inner Core: Sandbox */}
-                  <rect x="56" y="124" width="368" height="84" rx="12" fill="#172554" fillOpacity="0.55" stroke="#2563EB" />
-                  <text x="240" y="152" textAnchor="middle" fill="#2563EB" fontSize="12" fontWeight="700">
+                  <rect
+                    x="56"
+                    y="124"
+                    width="368"
+                    height="84"
+                    rx="12"
+                    fill="#172554"
+                    fillOpacity="0.55"
+                    stroke="#2563EB"
+                  />
+                  <text
+                    x="240"
+                    y="152"
+                    textAnchor="middle"
+                    fill="#2563EB"
+                    fontSize="12"
+                    fontWeight="700"
+                  >
                     LAYER 3 · HARDENED TEX &amp; ASSET SANDBOX
                   </text>
                   <text x="240" y="172" textAnchor="middle" fill="#F5F5F5" fontSize="10">
@@ -651,8 +849,8 @@ export default function HomePage() {
                 <li className="flex items-start gap-2.5">
                   <ShieldCheck className="h-4 w-4 text-[#60A5FA] mt-0.5 shrink-0" />
                   <span>
-                    <strong className="text-white">Network-Isolated Compiles:</strong> Containers run
-                    with <code className="text-[#60A5FA]">--network=none</code>, read-only root
+                    <strong className="text-white">Network-Isolated Compiles:</strong> Containers
+                    run with <code className="text-[#60A5FA]">--network=none</code>, read-only root
                     filesystems, and strict PID/CPU/RAM limits.
                   </span>
                 </li>

@@ -51,4 +51,3 @@ describe('LaTeX AST Parser', () => {
     expect(comment).toBeDefined();
   });
 });
-

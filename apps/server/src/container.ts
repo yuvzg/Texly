@@ -303,10 +303,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   // Controllers
   const authController = new AuthController(authService, cookieOptions);
   const usersController = new UsersController(usersRepo, userSettingsRepo, workspacesRepo);
-  const compilationsController = new CompilationsController(
-    compilationsService,
-    idempotencyStore,
-  );
+  const compilationsController = new CompilationsController(compilationsService, idempotencyStore);
   const documentsController = new DocumentsController(documentsService);
   const filesController = new FilesController(filesService);
   const assetsController = new AssetsController(assetsService);

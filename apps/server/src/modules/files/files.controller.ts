@@ -190,7 +190,8 @@ export class FilesController {
   public setMainFile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { projectId } = req.params as { projectId: string };
-      const fileId = (req.params as { fileId?: string }).fileId ?? (req.body as { fileId?: string }).fileId;
+      const fileId =
+        (req.params as { fileId?: string }).fileId ?? (req.body as { fileId?: string }).fileId;
       const userId = req.user?.id;
       if (!userId) {
         throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Unauthorized');
@@ -218,4 +219,3 @@ export class FilesController {
     }
   };
 }
-

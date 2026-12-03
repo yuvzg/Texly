@@ -38,9 +38,7 @@ export const MAX_DOCUMENT_SIZE_BYTES = 2 * 1024 * 1024; // 2 MiB
 export function normalizePath(rawPath: string): string {
   const nfc = rawPath.normalize('NFC');
   const normalizedSlashes = nfc.replace(/\\/g, '/');
-  const segments = normalizedSlashes
-    .split('/')
-    .filter((seg) => seg.length > 0);
+  const segments = normalizedSlashes.split('/').filter((seg) => seg.length > 0);
   return segments.join('/');
 }
 
@@ -222,4 +220,3 @@ export function getMimeTypeForTextFile(name: string): string {
       return 'text/plain';
   }
 }
-

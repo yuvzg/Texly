@@ -12,13 +12,7 @@ export interface AssetPreviewProps {
   mimeType?: string | null | undefined;
 }
 
-export function AssetPreview({
-  projectId,
-  assetId,
-  path,
-  name,
-  mimeType,
-}: AssetPreviewProps) {
+export function AssetPreview({ projectId, assetId, path, name, mimeType }: AssetPreviewProps) {
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);

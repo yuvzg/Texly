@@ -36,11 +36,9 @@ export interface ToolsPanelProps {
   currentBibTool?: BibTool | undefined;
   autoCompileEnabled?: boolean | undefined;
   mainFileName?: string | undefined;
-  onUpdateSettings?: ((settings: {
-    engine?: Engine;
-    bibTool?: BibTool;
-    autoCompile?: boolean;
-  }) => Promise<void>) | undefined;
+  onUpdateSettings?:
+    | ((settings: { engine?: Engine; bibTool?: BibTool; autoCompile?: boolean }) => Promise<void>)
+    | undefined;
   className?: string | undefined;
 }
 

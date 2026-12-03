@@ -79,4 +79,3 @@ export function validateProposal(input: ValidationInput): ValidationReport {
     infoCount,
   };
 }
-

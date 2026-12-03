@@ -67,4 +67,3 @@ describe('useWorkspacePreferences Hook', () => {
     expect(result.current.preferences.lastProjectId).toBeNull();
   });
 });
-

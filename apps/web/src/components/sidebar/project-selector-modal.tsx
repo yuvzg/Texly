@@ -160,7 +160,9 @@ export function ProjectSelectorModal({
               <FolderKanban className="h-8 w-8 text-zinc-600 mx-auto mb-2 opacity-50" />
               <p className="font-medium text-zinc-300">No projects found</p>
               <p className="text-[11px] text-zinc-500 mt-1">
-                {searchQuery ? 'Try a different search term' : 'Create a new project to get started'}
+                {searchQuery
+                  ? 'Try a different search term'
+                  : 'Create a new project to get started'}
               </p>
             </div>
           ) : (
@@ -250,4 +252,3 @@ export function ProjectSelectorModal({
     </div>
   );
 }
-

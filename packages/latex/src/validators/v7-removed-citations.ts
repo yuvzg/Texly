@@ -13,13 +13,13 @@ export const validateRemovedCitations: ValidatorFn = (input) => {
   const baseCitations = new Set(
     extractSymbols(input.baseContent)
       .filter((s) => s.kind === 'citation')
-      .map((s) => s.name)
+      .map((s) => s.name),
   );
 
   const propCitations = new Set(
     extractSymbols(input.proposedContent)
       .filter((s) => s.kind === 'citation')
-      .map((s) => s.name)
+      .map((s) => s.name),
   );
 
   const deletedCitations: string[] = [];
@@ -33,7 +33,9 @@ export const validateRemovedCitations: ValidatorFn = (input) => {
     return issues;
   }
 
-  const hasDeleteIntent = input.promptIntent ? DELETION_INTENT_REGEX.test(input.promptIntent) : false;
+  const hasDeleteIntent = input.promptIntent
+    ? DELETION_INTENT_REGEX.test(input.promptIntent)
+    : false;
   const severity = hasDeleteIntent ? 'warning' : 'error';
 
   for (const key of deletedCitations) {

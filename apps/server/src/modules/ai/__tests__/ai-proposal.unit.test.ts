@@ -2,7 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import crypto from 'node:crypto';
 import type { Job } from 'bullmq';
 import type { AIGenerateJobV1, StructuredLLMResponse } from '@texly/shared';
-import { LLMProviderError, LLMValidationError, MockLLMProvider, type LLMProvider } from '@texly/llm';
+import {
+  LLMProviderError,
+  LLMValidationError,
+  MockLLMProvider,
+  type LLMProvider,
+} from '@texly/llm';
 import { AIProviderRegistry } from '../ai-provider.registry.js';
 import { AIService } from '../ai.service.js';
 import { AIWorker } from '../ai.worker.js';
@@ -246,7 +251,16 @@ describe('Phase 14 AI Proposal Worker & Provider Registry', () => {
     const failingPrimary: LLMProvider = {
       id: 'primary-provider',
       name: 'Primary',
-      models: [{ id: 'primary-model', name: 'Primary', provider: 'primary-provider', contextWindow: 128_000, maxOutputTokens: 4096, supportsStructuredOutput: true }],
+      models: [
+        {
+          id: 'primary-model',
+          name: 'Primary',
+          provider: 'primary-provider',
+          contextWindow: 128_000,
+          maxOutputTokens: 4096,
+          supportsStructuredOutput: true,
+        },
+      ],
       generateStructured: vi.fn().mockRejectedValue(
         new LLMProviderError('Upstream 503', {
           code: 'PROVIDER_ERROR',
@@ -292,7 +306,16 @@ describe('Phase 14 AI Proposal Worker & Provider Registry', () => {
     const authFailPrimary: LLMProvider = {
       id: 'primary-provider',
       name: 'Primary',
-      models: [{ id: 'primary-model', name: 'Primary', provider: 'primary-provider', contextWindow: 128_000, maxOutputTokens: 4096, supportsStructuredOutput: true }],
+      models: [
+        {
+          id: 'primary-model',
+          name: 'Primary',
+          provider: 'primary-provider',
+          contextWindow: 128_000,
+          maxOutputTokens: 4096,
+          supportsStructuredOutput: true,
+        },
+      ],
       generateStructured: vi.fn().mockRejectedValue(
         new LLMProviderError('Unauthorized (401)', {
           code: 'PROVIDER_ERROR',
@@ -327,7 +350,16 @@ describe('Phase 14 AI Proposal Worker & Provider Registry', () => {
     const validationFailPrimary: LLMProvider = {
       id: 'primary-provider',
       name: 'Primary',
-      models: [{ id: 'primary-model', name: 'Primary', provider: 'primary-provider', contextWindow: 128_000, maxOutputTokens: 4096, supportsStructuredOutput: true }],
+      models: [
+        {
+          id: 'primary-model',
+          name: 'Primary',
+          provider: 'primary-provider',
+          contextWindow: 128_000,
+          maxOutputTokens: 4096,
+          supportsStructuredOutput: true,
+        },
+      ],
       generateStructured: vi.fn().mockRejectedValue(new LLMValidationError('Invalid schema')),
       normalizeError: (e) => e as never,
     };

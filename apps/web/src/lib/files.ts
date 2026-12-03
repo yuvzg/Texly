@@ -60,7 +60,10 @@ export async function setMainFile(
   projectId: string,
   fileId: string,
 ): Promise<{ success: boolean }> {
-  return apiClient.post<{ success: boolean }>(`/projects/${projectId}/files/${fileId}/set-main`, {});
+  return apiClient.post<{ success: boolean }>(
+    `/projects/${projectId}/files/${fileId}/set-main`,
+    {},
+  );
 }
 
 /**
@@ -107,4 +110,3 @@ export async function uploadProjectAsset(
 export async function fetchProjectAssetBlob(projectId: string, assetId: string): Promise<Blob> {
   return apiClient.fetchBlob(`/projects/${projectId}/assets/${assetId}/content`);
 }
-

@@ -4,7 +4,7 @@ import { parseBibtex } from '../bibliography/bib-parser.js';
 
 export function extractProjectSymbols(
   files: Record<string, string>,
-  bibFiles?: Record<string, string>
+  bibFiles?: Record<string, string>,
 ): ProjectSymbols {
   const labels = new Map<string, DocumentSymbol[]>();
   const references: DocumentSymbol[] = [];

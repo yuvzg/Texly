@@ -48,4 +48,3 @@ export const validateEngineCoherence: ValidatorFn = (input) => {
 
   return issues;
 };
-

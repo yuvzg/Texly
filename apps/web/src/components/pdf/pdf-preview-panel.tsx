@@ -98,7 +98,9 @@ export function PdfPreviewPanel({
         >
           <span>
             Viewing historical compilation
-            {compilation?.queuedAt ? ` (${new Date(compilation.queuedAt).toLocaleTimeString()})` : ''}
+            {compilation?.queuedAt
+              ? ` (${new Date(compilation.queuedAt).toLocaleTimeString()})`
+              : ''}
           </span>
           <button
             type="button"

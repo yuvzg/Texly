@@ -184,4 +184,3 @@ export function getFileIcon(
       return { icon: File, colorClass: 'text-zinc-400' };
   }
 }
-

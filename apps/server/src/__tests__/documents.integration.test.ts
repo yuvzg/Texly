@@ -367,7 +367,8 @@ describe('Documents API & Persistence (Integration)', () => {
         where: { id: mainDocId },
       });
       const baseRevision = currentDoc!.revision;
-      const updatedContent = '\\documentclass{article}\n\\begin{document}\nDirect endpoint update\n\\end{document}';
+      const updatedContent =
+        '\\documentclass{article}\n\\begin{document}\nDirect endpoint update\n\\end{document}';
 
       const res = await request(app)
         .put(`/api/v1/documents/${mainDocId}/content`)

@@ -32,9 +32,18 @@ describe('LaTeX Tokenizer / Scanner', () => {
   it('handles inline and display math delimiters', () => {
     const tokens = tokenizeLatex('$x + y$ and $$E = mc^2$$ and \\[ a^2 \\] and \\( b \\)');
     const mathTokens = tokens.filter(
-      (t) => t.type === 'math_inline_delimiter' || t.type === 'math_display_delimiter'
+      (t) => t.type === 'math_inline_delimiter' || t.type === 'math_display_delimiter',
     );
-    expect(mathTokens.map((t) => t.value)).toEqual(['$', '$', '$$', '$$', '\\[', '\\]', '\\(', '\\)']);
+    expect(mathTokens.map((t) => t.value)).toEqual([
+      '$',
+      '$',
+      '$$',
+      '$$',
+      '\\[',
+      '\\]',
+      '\\(',
+      '\\)',
+    ]);
   });
 
   it('preserves verbatim content raw without parsing commands or braces inside', () => {
@@ -58,4 +67,3 @@ describe('LaTeX Tokenizer / Scanner', () => {
     expect(alphaToken?.column).toBe(1);
   });
 });
-

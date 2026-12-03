@@ -14,4 +14,3 @@ export function searchExtension(): Extension[] {
     keymap.of(searchKeymap),
   ];
 }
-

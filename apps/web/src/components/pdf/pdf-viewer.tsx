@@ -43,7 +43,8 @@ export interface PdfViewerProps {
   onViewLog?: (() => void) | undefined;
   highlightTarget?: PdfSyncTexHighlight | null | undefined;
   onInverseSyncTex?: ((page: number, xPt: number, yPt: number) => void) | undefined;
-  onViewportChange?: ((state: { currentPage: number; numPages: number; scale: number }) => void) | undefined;
+  onViewportChange?:
+    ((state: { currentPage: number; numPages: number; scale: number }) => void) | undefined;
   controlRef?: React.MutableRefObject<PdfViewerControlHandle | null> | undefined;
   projectName?: string | undefined;
   className?: string | undefined;

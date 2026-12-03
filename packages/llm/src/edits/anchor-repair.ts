@@ -25,7 +25,7 @@ export const MAX_REPAIR_ATTEMPTS = 1;
 export function extractNearbyContext(
   content: string,
   anchor: string,
-  contextRadiusLines = 3
+  contextRadiusLines = 3,
 ): { line: number; context: string } {
   const lines = content.split('\n');
 
@@ -62,7 +62,7 @@ export function extractNearbyContext(
 export function buildAnchorDiagnostic(
   content: string,
   error: LLMAnchorError,
-  op: EditOp['op']
+  op: EditOp['op'],
 ): FailedEditDiagnostic {
   const { line, context } = extractNearbyContext(content, error.anchor);
 
@@ -82,7 +82,7 @@ export function buildAnchorDiagnostic(
 export function buildAnchorRepairRequest(
   originalUserPrompt: string,
   failedDiagnostics: FailedEditDiagnostic[],
-  attempt = 1
+  attempt = 1,
 ): AnchorRepairRequest {
   const systemPrompt = `You are a precise LaTeX document editing assistant.
 Some of the edit operations you previously proposed could not be applied because their anchors failed matching.
@@ -116,4 +116,3 @@ Please provide corrected edit operations with exact, unique anchors matching the
     attempt,
   };
 }
-

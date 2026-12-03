@@ -54,4 +54,3 @@ export function sanitizeLatexTitle(raw: string): string {
 
   return sanitized;
 }
-

@@ -105,12 +105,5 @@ export function createKeymapExtension(config?: KeymapConfig): Extension[] {
     indentWithTab,
   ];
 
-  return [
-    history(),
-    keymap.of([
-      ...customBindings,
-      ...defaultKeymap,
-      ...historyKeymap,
-    ]),
-  ];
+  return [history(), keymap.of([...customBindings, ...defaultKeymap, ...historyKeymap])];
 }

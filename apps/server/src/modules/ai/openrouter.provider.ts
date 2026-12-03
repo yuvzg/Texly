@@ -350,14 +350,11 @@ export class OpenRouterProvider implements LLMProvider {
     }
 
     if (res.status === 404) {
-      throw new LLMProviderError(
-        `OpenRouter model unavailable (404) for '${modelId}'${suffix}`,
-        {
-          code: 'PROVIDER_ERROR',
-          isRetryable: false,
-          details: { status: 404, provider: this.id, modelId },
-        },
-      );
+      throw new LLMProviderError(`OpenRouter model unavailable (404) for '${modelId}'${suffix}`, {
+        code: 'PROVIDER_ERROR',
+        isRetryable: false,
+        details: { status: 404, provider: this.id, modelId },
+      });
     }
 
     if (res.status === 429) {

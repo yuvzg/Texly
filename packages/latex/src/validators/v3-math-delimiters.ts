@@ -51,7 +51,8 @@ export const validateMathDelimiters: ValidatorFn = (input) => {
     issues.push({
       code: 'V3_MATH_DELIMITERS',
       severity: 'error',
-      message: 'Unbalanced math delimiters ($...$, $$...$$, \\[...\\], or \\(...\\)) in proposed code.',
+      message:
+        'Unbalanced math delimiters ($...$, $$...$$, \\[...\\], or \\(...\\)) in proposed code.',
     });
   }
 

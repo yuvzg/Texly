@@ -133,8 +133,12 @@ describe('useEditorStore (Zustand Multiple Document State)', () => {
   });
 
   it('updates tab path and title when file is renamed or moved', () => {
-    useEditorStore.getState().openTab({ fileId: 'file-1', path: 'chapters/intro.tex', name: 'intro.tex' });
-    useEditorStore.getState().updateTabPath('file-1', 'sections/introduction.tex', 'introduction.tex');
+    useEditorStore
+      .getState()
+      .openTab({ fileId: 'file-1', path: 'chapters/intro.tex', name: 'intro.tex' });
+    useEditorStore
+      .getState()
+      .updateTabPath('file-1', 'sections/introduction.tex', 'introduction.tex');
 
     const tab = useEditorStore.getState().tabs[0];
     expect(tab?.path).toBe('sections/introduction.tex');
@@ -154,4 +158,3 @@ describe('useEditorStore (Zustand Multiple Document State)', () => {
     expect(useEditorStore.getState().activeFileId).toBe('file-1');
   });
 });
-

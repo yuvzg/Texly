@@ -82,4 +82,3 @@ describe('Autosave Integration & Transaction Annotations', () => {
     expect(onChange).toHaveBeenCalledWith('Server updated content', 'server-sync');
   });
 });
-

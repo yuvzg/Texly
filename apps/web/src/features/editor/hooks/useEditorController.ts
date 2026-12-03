@@ -283,10 +283,7 @@ export function useEditorController(
     } else {
       // Same file, check if external content changed without user typing (e.g. initial fetch or reload)
       const currentDoc = view.state.doc.toString();
-      if (
-        initialValue !== lastEmittedValueRef.current &&
-        initialValue !== currentDoc
-      ) {
+      if (initialValue !== lastEmittedValueRef.current && initialValue !== currentDoc) {
         lastEmittedValueRef.current = initialValue;
         // Replace document while preserving cursor position where possible
         view.dispatch({

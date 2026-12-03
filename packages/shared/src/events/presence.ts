@@ -108,6 +108,4 @@ export const CollaborationMemberUpdatedEventSchema = z
     timestamp: z.string().datetime(),
   })
   .strict();
-export type CollaborationMemberUpdatedEvent = z.infer<
-  typeof CollaborationMemberUpdatedEventSchema
->;
+export type CollaborationMemberUpdatedEvent = z.infer<typeof CollaborationMemberUpdatedEventSchema>;

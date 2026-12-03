@@ -56,8 +56,7 @@ export function AuthAlert({ variant, title, message, className }: AuthAlertProps
       className={cn(
         'p-3.5 rounded-xl border text-sm flex items-start gap-2.5 backdrop-blur-sm',
         isError && 'bg-rose-950/40 border-rose-900/60 text-rose-200',
-        isSuccess &&
-          'bg-[#172554]/50 border-[#27272A] text-[#F5F5F5]',
+        isSuccess && 'bg-[#172554]/50 border-[#27272A] text-[#F5F5F5]',
         variant === 'info' && 'bg-[#111114] border-[#27272A] text-[#F5F5F5]',
         className,
       )}

@@ -7,7 +7,10 @@ function splitKeys(raw: string): string[] {
     .filter((k) => k.length > 0);
 }
 
-function extractBracedArg(content: string, startIdx: number): { value: string; endIndex: number } | null {
+function extractBracedArg(
+  content: string,
+  startIdx: number,
+): { value: string; endIndex: number } | null {
   let idx = startIdx;
   while (idx < content.length && /\s/.test(content.charAt(idx))) idx++;
   if (idx >= content.length || content.charAt(idx) !== '{') return null;
@@ -39,7 +42,10 @@ function extractBracedArg(content: string, startIdx: number): { value: string; e
   return { value, endIndex: idx };
 }
 
-function extractBracketArg(content: string, startIdx: number): { value: string; endIndex: number } | null {
+function extractBracketArg(
+  content: string,
+  startIdx: number,
+): { value: string; endIndex: number } | null {
   let idx = startIdx;
   while (idx < content.length && /\s/.test(content.charAt(idx))) idx++;
   if (idx >= content.length || content.charAt(idx) !== '[') return null;

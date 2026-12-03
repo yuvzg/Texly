@@ -24,11 +24,7 @@ import { useProjects } from '@/hooks/use-projects';
 import { useWorkspaceLayout } from '@/components/layout/workspace-layout';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type {
-  ProjectFileDTO,
-  ProjectDTO,
-  AuthWorkspaceSummaryDTO,
-} from '@texly/shared';
+import type { ProjectFileDTO, ProjectDTO, AuthWorkspaceSummaryDTO } from '@texly/shared';
 
 export interface WorkspaceSidebarProps {
   projectId: string;
@@ -79,13 +75,15 @@ export function WorkspaceSidebar({
     }
   }, [workspaces, selectedWorkspaceId]);
 
-  const activeWorkspace =
-    workspaces.find((w) => w.id === selectedWorkspaceId) || workspaces[0];
+  const activeWorkspace = workspaces.find((w) => w.id === selectedWorkspaceId) || workspaces[0];
   const activeWorkspaceName = activeWorkspace?.name || 'Personal Workspace';
 
   // Fetch projects using TanStack Query
-  const { data: projects = [], isLoading: isLoadingProjects, error: projectsError } =
-    useProjects(selectedWorkspaceId);
+  const {
+    data: projects = [],
+    isLoading: isLoadingProjects,
+    error: projectsError,
+  } = useProjects(selectedWorkspaceId);
 
   // Global Mod-K shortcut for project switcher
   useEffect(() => {
@@ -214,7 +212,9 @@ export function WorkspaceSidebar({
           data-testid="project-selector"
         >
           <div className="flex items-center gap-1.5 truncate">
-            <span className="text-[11px] font-medium text-[var(--text-primary)] truncate">{projectName}</span>
+            <span className="text-[11px] font-medium text-[var(--text-primary)] truncate">
+              {projectName}
+            </span>
           </div>
           <div className="flex items-center gap-1 text-[10px] font-mono text-[var(--text-muted)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-1.5 py-0.5 rounded-[var(--radius-sm)]">
             <Command className="h-2.5 w-2.5" />
@@ -271,10 +271,7 @@ export function WorkspaceSidebar({
 
       {/* 3. Files & Document Outline */}
       <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-        <div
-          id="sidebar-panel-files"
-          className="flex-1 flex flex-col overflow-hidden"
-        >
+        <div id="sidebar-panel-files" className="flex-1 flex flex-col overflow-hidden">
           {/* File Explorer Tree Area */}
           <div className="flex-1 overflow-hidden">
             <FileExplorer

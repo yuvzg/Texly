@@ -3,10 +3,7 @@ import type { PrismaClient } from '@texly/db';
 import type { ProjectFileDTO, UploadedAssetDTO } from '@texly/shared';
 import { ErrorCodeEnum } from '@texly/shared';
 import { AppError } from '../../http/middleware/error-handler.js';
-import {
-  validateFileName,
-  validateMaterializedPath,
-} from '../files/path-validator.js';
+import { validateFileName, validateMaterializedPath } from '../files/path-validator.js';
 
 export interface AssetProjectAccess {
   hasAccess: boolean;
@@ -180,7 +177,10 @@ export class AssetsRepository {
     });
   }
 
-  public async findAssetById(projectId: string, assetId: string): Promise<PendingAssetRecord | null> {
+  public async findAssetById(
+    projectId: string,
+    assetId: string,
+  ): Promise<PendingAssetRecord | null> {
     const asset = await this.prisma.uploadedAsset.findFirst({
       where: {
         id: assetId,

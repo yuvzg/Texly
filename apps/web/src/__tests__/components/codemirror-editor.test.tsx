@@ -1,7 +1,10 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { CodeMirrorEditor, type CodeMirrorEditorHandle } from '@/components/editor/codemirror-editor';
+import {
+  CodeMirrorEditor,
+  type CodeMirrorEditorHandle,
+} from '@/components/editor/codemirror-editor';
 import type { CompilationDiagnostic } from '@texly/shared';
 
 describe('CodeMirrorEditor Component', () => {

@@ -37,4 +37,3 @@ describe('LaTeX Command & Environment Catalog', () => {
     expect(getKnownEnvironments().length).toBeGreaterThan(5);
   });
 });
-

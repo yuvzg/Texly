@@ -73,7 +73,7 @@ export class MockLLMProvider implements LLMProvider {
   }
 
   public async generateStructured<T>(
-    request: LLMStructuredRequest<T>
+    request: LLMStructuredRequest<T>,
   ): Promise<LLMStructuredResponse<T>> {
     this.requestHistory.push(request as LLMStructuredRequest<unknown>);
 

@@ -63,4 +63,3 @@ describe('EditorTabs Component', () => {
     expect(remainingTabs.find((t) => t.fileId === 'f2')).toBeUndefined();
   });
 });
-

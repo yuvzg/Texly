@@ -45,14 +45,7 @@ interface InlineCreationState {
 }
 
 export function FileExplorer({ projectId, className = '', onFileSelect }: FileExplorerProps) {
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useProjectFiles(projectId);
+  const { data, isLoading, isError, error, refetch, isFetching } = useProjectFiles(projectId);
 
   const createFileMutation = useCreateFile(projectId);
   const updateFileMutation = useUpdateFile(projectId);
@@ -200,7 +193,10 @@ export function FileExplorer({ projectId, className = '', onFileSelect }: FileEx
         parentId: creationState.parentId,
         name: trimmed,
         ...(creationState.nodeType === 'FILE'
-          ? { content: '% Document content\n\\documentclass{article}\n\\begin{document}\n\n\\end{document}\n' }
+          ? {
+              content:
+                '% Document content\n\\documentclass{article}\n\\begin{document}\n\n\\end{document}\n',
+            }
           : {}),
       });
 
@@ -483,7 +479,9 @@ export function FileExplorer({ projectId, className = '', onFileSelect }: FileEx
             return;
           }
           try {
-            const dragData = JSON.parse(e.dataTransfer.getData('application/json')) as { fileId: string };
+            const dragData = JSON.parse(e.dataTransfer.getData('application/json')) as {
+              fileId: string;
+            };
             if (dragData.fileId) {
               await handleMoveItem(dragData.fileId, null);
             }
@@ -597,4 +595,3 @@ export function FileExplorer({ projectId, className = '', onFileSelect }: FileEx
     </div>
   );
 }
-

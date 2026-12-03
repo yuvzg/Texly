@@ -1,8 +1,4 @@
-import {
-  LLMCancellationError,
-  LLMError,
-  LLMRetryExhaustedError,
-} from '../errors/index.js';
+import { LLMCancellationError, LLMError, LLMRetryExhaustedError } from '../errors/index.js';
 
 export interface RetryOptions {
   maxAttempts?: number | undefined; // Default 3
@@ -44,7 +40,7 @@ function calculateDelay(
   initialDelayMs: number,
   maxDelayMs: number,
   multiplier: number,
-  useJitter: boolean
+  useJitter: boolean,
 ): number {
   const exp = Math.min(maxDelayMs, initialDelayMs * Math.pow(multiplier, attempt - 1));
   if (!useJitter) {
@@ -60,7 +56,7 @@ function calculateDelay(
  */
 export async function withRetry<T>(
   fn: (attempt: number) => Promise<T>,
-  options?: RetryOptions
+  options?: RetryOptions,
 ): Promise<T> {
   const maxAttempts = options?.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
   const initialDelay = options?.initialDelayMs ?? DEFAULT_INITIAL_DELAY_MS;
@@ -98,7 +94,7 @@ export async function withRetry<T>(
           throw new LLMRetryExhaustedError(
             `Operation failed after ${maxAttempts} retry attempts: ${err instanceof Error ? err.message : String(err)}`,
             maxAttempts,
-            err
+            err,
           );
         }
         throw err;
@@ -119,7 +115,6 @@ export async function withRetry<T>(
   throw new LLMRetryExhaustedError(
     `Retry attempts exhausted (${maxAttempts} attempts)`,
     maxAttempts,
-    lastError
+    lastError,
   );
 }
-

@@ -232,7 +232,8 @@ export class PresenceService {
           projectId,
           documentId: rec.documentId ?? existing?.documentId ?? null,
           status: 'online',
-          activity: rec.activity === 'editing' || existing?.activity === 'editing' ? 'editing' : 'viewing',
+          activity:
+            rec.activity === 'editing' || existing?.activity === 'editing' ? 'editing' : 'viewing',
           lastActiveAt: rec.lastActiveAt,
         });
       }

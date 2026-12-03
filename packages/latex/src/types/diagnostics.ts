@@ -13,4 +13,3 @@ export interface ParseLogOptions {
   mainFile?: string | undefined;
   maxDiagnostics?: number | undefined;
 }
-

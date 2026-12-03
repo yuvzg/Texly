@@ -31,7 +31,8 @@ function validatePreferences(raw: unknown): WorkspacePreferences {
   const obj = raw as Partial<WorkspacePreferences>;
 
   return {
-    isSidebarCollapsed: typeof obj.isSidebarCollapsed === 'boolean' ? obj.isSidebarCollapsed : false,
+    isSidebarCollapsed:
+      typeof obj.isSidebarCollapsed === 'boolean' ? obj.isSidebarCollapsed : false,
     isPdfCollapsed: typeof obj.isPdfCollapsed === 'boolean' ? obj.isPdfCollapsed : false,
     isAiExpanded: typeof obj.isAiExpanded === 'boolean' ? obj.isAiExpanded : false,
     sidebarTab: obj.sidebarTab === 'chats' ? 'chats' : 'files',
@@ -121,4 +122,3 @@ export function useWorkspacePreferences() {
     setLastProjectId,
   };
 }
-

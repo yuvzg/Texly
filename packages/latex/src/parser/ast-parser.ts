@@ -169,8 +169,7 @@ export class LatexAstParser {
     // 6. Math delimiters: $, $$, \(, \), \[, \]
     if (token.type === 'math_inline_delimiter' || token.type === 'math_display_delimiter') {
       const openMathToken = this.advance();
-      const isDisplay =
-        openMathToken.value === '$$' || openMathToken.value === '\\[';
+      const isDisplay = openMathToken.value === '$$' || openMathToken.value === '\\[';
       const isBracket = openMathToken.value === '\\[';
       const isParen = openMathToken.value === '\\(';
 
@@ -240,9 +239,7 @@ export class LatexAstParser {
         }
       }
 
-      const name = cmdToken.value.startsWith('\\')
-        ? cmdToken.value.slice(1)
-        : cmdToken.value;
+      const name = cmdToken.value.startsWith('\\') ? cmdToken.value.slice(1) : cmdToken.value;
 
       const node: CommandNode = {
         type: 'command',

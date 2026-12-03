@@ -17,7 +17,7 @@ export interface TokenUsage {
 export function calculateCostMicroUsd(
   promptTokens: number,
   completionTokens: number,
-  pricing: ModelPricingConfig
+  pricing: ModelPricingConfig,
 ): number {
   const inputCost = Math.round((promptTokens * pricing.inputMicroUsdPerMillion) / 1_000_000);
   const outputCost = Math.round((completionTokens * pricing.outputMicroUsdPerMillion) / 1_000_000);
@@ -30,7 +30,7 @@ export function calculateCostMicroUsd(
 export function createTokenUsage(
   promptTokens: number,
   completionTokens: number,
-  pricing?: ModelPricingConfig
+  pricing?: ModelPricingConfig,
 ): TokenUsage {
   const totalTokens = promptTokens + completionTokens;
   const costMicroUsd = pricing
@@ -44,4 +44,3 @@ export function createTokenUsage(
     ...(costMicroUsd !== undefined ? { costMicroUsd } : {}),
   };
 }
-

@@ -130,10 +130,7 @@ export class FilesRepository {
     };
   }
 
-  public async findFileById(
-    projectId: string,
-    fileId: string,
-  ): Promise<ProjectFileDTO | null> {
+  public async findFileById(projectId: string, fileId: string): Promise<ProjectFileDTO | null> {
     const file = await this.prisma.projectFile.findFirst({
       where: {
         id: fileId,
@@ -444,7 +441,11 @@ export class FilesRepository {
         });
 
         if (!parent) {
-          throw new AppError(ErrorCodeEnum.PARENT_NOT_FOUND, 404, 'Target parent directory not found.');
+          throw new AppError(
+            ErrorCodeEnum.PARENT_NOT_FOUND,
+            404,
+            'Target parent directory not found.',
+          );
         }
 
         if (parent.nodeType !== 'FOLDER') {
@@ -544,7 +545,9 @@ export class FilesRepository {
           kind: updated.kind,
           sizeBytes: Number(updated.sizeBytes),
           mimeType: updated.mimeType,
-          ...(updated.document ? { documentId: updated.document.id, revision: updated.document.revision } : {}),
+          ...(updated.document
+            ? { documentId: updated.document.id, revision: updated.document.revision }
+            : {}),
           ...(updated.asset ? { assetId: updated.asset.id } : {}),
           updatedAt: updated.updatedAt.toISOString(),
         },
@@ -630,10 +633,7 @@ export class FilesRepository {
     });
   }
 
-  public async restoreFile(params: {
-    projectId: string;
-    fileId: string;
-  }): Promise<ProjectFileDTO> {
+  public async restoreFile(params: { projectId: string; fileId: string }): Promise<ProjectFileDTO> {
     const { projectId, fileId } = params;
 
     return this.prisma.$transaction(async (tx) => {
@@ -691,7 +691,9 @@ export class FilesRepository {
         kind: restored.kind,
         sizeBytes: Number(restored.sizeBytes),
         mimeType: restored.mimeType,
-        ...(restored.document ? { documentId: restored.document.id, revision: restored.document.revision } : {}),
+        ...(restored.document
+          ? { documentId: restored.document.id, revision: restored.document.revision }
+          : {}),
         ...(restored.asset ? { assetId: restored.asset.id } : {}),
         updatedAt: restored.updatedAt.toISOString(),
       };
@@ -724,4 +726,3 @@ export class FilesRepository {
     });
   }
 }
-

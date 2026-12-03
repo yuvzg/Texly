@@ -289,7 +289,11 @@ export class WorkspacesRepository {
           where: { workspaceId, role: 'OWNER' },
         });
         if (ownerCount <= 1) {
-          throw new AppError(ErrorCodeEnum.CONFLICT, 409, 'Cannot demote the last workspace owner.');
+          throw new AppError(
+            ErrorCodeEnum.CONFLICT,
+            409,
+            'Cannot demote the last workspace owner.',
+          );
         }
       }
 
@@ -355,11 +359,7 @@ export class WorkspacesRepository {
       }
 
       if (actor.role === 'ADMIN' && target.role === 'OWNER') {
-        throw new AppError(
-          ErrorCodeEnum.FORBIDDEN,
-          403,
-          'Admins cannot remove workspace owners.',
-        );
+        throw new AppError(ErrorCodeEnum.FORBIDDEN, 403, 'Admins cannot remove workspace owners.');
       }
 
       if (target.role === 'OWNER') {

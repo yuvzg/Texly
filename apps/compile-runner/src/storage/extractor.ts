@@ -184,7 +184,10 @@ export async function safeExtractTar(
             return;
           }
 
-          if (rawName.length > MAX_PATH_LENGTH || Buffer.byteLength(rawName, 'utf8') > MAX_PATH_LENGTH) {
+          if (
+            rawName.length > MAX_PATH_LENGTH ||
+            Buffer.byteLength(rawName, 'utf8') > MAX_PATH_LENGTH
+          ) {
             stream.resume();
             fail(
               new ExtractionError(
@@ -261,7 +264,10 @@ export async function safeExtractTar(
           }
 
           const destPath = path.resolve(resolvedTargetDir, normalizedRelative);
-          if (!destPath.startsWith(resolvedTargetDir + path.sep) && destPath !== resolvedTargetDir) {
+          if (
+            !destPath.startsWith(resolvedTargetDir + path.sep) &&
+            destPath !== resolvedTargetDir
+          ) {
             stream.resume();
             fail(
               new ExtractionError(

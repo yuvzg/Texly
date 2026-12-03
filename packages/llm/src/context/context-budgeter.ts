@@ -31,7 +31,10 @@ export function allocateContextBudget(input: ContextBudgetInput): ContextBudgetA
   const truncations: TruncationDecision[] = [];
 
   // Helper for slicing text to fit token budget
-  function fitContent(item: ContextItem, available: number): { content: string; decision: TruncationDecision } {
+  function fitContent(
+    item: ContextItem,
+    available: number,
+  ): { content: string; decision: TruncationDecision } {
     const originalTokens = estimator(item.content);
     if (originalTokens <= available) {
       return {
@@ -104,7 +107,7 @@ export function allocateContextBudget(input: ContextBudgetInput): ContextBudgetA
           maxInputTokens,
           maxContextTokens: input.maxContextTokens,
         },
-      }
+      },
     );
   }
 
@@ -207,4 +210,3 @@ export function allocateContextBudget(input: ContextBudgetInput): ContextBudgetA
     truncations,
   };
 }
-

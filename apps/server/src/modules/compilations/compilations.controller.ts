@@ -23,10 +23,7 @@ function getParam(param: string | string[] | undefined): string | undefined {
   return Array.isArray(param) ? param[0] : param;
 }
 
-function parseUuidParam(
-  param: string | string[] | undefined,
-  label: string,
-): string {
+function parseUuidParam(param: string | string[] | undefined, label: string): string {
   const raw = getParam(param);
   if (!raw) {
     throw new AppError(ErrorCodeEnum.BAD_REQUEST, 400, `${label} is required`);

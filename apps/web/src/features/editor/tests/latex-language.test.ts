@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { latexLanguage } from '../extensions/latex-language';
-import { syntaxHighlightingExtension, texlyHighlightStyle, darkEmeraldTheme } from '../extensions/syntax-highlighting';
+import {
+  syntaxHighlightingExtension,
+  texlyHighlightStyle,
+  darkEmeraldTheme,
+} from '../extensions/syntax-highlighting';
 
 describe('latex-language & syntax-highlighting extensions', () => {
   it('creates latex language extension with stex parser and comment tokens', () => {
@@ -17,4 +21,3 @@ describe('latex-language & syntax-highlighting extensions', () => {
     expect(exts.length).toBe(2);
   });
 });
-

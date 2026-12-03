@@ -36,16 +36,23 @@ describe('Versioned Prompt Builder', () => {
     });
 
     expect(prompt.version).toBe('v1');
-    expect(prompt.userPrompt).toContain('<document path="main.tex" revision="4" scope="selection" lines="1-2">');
+    expect(prompt.userPrompt).toContain(
+      '<document path="main.tex" revision="4" scope="selection" lines="1-2">',
+    );
     expect(prompt.userPrompt).toContain('\\section{Introduction}');
     expect(prompt.userPrompt).toContain('</document>');
     expect(prompt.userPrompt).toContain('<preamble>\n\\usepackage{amsmath}\n</preamble>');
-    expect(prompt.userPrompt).toContain('<diagnostics>\nline 1: Reference undefined\n</diagnostics>');
+    expect(prompt.userPrompt).toContain(
+      '<diagnostics>\nline 1: Reference undefined\n</diagnostics>',
+    );
     expect(prompt.userPrompt).toContain('<outline>\n1. Introduction\n</outline>');
     expect(prompt.userPrompt).toContain('<bibliography>\nvaswani2017\n</bibliography>');
     expect(prompt.userPrompt).toContain('<history>\nUser: Earlier request\n</history>');
-    expect(prompt.userPrompt).toContain('<attachments>\n<attachment name="notes.txt">\nSome notes\n</attachment>\n</attachments>');
-    expect(prompt.userPrompt).toContain('<instruction>\nAdd an abstract before the introduction.\n</instruction>');
+    expect(prompt.userPrompt).toContain(
+      '<attachments>\n<attachment name="notes.txt">\nSome notes\n</attachment>\n</attachments>',
+    );
+    expect(prompt.userPrompt).toContain(
+      '<instruction>\nAdd an abstract before the introduction.\n</instruction>',
+    );
   });
 });
-

@@ -2,7 +2,8 @@ import React from 'react';
 import { Check, Loader2, AlertCircle, RefreshCw, WifiOff } from 'lucide-react';
 import type { DocumentSaveStatus } from '@/stores/editor.store';
 
-export type SaveStatus = DocumentSaveStatus | 'idle' | 'saving' | 'saved' | 'unsaved' | 'conflict' | 'error' | 'offline';
+export type SaveStatus =
+  DocumentSaveStatus | 'idle' | 'saving' | 'saved' | 'unsaved' | 'conflict' | 'error' | 'offline';
 
 interface SaveStatusIndicatorProps {
   status: SaveStatus;

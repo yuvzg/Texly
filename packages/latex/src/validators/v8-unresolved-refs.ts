@@ -12,18 +12,12 @@ export const validateUnresolvedRefs: ValidatorFn = (input) => {
   const baseSymbols = extractSymbols(input.baseContent);
   const propSymbols = extractSymbols(input.proposedContent);
 
-  const baseRefs = new Set(
-    baseSymbols.filter((s) => s.kind === 'reference').map((s) => s.name)
-  );
-  const baseCites = new Set(
-    baseSymbols.filter((s) => s.kind === 'citation').map((s) => s.name)
-  );
+  const baseRefs = new Set(baseSymbols.filter((s) => s.kind === 'reference').map((s) => s.name));
+  const baseCites = new Set(baseSymbols.filter((s) => s.kind === 'citation').map((s) => s.name));
 
-  const definedLabels = new Set(
-    propSymbols.filter((s) => s.kind === 'label').map((s) => s.name)
-  );
+  const definedLabels = new Set(propSymbols.filter((s) => s.kind === 'label').map((s) => s.name));
   const definedCitations = new Set(
-    propSymbols.filter((s) => s.kind === 'bibliography_resource').map((s) => s.name)
+    propSymbols.filter((s) => s.kind === 'bibliography_resource').map((s) => s.name),
   );
 
   if (input.projectFiles) {

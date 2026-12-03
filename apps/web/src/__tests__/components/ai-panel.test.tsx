@@ -69,4 +69,3 @@ describe('AiPanel Component', () => {
     expect(onToggleExpand).toHaveBeenCalled();
   });
 });
-

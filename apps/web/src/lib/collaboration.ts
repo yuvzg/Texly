@@ -20,7 +20,10 @@ export function updateProjectMemberRole(
   return apiClient.patch<ProjectMemberDTO>(`/projects/${projectId}/members/${userId}`, { role });
 }
 
-export function removeProjectMember(projectId: string, userId: string): Promise<{ removed: boolean }> {
+export function removeProjectMember(
+  projectId: string,
+  userId: string,
+): Promise<{ removed: boolean }> {
   return apiClient.delete<{ removed: boolean }>(`/projects/${projectId}/members/${userId}`);
 }
 

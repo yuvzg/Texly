@@ -111,9 +111,9 @@ describe('Adversarial Archive Extraction Security Suite', () => {
       { name: 'second.tex', content: Buffer.alloc(2048, 'A') },
     ]);
 
-    await expect(
-      safeExtractTar(tarBig, targetDir, { maxTotalBytes: 1024 }),
-    ).rejects.toThrow(/exceeds/i);
+    await expect(safeExtractTar(tarBig, targetDir, { maxTotalBytes: 1024 })).rejects.toThrow(
+      /exceeds/i,
+    );
 
     // Partial extraction must be cleaned up
     expect(fs.existsSync(path.join(targetDir, 'first.tex'))).toBe(false);
@@ -122,7 +122,11 @@ describe('Adversarial Archive Extraction Security Suite', () => {
   it('rejects gzip archive bombs exceeding compression ratio limit', async () => {
     const tarBomb = path.join(tmpDir, 'bomb.tar.gz');
     // 12 MiB of zeroes compresses to ~12 KiB (>1000:1 ratio)
-    await buildTar(tarBomb, [{ name: 'zeros.txt', content: Buffer.alloc(12 * 1024 * 1024, 0) }], true);
+    await buildTar(
+      tarBomb,
+      [{ name: 'zeros.txt', content: Buffer.alloc(12 * 1024 * 1024, 0) }],
+      true,
+    );
 
     await expect(
       safeExtractTar(tarBomb, targetDir, {

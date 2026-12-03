@@ -68,9 +68,7 @@ function AcceptInviteContent() {
         {status === 'loading' && (
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#60A5FA]" />
         )}
-        {status === 'success' && (
-          <CheckCircle2 className="mx-auto h-8 w-8 text-[#60A5FA]" />
-        )}
+        {status === 'success' && <CheckCircle2 className="mx-auto h-8 w-8 text-[#60A5FA]" />}
         {status === 'error' && <XCircle className="mx-auto h-8 w-8 text-red-400" />}
 
         <h1 className="text-base font-semibold text-white">Project Invitation</h1>

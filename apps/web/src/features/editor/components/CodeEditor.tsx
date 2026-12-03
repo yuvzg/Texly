@@ -3,10 +3,7 @@
 import React, { useRef, useImperativeHandle, forwardRef } from 'react';
 import type { EditorView } from '@codemirror/view';
 import type { CompilationDiagnostic } from '@texly/shared';
-import {
-  useEditorController,
-  type EditorControllerHandle,
-} from '../hooks/useEditorController';
+import { useEditorController, type EditorControllerHandle } from '../hooks/useEditorController';
 import type { TransactionOrigin } from '../extensions/transaction-annotations';
 import type { DocumentStats } from '../services/editor-service';
 import { cn } from '@/lib/utils';
@@ -83,12 +80,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       <div
         ref={containerRef}
         data-testid="codemirror-editor-container"
-        className={cn(
-          'w-full h-full relative overflow-hidden bg-[#050505]',
-          className,
-        )}
+        className={cn('w-full h-full relative overflow-hidden bg-[#050505]', className)}
       />
     );
   },
 );
-

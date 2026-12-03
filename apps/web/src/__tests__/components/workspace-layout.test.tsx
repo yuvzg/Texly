@@ -65,4 +65,3 @@ describe('WorkspaceLayout Component', () => {
     fireEvent.keyDown(window, { key: 'p', ctrlKey: true, altKey: true });
   });
 });
-

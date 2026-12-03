@@ -16,7 +16,8 @@ const baseProposal: ProposalDTO = {
   summary: 'Added academic abstract section.',
   diffStats: { added: 3, removed: 0, hunks: 1 },
   validation: [],
-  proposedContent: '\\documentclass{article}\n\\begin{document}\n\\begin{abstract}Hello\\end{abstract}\n\\end{document}',
+  proposedContent:
+    '\\documentclass{article}\n\\begin{document}\n\\begin{abstract}Hello\\end{abstract}\n\\end{document}',
   createdAt: new Date().toISOString(),
   expiresAt: new Date(Date.now() + 3600_000).toISOString(),
 };

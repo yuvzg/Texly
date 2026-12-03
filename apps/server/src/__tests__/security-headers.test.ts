@@ -30,6 +30,8 @@ describe('HTTP Security Headers & Presigned Storage Key Validation', () => {
       /Invalid storage/,
     );
     await expect(storage.presignPut('/abs/key.pdf')).rejects.toThrow(/Invalid storage object key/);
-    await expect(storage.presignGet('ws/w1/../secret')).rejects.toThrow(/Invalid storage object key/);
+    await expect(storage.presignGet('ws/w1/../secret')).rejects.toThrow(
+      /Invalid storage object key/,
+    );
   });
 });

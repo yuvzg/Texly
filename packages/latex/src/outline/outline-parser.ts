@@ -13,7 +13,7 @@ const SECTION_LEVELS: Record<SectionCommand, number> = {
 
 function extractBracedArgument(
   input: string,
-  startIndex: number
+  startIndex: number,
 ): { content: string; endIndex: number } | null {
   let idx = startIndex;
   while (idx < input.length && /\s/.test(input.charAt(idx))) {
@@ -60,7 +60,7 @@ function extractBracedArgument(
 
 function extractOptionalArgument(
   input: string,
-  startIndex: number
+  startIndex: number,
 ): { content: string; endIndex: number } | null {
   let idx = startIndex;
   while (idx < input.length && /\s/.test(input.charAt(idx))) {

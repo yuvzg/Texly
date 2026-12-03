@@ -1,13 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import {
-  applyEdits,
-  normalizeLineEndings,
-} from '../src/edits/apply-edits.js';
+import { applyEdits, normalizeLineEndings } from '../src/edits/apply-edits.js';
 import type { EditOp } from '../src/schemas/index.js';
-import {
-  LLMMassDeletionError,
-  LLMValidationError,
-} from '../src/errors/index.js';
+import { LLMMassDeletionError, LLMValidationError } from '../src/errors/index.js';
 
 describe('Deterministic Edit Operation Engine', () => {
   const baseDocument = `\\documentclass{article}
@@ -51,7 +45,9 @@ Final thoughts.
 
     const result = applyEdits(baseDocument, edits);
     expect(result.success).toBe(true);
-    expect(result.proposedContent).toContain('\\begin{abstract}\nAbstract text.\n\\end{abstract}\n\n\\section{Introduction}');
+    expect(result.proposedContent).toContain(
+      '\\begin{abstract}\nAbstract text.\n\\end{abstract}\n\n\\section{Introduction}',
+    );
   });
 
   it('handles insert_after without modifying the anchor itself', () => {
@@ -242,7 +238,7 @@ Final thoughts.
     ];
 
     expect(() => applyEdits(largeDoc, edits, { maxDeletionRatio: 0.25 })).toThrow(
-      LLMMassDeletionError
+      LLMMassDeletionError,
     );
   });
 
@@ -276,7 +272,7 @@ Final thoughts.
     const result = applyEdits(unicodeDoc, edits);
     expect(result.success).toBe(true);
     expect(result.proposedContent).toBe(
-      `Schrödinger equation: $\\psi(x, t) = e^{i(kx - \\omega t)}$ — CV & bistro.`
+      `Schrödinger equation: $\\psi(x, t) = e^{i(kx - \\omega t)}$ — CV & bistro.`,
     );
   });
 

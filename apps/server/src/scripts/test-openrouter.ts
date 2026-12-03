@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import { OpenRouterProvider } from '../modules/ai/openrouter.provider.js';
-import {
-  DEFAULT_OPENROUTER_MODEL_ID,
-  parseModelSpec,
-} from '../modules/ai/ai-model-registry.js';
+import { DEFAULT_OPENROUTER_MODEL_ID, parseModelSpec } from '../modules/ai/ai-model-registry.js';
 
 const ConnectivitySchema = z.object({
   status: z.string().min(1),
@@ -17,10 +14,7 @@ async function main() {
     process.exit(1);
   }
 
-  const parsed = parseModelSpec(
-    env.LLM_DEFAULT_MODEL ?? DEFAULT_OPENROUTER_MODEL_ID,
-    'openrouter',
-  );
+  const parsed = parseModelSpec(env.LLM_DEFAULT_MODEL ?? DEFAULT_OPENROUTER_MODEL_ID, 'openrouter');
   const modelId = process.argv[2]?.trim() || parsed.modelId;
 
   const provider = new OpenRouterProvider({
@@ -38,7 +32,8 @@ async function main() {
     modelId,
     systemPrompt:
       'Respond ONLY with a valid JSON object matching {"status":"ok","reply":"<short confirmation>"}.',
-    userPrompt: 'Confirm OpenRouter connectivity and state that you are ready to assist with LaTeX.',
+    userPrompt:
+      'Confirm OpenRouter connectivity and state that you are ready to assist with LaTeX.',
     schema: ConnectivitySchema,
     temperature: 0,
     timeoutMs: 30_000,

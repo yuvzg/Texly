@@ -32,20 +32,12 @@ import {
   type EditOp as LLMEditOp,
   type FailedEditDiagnostic,
 } from '@texly/llm';
-import {
-  parseBibtex,
-  parseOutline,
-  parsePreamble,
-} from '@texly/latex';
+import { parseBibtex, parseOutline, parsePreamble } from '@texly/latex';
 import { applyAndValidateEdits, toLLMEdits } from './ai-validation.helper.js';
 import { logger } from '../../logging/logger.js';
 import type { AIRepository } from './ai.repository.js';
 import type { AIProviderRegistry, ResolvedProviderWithFallback } from './ai-provider.registry.js';
-import {
-  formatModelSpec,
-  getModelRegistryEntry,
-  toPricingConfig,
-} from './ai-model-registry.js';
+import { formatModelSpec, getModelRegistryEntry, toPricingConfig } from './ai-model-registry.js';
 import type { RealtimeEmitter } from '../../realtime/realtime-emitter.js';
 
 export interface AIWorkerConfig {
@@ -179,7 +171,10 @@ export class AIWorker {
       proposal.conversationId !== payload.conversationId ||
       proposal.document.projectId !== payload.projectId
     ) {
-      logger.error({ proposalId: payload.proposalId }, 'AI job payload mismatch with persisted proposal');
+      logger.error(
+        { proposalId: payload.proposalId },
+        'AI job payload mismatch with persisted proposal',
+      );
       return;
     }
 
@@ -228,7 +223,9 @@ export class AIWorker {
       );
       const preamble = parsePreamble(baseContent);
       const preambleText = preamble.packages
-        .map((p) => `\\usepackage${p.options.length > 0 ? `[${p.options.join(',')}]` : ''}{${p.name}}`)
+        .map(
+          (p) => `\\usepackage${p.options.length > 0 ? `[${p.options.join(',')}]` : ''}{${p.name}}`,
+        )
         .join('\n');
 
       // Bibliography keys from project .bib files
@@ -510,11 +507,7 @@ export class AIWorker {
       } catch (err) {
         if (err instanceof LLMAnchorError && MAX_REPAIR_ATTEMPTS >= 1) {
           const diagnostics: FailedEditDiagnostic[] = [
-            buildAnchorDiagnostic(
-              baseContent,
-              err,
-              llmResponse.data.edits[0]?.op ?? 'replace',
-            ),
+            buildAnchorDiagnostic(baseContent, err, llmResponse.data.edits[0]?.op ?? 'replace'),
           ];
           const repairReq = buildAnchorRepairRequest(builtPrompt.userPrompt, diagnostics, 1);
           const repaired = await callLLM(repairReq.systemPrompt, repairReq.userPrompt);
@@ -528,9 +521,7 @@ export class AIWorker {
 
       // Run deterministic edit application + V1–V13 LaTeX safety validators
       const engineName = proposal.document.project.engine.toLowerCase() as
-        | 'pdflatex'
-        | 'xelatex'
-        | 'lualatex';
+        'pdflatex' | 'xelatex' | 'lualatex';
       const validated = applyAndValidateEdits({
         baseContent,
         edits: llmResponse.data.edits,
@@ -645,9 +636,8 @@ export class AIWorker {
       const errorCode =
         err instanceof LLMError
           ? err.code
-          : (err as { code?: string })?.code ?? 'AI_GENERATION_FAILED';
-      const errorMessage =
-        err instanceof Error ? err.message : 'AI proposal generation failed.';
+          : ((err as { code?: string })?.code ?? 'AI_GENERATION_FAILED');
+      const errorMessage = err instanceof Error ? err.message : 'AI proposal generation failed.';
 
       logger.error({ err, proposalId: proposal.id, errorCode }, 'AI proposal generation failed');
 

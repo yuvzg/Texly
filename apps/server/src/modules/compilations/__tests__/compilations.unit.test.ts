@@ -2,14 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import crypto from 'node:crypto';
-import {
-  CompilationsService,
-  isTerminalCompilationStatus,
-} from '../compilations.service.js';
+import { CompilationsService, isTerminalCompilationStatus } from '../compilations.service.js';
 import { CompilationsWorker } from '../compilations.worker.js';
 import { CompilationsReconciler } from '../compilations.reconciler.js';
 import { CompilationsController } from '../compilations.controller.js';
-import { createCompilationsRouter, createProjectCompilationsRouter } from '../compilations.routes.js';
+import {
+  createCompilationsRouter,
+  createProjectCompilationsRouter,
+} from '../compilations.routes.js';
 import { errorHandler } from '../../../http/middleware/error-handler.js';
 import { MemoryIdempotencyStore } from '../../../infrastructure/cache/idempotency.js';
 import { MemoryStorageService } from '../../../infrastructure/storage/memory-storage.service.js';
@@ -152,7 +152,9 @@ describe('Compilation Lifecycle, Snapshot, Cancellation & API Unit Tests', () =>
     });
 
     it('rejects with NO_MAIN_FILE when multiple .tex files have \\documentclass and none is selected', async () => {
-      (mockPrisma['projectFile'] as { findMany: ReturnType<typeof vi.fn> }).findMany.mockResolvedValue([
+      (
+        mockPrisma['projectFile'] as { findMany: ReturnType<typeof vi.fn> }
+      ).findMany.mockResolvedValue([
         {
           id: crypto.randomUUID(),
           name: 'a.tex',
@@ -229,7 +231,9 @@ describe('Compilation Lifecycle, Snapshot, Cancellation & API Unit Tests', () =>
 
     it('denies access to non-members (404) and viewers (403) on compile', async () => {
       const outsiderId = crypto.randomUUID();
-      (mockPrisma['project'] as { findUnique: ReturnType<typeof vi.fn> }).findUnique.mockResolvedValueOnce({
+      (
+        mockPrisma['project'] as { findUnique: ReturnType<typeof vi.fn> }
+      ).findUnique.mockResolvedValueOnce({
         id: projectId,
         workspaceId,
         name: 'Test',
@@ -246,7 +250,9 @@ describe('Compilation Lifecycle, Snapshot, Cancellation & API Unit Tests', () =>
       ).rejects.toThrow(/Project not found/i);
 
       const viewerId = crypto.randomUUID();
-      (mockPrisma['project'] as { findUnique: ReturnType<typeof vi.fn> }).findUnique.mockResolvedValue({
+      (
+        mockPrisma['project'] as { findUnique: ReturnType<typeof vi.fn> }
+      ).findUnique.mockResolvedValue({
         id: projectId,
         workspaceId,
         name: 'Test',
@@ -398,7 +404,11 @@ describe('Compilation Lifecycle, Snapshot, Cancellation & API Unit Tests', () =>
 
       const app = express();
       app.use(express.json());
-      const fakeAuth = (req: express.Request, _res: express.Response, next: express.NextFunction) => {
+      const fakeAuth = (
+        req: express.Request,
+        _res: express.Response,
+        next: express.NextFunction,
+      ) => {
         req.user = {
           id: userId,
           email: 'u@texly.test',
@@ -410,10 +420,7 @@ describe('Compilation Lifecycle, Snapshot, Cancellation & API Unit Tests', () =>
         '/projects/:projectId/compilations',
         createProjectCompilationsRouter({ controller, authMiddleware: fakeAuth }),
       );
-      app.use(
-        '/compilations',
-        createCompilationsRouter({ controller, authMiddleware: fakeAuth }),
-      );
+      app.use('/compilations', createCompilationsRouter({ controller, authMiddleware: fakeAuth }));
       app.use(errorHandler);
 
       // Invalid UUID returns 422

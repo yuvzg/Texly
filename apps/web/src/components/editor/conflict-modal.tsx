@@ -66,7 +66,8 @@ export function ConflictModal({
                 Document Revision Conflict Detected
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Another session or tab saved Revision {conflict.serverRevision}. Your local draft is based on Revision {conflict.localRevision}.
+                Another session or tab saved Revision {conflict.serverRevision}. Your local draft is
+                based on Revision {conflict.localRevision}.
               </p>
             </div>
           </div>
@@ -118,7 +119,10 @@ export function ConflictModal({
             </button>
           </div>
           <span className="text-muted-foreground">
-            Server updated: {conflict.serverUpdatedAt ? new Date(conflict.serverUpdatedAt).toLocaleTimeString() : 'Recently'}
+            Server updated:{' '}
+            {conflict.serverUpdatedAt
+              ? new Date(conflict.serverUpdatedAt).toLocaleTimeString()
+              : 'Recently'}
           </span>
         </div>
 
@@ -206,4 +210,3 @@ export function ConflictModal({
     </div>
   );
 }
-

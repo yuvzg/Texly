@@ -33,4 +33,3 @@ describe('Editor Accessibility (WCAG 2.2 AA)', () => {
     expect(sectionBtn).toBeInTheDocument();
   });
 });
-

@@ -44,9 +44,9 @@ class MockIntersectionObserver {
 
 // Mock ResizeObserver
 class MockResizeObserver {
-  observe() { }
-  unobserve() { }
-  disconnect() { }
+  observe() {}
+  unobserve() {}
+  disconnect() {}
 }
 
 const createMockPage = (pageNum: number) => ({
@@ -90,7 +90,7 @@ vi.mock('@/components/pdf/pdf-loader', () => {
       this.container.appendChild(span);
       return Promise.resolve();
     }
-    cancel() { }
+    cancel() {}
   }
 
   return {
@@ -320,10 +320,7 @@ describe('PdfViewer & PDF.js Integration (Phase 06A)', () => {
 
   it('provides flicker-free refresh: retains previous PDF until new one loads, then preserves zoom/scroll', async () => {
     const { rerender } = render(
-      <PdfViewer
-        pdfUrl="https://example.com/v1.pdf"
-        compilation={mockSucceededCompilation}
-      />,
+      <PdfViewer pdfUrl="https://example.com/v1.pdf" compilation={mockSucceededCompilation} />,
     );
 
     await waitFor(() => {
@@ -362,10 +359,7 @@ describe('PdfViewer & PDF.js Integration (Phase 06A)', () => {
 
   it('retains last good preview when a new compilation fails (shows "Out of date")', async () => {
     const { rerender } = render(
-      <PdfViewer
-        pdfUrl="https://example.com/v1.pdf"
-        compilation={mockSucceededCompilation}
-      />,
+      <PdfViewer pdfUrl="https://example.com/v1.pdf" compilation={mockSucceededCompilation} />,
     );
 
     await waitFor(() => {
@@ -375,12 +369,7 @@ describe('PdfViewer & PDF.js Integration (Phase 06A)', () => {
     expect(screen.queryByText(/Out of date/i)).not.toBeInTheDocument();
 
     // Rerender with failed compilation
-    rerender(
-      <PdfViewer
-        pdfUrl="https://example.com/v1.pdf"
-        compilation={mockFailedCompilation}
-      />,
-    );
+    rerender(<PdfViewer pdfUrl="https://example.com/v1.pdf" compilation={mockFailedCompilation} />);
 
     // The document is NOT destroyed, and "Out of date" badge is displayed
     expect(document.querySelectorAll('.pdf-page-container').length).toBe(3);
@@ -459,4 +448,3 @@ describe('PdfViewer & PDF.js Integration (Phase 06A)', () => {
     expect(refreshBtn).toBeInTheDocument();
   });
 });
-

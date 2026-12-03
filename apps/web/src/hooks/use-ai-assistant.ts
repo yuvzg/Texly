@@ -93,7 +93,11 @@ export function useAIAssistant({
   const documentId = document?.id;
 
   useEffect(() => {
-    if (document?.id && typeof document.revision === 'number' && typeof document.content === 'string') {
+    if (
+      document?.id &&
+      typeof document.revision === 'number' &&
+      typeof document.content === 'string'
+    ) {
       baseSnapshotsRef.current.set(`${document.id}:${document.revision}`, document.content);
     }
   }, [document?.id, document?.revision, document?.content]);
@@ -286,10 +290,7 @@ export function useAIAssistant({
         });
 
         setActiveProposal(res.proposal);
-        setProposals((prev) => [
-          res.proposal,
-          ...prev.filter((p) => p.id !== res.proposal.id),
-        ]);
+        setProposals((prev) => [res.proposal, ...prev.filter((p) => p.id !== res.proposal.id)]);
         return res.proposal;
       } catch (err) {
         setError(formatAIError(err, 'Failed to create AI proposal.'));

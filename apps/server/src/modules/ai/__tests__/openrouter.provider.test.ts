@@ -169,13 +169,13 @@ describe('OpenRouterProvider & Model Registry', () => {
   });
 
   it('normalizes 429 rate limit with Retry-After header as retryable PROVIDER_RATE_LIMITED', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue(
-      makeJsonResponse(
-        { error: { message: 'Rate limit exceeded' } },
-        429,
-        { 'retry-after': '12' },
-      ),
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        makeJsonResponse({ error: { message: 'Rate limit exceeded' } }, 429, {
+          'retry-after': '12',
+        }),
+      ) as unknown as typeof fetch;
 
     const provider = new OpenRouterProvider({ apiKey: 'sk-or-test' });
     try {
@@ -196,9 +196,11 @@ describe('OpenRouterProvider & Model Registry', () => {
   });
 
   it('normalizes 401 invalid API key as non-retryable PROVIDER_ERROR', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue(
-      makeJsonResponse({ error: { message: 'Invalid auth credentials' } }, 401),
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        makeJsonResponse({ error: { message: 'Invalid auth credentials' } }, 401),
+      ) as unknown as typeof fetch;
 
     const provider = new OpenRouterProvider({ apiKey: 'sk-or-bad' });
     try {
@@ -219,9 +221,11 @@ describe('OpenRouterProvider & Model Registry', () => {
   });
 
   it('normalizes 402 insufficient credits as non-retryable PROVIDER_ERROR', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue(
-      makeJsonResponse({ error: { message: 'Insufficient credits' } }, 402),
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        makeJsonResponse({ error: { message: 'Insufficient credits' } }, 402),
+      ) as unknown as typeof fetch;
 
     const provider = new OpenRouterProvider({ apiKey: 'sk-or-test' });
     try {
@@ -242,9 +246,11 @@ describe('OpenRouterProvider & Model Registry', () => {
   });
 
   it('normalizes 404 model unavailable as non-retryable PROVIDER_ERROR', async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue(
-      makeJsonResponse({ error: { message: 'No endpoints found' } }, 404),
-    ) as unknown as typeof fetch;
+    globalThis.fetch = vi
+      .fn()
+      .mockResolvedValue(
+        makeJsonResponse({ error: { message: 'No endpoints found' } }, 404),
+      ) as unknown as typeof fetch;
 
     const provider = new OpenRouterProvider({ apiKey: 'sk-or-test' });
     try {
@@ -402,9 +408,9 @@ describe('OpenRouterProvider & Model Registry', () => {
     expect(isModelApproved('openrouter:nvidia/nemotron-3.5-super-vl:free')).toBe(true);
     expect(isModelApproved('nvidia/nemotron-3.5-super-vl:free', 'openrouter')).toBe(true);
     expect(isModelApproved('unknown:model')).toBe(false);
-    expect(getModelRegistryEntry('nvidia/nemotron-3.5-super-vl:free', 'openrouter')?.fallbackModel).toBe(
-      'openrouter:nvidia/nemotron-3.5-super-vl:free',
-    );
+    expect(
+      getModelRegistryEntry('nvidia/nemotron-3.5-super-vl:free', 'openrouter')?.fallbackModel,
+    ).toBe('openrouter:nvidia/nemotron-3.5-super-vl:free');
     expect(listApprovedModels({ providerId: 'openrouter' }).length).toBeGreaterThan(0);
     expect(parseModelSpec('openrouter:openai/gpt-4o')).toEqual({
       providerId: 'openrouter',

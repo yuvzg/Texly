@@ -22,12 +22,7 @@ import {
   Ban,
   AlertTriangle,
 } from 'lucide-react';
-import type {
-  AIScope,
-  CompilationDiagnostic,
-  DocumentDTO,
-  ProposalDTO,
-} from '@texly/shared';
+import type { AIScope, CompilationDiagnostic, DocumentDTO, ProposalDTO } from '@texly/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAIAssistant, type AIDocumentRef } from '@/hooks/use-ai-assistant';
@@ -598,13 +593,9 @@ export function AiPanel({
                       <p className="text-zinc-200">{activeProposal.summary}</p>
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span className="text-[11px] font-mono text-zinc-400">
-                          <span className="text-[#60A5FA]">
-                            +{activeProposal.diffStats.added}
-                          </span>{' '}
+                          <span className="text-[#60A5FA]">+{activeProposal.diffStats.added}</span>{' '}
                           /{' '}
-                          <span className="text-red-400">
-                            -{activeProposal.diffStats.removed}
-                          </span>{' '}
+                          <span className="text-red-400">-{activeProposal.diffStats.removed}</span>{' '}
                           &middot; {activeProposal.diffStats.hunks} hunks
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -715,7 +706,9 @@ export function AiPanel({
                   </div>
                   <div className="text-[10px] text-[var(--text-muted)]">
                     Revision:{' '}
-                    <span className="font-mono text-[var(--text-secondary)]">{displayRevision}</span>
+                    <span className="font-mono text-[var(--text-secondary)]">
+                      {displayRevision}
+                    </span>
                   </div>
                 </div>
 

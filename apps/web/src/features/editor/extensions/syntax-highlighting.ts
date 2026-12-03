@@ -168,4 +168,3 @@ export const darkEmeraldTheme = EditorView.theme(
 export function syntaxHighlightingExtension(): Extension[] {
   return [darkEmeraldTheme, syntaxHighlighting(texlyHighlightStyle, { fallback: true })];
 }
-

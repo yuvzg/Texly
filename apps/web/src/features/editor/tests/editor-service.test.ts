@@ -15,7 +15,8 @@ describe('editor-service', () => {
     });
 
     it('calculates line count, word count, and character count correctly', () => {
-      const text = '\\documentclass{article}\n\\begin{document}\nHello World from Texly!\n\\end{document}';
+      const text =
+        '\\documentclass{article}\n\\begin{document}\nHello World from Texly!\n\\end{document}';
       const stats = calculateDocumentStats(text);
 
       expect(stats.lines).toBe(4);

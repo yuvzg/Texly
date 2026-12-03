@@ -1,26 +1,23 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import type { DocumentDTO } from '@texly/shared';
-import { fetchMainDocument, fetchDocument, saveDocumentContent, computeSha256 } from '@/lib/documents';
-import { ApiClientError } from '@/lib/api-client';
 import {
-  saveDraft,
-  getDraft,
-  deleteDraft,
-  type DocumentDraft,
-} from '@/lib/draft-storage';
-import { useEditorStore, type DocumentSaveStatus, type DocumentConflictData } from '@/stores/editor.store';
+  fetchMainDocument,
+  fetchDocument,
+  saveDocumentContent,
+  computeSha256,
+} from '@/lib/documents';
+import { ApiClientError } from '@/lib/api-client';
+import { saveDraft, getDraft, deleteDraft, type DocumentDraft } from '@/lib/draft-storage';
+import {
+  useEditorStore,
+  type DocumentSaveStatus,
+  type DocumentConflictData,
+} from '@/stores/editor.store';
 import { useAuthStore } from '@/stores/auth.store';
 import type { TransactionOrigin } from '@/features/editor';
 
 export type SaveStatus =
-  | DocumentSaveStatus
-  | 'idle'
-  | 'saving'
-  | 'saved'
-  | 'unsaved'
-  | 'conflict'
-  | 'error'
-  | 'offline';
+  DocumentSaveStatus | 'idle' | 'saving' | 'saved' | 'unsaved' | 'conflict' | 'error' | 'offline';
 
 export interface UseDocumentAutosaveOptions {
   projectId: string;
@@ -211,7 +208,9 @@ export function useDocumentAutosave({
       if (isOffline || retryCountRef.current >= MAX_NETWORK_RETRIES) {
         isOfflineRef.current = true;
         updateStatus('OFFLINE');
-        const msg = isOffline ? 'Offline - changes saved locally' : 'Save failed - changes saved locally';
+        const msg = isOffline
+          ? 'Offline - changes saved locally'
+          : 'Save failed - changes saved locally';
         setErrorMessage(msg);
       } else {
         // Retry with exponential backoff (1s, 2s, 4s)
@@ -237,14 +236,33 @@ export function useDocumentAutosave({
         pendingContentRef.current = null;
         if (nextContent !== lastSavedContentRef.current && !isConflictRef.current) {
           void executeSave();
-        } else if (saveSucceeded && isMountedRef.current && !isConflictRef.current && !isOfflineRef.current) {
+        } else if (
+          saveSucceeded &&
+          isMountedRef.current &&
+          !isConflictRef.current &&
+          !isOfflineRef.current
+        ) {
           updateStatus('SAVED');
         }
-      } else if (saveSucceeded && isMountedRef.current && !isConflictRef.current && !isOfflineRef.current) {
+      } else if (
+        saveSucceeded &&
+        isMountedRef.current &&
+        !isConflictRef.current &&
+        !isOfflineRef.current
+      ) {
         updateStatus('SAVED');
       }
     }
-  }, [projectId, status, updateStatus, clearTimers, onSaveSuccess, onSaveConflict, onSaveError, setStoreConflict]);
+  }, [
+    projectId,
+    status,
+    updateStatus,
+    clearTimers,
+    onSaveSuccess,
+    onSaveConflict,
+    onSaveError,
+    setStoreConflict,
+  ]);
 
   // Set content handler (called on user typing or programmatic update)
   const setContent = useCallback(
@@ -437,7 +455,9 @@ export function useDocumentAutosave({
       // 3. Immediately trigger save
       await executeSave();
     } catch (err) {
-      setErrorMessage('Failed to resolve conflict: ' + (err instanceof Error ? err.message : String(err)));
+      setErrorMessage(
+        'Failed to resolve conflict: ' + (err instanceof Error ? err.message : String(err)),
+      );
     }
   }, [projectId, executeSave, setStoreConflict]);
 

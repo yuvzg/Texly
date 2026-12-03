@@ -151,7 +151,9 @@ describe('Autosave & Concurrent Edit Conflict Workflow (Integration)', () => {
       expect(screen.getByTestId('status-indicator')).toHaveTextContent('CONFLICT');
       expect(screen.getByRole('dialog')).toBeInTheDocument();
       expect(screen.getByText('Document Revision Conflict Detected')).toBeInTheDocument();
-      expect(screen.getAllByText('\\section{Local Edits from Tab 1}').length).toBeGreaterThanOrEqual(1);
+      expect(
+        screen.getAllByText('\\section{Local Edits from Tab 1}').length,
+      ).toBeGreaterThanOrEqual(1);
       expect(screen.getByText('\\section{Edited by Remote Tab 2}')).toBeInTheDocument();
     });
 
@@ -203,7 +205,9 @@ describe('Autosave & Concurrent Edit Conflict Workflow (Integration)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).toBeNull();
       expect(screen.getByTestId('status-indicator')).toHaveTextContent('CLEAN');
-      expect(screen.getByTestId('editor-textarea')).toHaveValue('\\section{Collaborator Masterpiece}');
+      expect(screen.getByTestId('editor-textarea')).toHaveValue(
+        '\\section{Collaborator Masterpiece}',
+      );
     });
 
     // Local IndexedDB draft must be deleted

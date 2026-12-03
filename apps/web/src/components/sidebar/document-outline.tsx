@@ -48,7 +48,10 @@ export function DocumentOutline({
 
   return (
     <div
-      className={cn('flex flex-col border-t border-[var(--border-subtle)] text-xs select-none', className)}
+      className={cn(
+        'flex flex-col border-t border-[var(--border-subtle)] text-xs select-none',
+        className,
+      )}
       data-testid="document-outline"
     >
       {/* Header with expand/collapse */}

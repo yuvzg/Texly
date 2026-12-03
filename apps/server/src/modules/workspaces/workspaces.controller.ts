@@ -105,7 +105,8 @@ export class WorkspacesController {
   public listMembers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const workspaceId = req.params['workspaceId'];
       if (typeof workspaceId !== 'string' || !workspaceId) {
         throw new AppError(ErrorCodeEnum.VALIDATION_FAILED, 422, 'Workspace ID is required');
@@ -127,7 +128,8 @@ export class WorkspacesController {
   ): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const workspaceId = req.params['workspaceId'];
       const targetUserId = req.params['userId'];
       if (typeof workspaceId !== 'string' || typeof targetUserId !== 'string') {
@@ -161,7 +163,8 @@ export class WorkspacesController {
   public removeMember = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const workspaceId = req.params['workspaceId'];
       const targetUserId = req.params['userId'];
       if (typeof workspaceId !== 'string' || typeof targetUserId !== 'string') {

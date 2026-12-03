@@ -9,7 +9,8 @@ test.describe('Phase 17: AI Assistant & Proposal Review', () => {
     page,
   }) => {
     let currentRevision = 1;
-    let currentContent = '\\documentclass{article}\n\\begin{document}\nHello world.\n\\end{document}';
+    let currentContent =
+      '\\documentclass{article}\n\\begin{document}\nHello world.\n\\end{document}';
     let proposalSeq = 0;
 
     const projectId = '01931a00-0000-7000-8000-000000000003';
@@ -91,10 +92,7 @@ test.describe('Phase 17: AI Assistant & Proposal Review', () => {
             summary: `Proposal #${proposalSeq}`,
             diffStats: { added: 1, removed: 0, hunks: 1 },
             validation: [],
-            proposedContent: currentContent.replace(
-              'Hello world.',
-              'Hello academic world.',
-            ),
+            proposedContent: currentContent.replace('Hello world.', 'Hello academic world.'),
             createdAt: new Date().toISOString(),
             expiresAt: new Date(Date.now() + 3600_000).toISOString(),
           };
@@ -196,7 +194,11 @@ test.describe('Phase 17: AI Assistant & Proposal Review', () => {
         });
       }
 
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: [] }) });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ data: [] }),
+      });
     });
 
     await page.goto(`/workspace?projectId=${projectId}`);

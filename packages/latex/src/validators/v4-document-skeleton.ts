@@ -56,4 +56,3 @@ export const validateDocumentSkeleton: ValidatorFn = (input) => {
 
   return issues;
 };
-

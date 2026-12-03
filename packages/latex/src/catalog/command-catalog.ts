@@ -244,13 +244,15 @@ export const ENVIRONMENT_CATALOG: EnvironmentCatalogEntry[] = [
     name: 'figure',
     category: 'figures',
     description: 'Floating figure container',
-    snippet: '\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{${1:file}}\n  \\caption{${2:Caption}}\n  \\label{fig:${3:label}}\n\\end{figure}',
+    snippet:
+      '\\begin{figure}[htbp]\n  \\centering\n  \\includegraphics[width=0.8\\linewidth]{${1:file}}\n  \\caption{${2:Caption}}\n  \\label{fig:${3:label}}\n\\end{figure}',
   },
   {
     name: 'table',
     category: 'tables',
     description: 'Floating table container',
-    snippet: '\\begin{table}[htbp]\n  \\centering\n  \\begin{tabular}{${1:llr}}\n    \\hline\n    ${2:A} & ${3:B} & ${4:C} \\\\\n    \\hline\n  \\end{tabular}\n  \\caption{${5:Caption}}\n  \\label{tab:${6:label}}\n\\end{table}',
+    snippet:
+      '\\begin{table}[htbp]\n  \\centering\n  \\begin{tabular}{${1:llr}}\n    \\hline\n    ${2:A} & ${3:B} & ${4:C} \\\\\n    \\hline\n  \\end{tabular}\n  \\caption{${5:Caption}}\n  \\label{tab:${6:label}}\n\\end{table}',
   },
   {
     name: 'tabular',
@@ -273,11 +275,9 @@ export const ENVIRONMENT_CATALOG: EnvironmentCatalogEntry[] = [
   },
 ];
 
-const commandsMap = new Map<string, CommandCatalogEntry>(
-  COMMAND_CATALOG.map((c) => [c.name, c])
-);
+const commandsMap = new Map<string, CommandCatalogEntry>(COMMAND_CATALOG.map((c) => [c.name, c]));
 const envsMap = new Map<string, EnvironmentCatalogEntry>(
-  ENVIRONMENT_CATALOG.map((e) => [e.name, e])
+  ENVIRONMENT_CATALOG.map((e) => [e.name, e]),
 );
 
 export function findCommand(name: string): CommandCatalogEntry | undefined {
@@ -299,7 +299,7 @@ export function getKnownEnvironments(): EnvironmentCatalogEntry[] {
 
 export function searchCatalog(
   query: string,
-  options?: { category?: CatalogCategory }
+  options?: { category?: CatalogCategory },
 ): Array<CommandCatalogEntry | EnvironmentCatalogEntry> {
   const q = query.toLowerCase().trim();
   const category = options?.category;
@@ -322,4 +322,3 @@ export function searchCatalog(
 
   return matches;
 }
-

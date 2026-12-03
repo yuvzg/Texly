@@ -64,4 +64,3 @@ As shown in \\cite{vaswani2017, devlin2018}.
     expect(projectSymbols.bibKeys.has('brown2020')).toBe(true);
   });
 });
-

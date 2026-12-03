@@ -48,7 +48,10 @@ export async function collectSafeOutputs(
     mainBasename.includes('..') ||
     mainBasename.includes('\0')
   ) {
-    throw new OutputCollectionError('Invalid main file basename for output collection', 'INVALID_NAME');
+    throw new OutputCollectionError(
+      'Invalid main file basename for output collection',
+      'INVALID_NAME',
+    );
   }
 
   const maxPdfBytes = limits.maxPdfMb * 1024 * 1024;

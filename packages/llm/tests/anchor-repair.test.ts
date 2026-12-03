@@ -52,7 +52,9 @@ Second line of methods.
 
     const repairReq = buildAnchorRepairRequest('Add abstract before intro', [diag], 1);
     expect(repairReq.attempt).toBe(1);
-    expect(repairReq.systemPrompt).toContain('Fix the anchors so they match the document text exactly');
+    expect(repairReq.systemPrompt).toContain(
+      'Fix the anchors so they match the document text exactly',
+    );
     expect(repairReq.userPrompt).toContain("Edit 'e1' (insert_before): ANCHOR_NOT_FOUND");
     expect(repairReq.userPrompt).toContain('Add abstract before intro');
   });
@@ -61,4 +63,3 @@ Second line of methods.
     expect(MAX_REPAIR_ATTEMPTS).toBe(1);
   });
 });
-

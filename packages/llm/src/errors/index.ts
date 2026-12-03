@@ -37,7 +37,7 @@ export class LLMError extends Error {
       details?: LLMErrorDetails | undefined;
       retryAfterMs?: number | undefined;
       cause?: unknown | undefined;
-    }
+    },
   ) {
     super(message, options.cause ? { cause: options.cause } : undefined);
     this.name = 'LLMError';
@@ -76,7 +76,7 @@ export class LLMAnchorError extends LLMError {
       anchor: string;
       occurrence?: number | undefined;
       details?: LLMErrorDetails | undefined;
-    }
+    },
   ) {
     super(message, {
       code: options.code,
@@ -114,7 +114,7 @@ export class LLMContextBudgetExceededError extends LLMError {
       availableTokens: number;
       scope: string;
       details?: LLMErrorDetails | undefined;
-    }
+    },
   ) {
     super(message, {
       code: 'CONTEXT_BUDGET_EXCEEDED',
@@ -142,7 +142,7 @@ export class LLMProviderError extends LLMError {
       retryAfterMs?: number | undefined;
       details?: LLMErrorDetails | undefined;
       cause?: unknown | undefined;
-    }
+    },
   ) {
     super(message, {
       code: options?.code ?? 'PROVIDER_ERROR',
@@ -237,4 +237,3 @@ export function normalizeLLMError(err: unknown): LLMError {
     details: { raw: err },
   });
 }
-

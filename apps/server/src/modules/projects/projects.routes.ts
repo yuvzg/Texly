@@ -117,7 +117,11 @@ export function createProjectsRouter(options: ProjectsRouterOptions): Router {
     req.body = parseResult.data;
     return options.controller.createInvite(req, res, next);
   });
-  router.post('/:projectId/invites/:inviteId/resend', inviteRateLimit, options.controller.resendInvite);
+  router.post(
+    '/:projectId/invites/:inviteId/resend',
+    inviteRateLimit,
+    options.controller.resendInvite,
+  );
   router.delete('/:projectId/invites/:inviteId', options.controller.revokeInvite);
 
   return router;

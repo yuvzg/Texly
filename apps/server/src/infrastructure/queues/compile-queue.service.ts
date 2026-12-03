@@ -52,7 +52,10 @@ export class CompileQueueService {
 
   public async publishCancellation(compilationId: string): Promise<void> {
     if (!this.redisPublisher) {
-      logger.debug({ compilationId }, 'No Redis publisher configured for active compile cancellation');
+      logger.debug(
+        { compilationId },
+        'No Redis publisher configured for active compile cancellation',
+      );
       return;
     }
     try {

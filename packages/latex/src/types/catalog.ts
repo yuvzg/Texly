@@ -31,4 +31,3 @@ export interface EnvironmentCatalogEntry {
   package?: string;
   mathMode?: boolean;
 }
-

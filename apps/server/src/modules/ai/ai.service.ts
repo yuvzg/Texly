@@ -189,16 +189,17 @@ export class AIService {
       if (err instanceof LLMError) {
         this.providerRegistry.recordFailure(resolved.providerId, { latencyMs, error: err });
         const status =
-          err.code === 'PROVIDER_RATE_LIMITED'
-            ? 429
-            : err.code === 'TIMEOUT'
-              ? 504
-              : 502;
-        throw new AppError(ErrorCodeEnum.CONFLICT, status, `OpenRouter connectivity check failed: ${err.message}`, {
-          code: err.code,
-          providerId: resolved.providerId,
-          modelId: resolved.modelId,
-        });
+          err.code === 'PROVIDER_RATE_LIMITED' ? 429 : err.code === 'TIMEOUT' ? 504 : 502;
+        throw new AppError(
+          ErrorCodeEnum.CONFLICT,
+          status,
+          `OpenRouter connectivity check failed: ${err.message}`,
+          {
+            code: err.code,
+            providerId: resolved.providerId,
+            modelId: resolved.modelId,
+          },
+        );
       }
       throw err;
     }
@@ -254,7 +255,9 @@ export class AIService {
       ...(proposal.tokensIn !== null ? { tokensIn: proposal.tokensIn } : {}),
       ...(proposal.tokensOut !== null ? { tokensOut: proposal.tokensOut } : {}),
       createdAt: proposal.createdAt.toISOString(),
-      expiresAt: (proposal.expiresAt ?? new Date(proposal.createdAt.getTime() + PROPOSAL_TTL_MS)).toISOString(),
+      expiresAt: (
+        proposal.expiresAt ?? new Date(proposal.createdAt.getTime() + PROPOSAL_TTL_MS)
+      ).toISOString(),
       resolvedAt: proposal.resolvedAt ? proposal.resolvedAt.toISOString() : null,
       resultRevision: proposal.resultRevision ?? null,
     };
@@ -426,7 +429,9 @@ export class AIService {
     } catch {
       if (this.config.fallbackModel) {
         try {
-          const fallbackResolved = this.providerRegistry.resolveWithFallback(this.config.fallbackModel);
+          const fallbackResolved = this.providerRegistry.resolveWithFallback(
+            this.config.fallbackModel,
+          );
           providerId = fallbackResolved.providerId;
           modelId = fallbackResolved.modelId;
         } catch {
@@ -492,7 +497,8 @@ export class AIService {
     // Capture immutable base snapshot inside contextManifest so worker never relies on mutable state
     const normalizedContent = doc.content.replace(/\r\n/g, '\n');
     const baseContentHash =
-      doc.contentHash || crypto.createHash('sha256').update(normalizedContent, 'utf8').digest('hex');
+      doc.contentHash ||
+      crypto.createHash('sha256').update(normalizedContent, 'utf8').digest('hex');
 
     const contextManifest: Prisma.InputJsonValue = {
       documentPath: doc.file.path,
@@ -680,11 +686,7 @@ export class AIService {
         const parsedEdits = validateStoredEditOps(editOps);
         const parsedScope = AIScopeSchema.safeParse(scope);
         if (!parsedScope.success) {
-          throw new AppError(
-            ErrorCodeEnum.CONFLICT,
-            409,
-            'Stored AI proposal scope is invalid.',
-          );
+          throw new AppError(ErrorCodeEnum.CONFLICT, 409, 'Stored AI proposal scope is invalid.');
         }
 
         const { editResult, validationReport } = applyAndValidateEdits({

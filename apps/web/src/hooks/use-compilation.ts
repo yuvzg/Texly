@@ -431,15 +431,7 @@ export function useCompilation({
         onErrorRef.current?.(msg);
       }
     },
-    [
-      isCompiling,
-      isSaving,
-      defaultEngine,
-      projectId,
-      refreshHistory,
-      startPolling,
-      viewLog,
-    ],
+    [isCompiling, isSaving, defaultEngine, projectId, refreshHistory, startPolling, viewLog],
   );
 
   // Recompile from scratch (bypass cache)

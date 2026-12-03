@@ -31,4 +31,3 @@ export function createFilesRouter(options: FilesRouterOptions): Router {
 
   return router;
 }
-

@@ -49,7 +49,8 @@ describe('Performance & ReDoS Safety', () => {
   });
 
   it('runs all 13 validators on multi-page document in milliseconds', () => {
-    const base = `\\documentclass{article}\n\\begin{document}\n` +
+    const base =
+      `\\documentclass{article}\n\\begin{document}\n` +
       `\\section{Sec}\\label{s1}\n\\cite{k1}\n\\ref{s1}\n`.repeat(50) +
       `\\end{document}`;
     const proposed = base.replace('Sec', 'Modified Sec');

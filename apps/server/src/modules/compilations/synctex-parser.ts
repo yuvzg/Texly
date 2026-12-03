@@ -215,10 +215,7 @@ export function querySyncTexForward(
 
   const matchingTags = new Set<number>();
   for (const [tag, inputPath] of parsed.inputs.entries()) {
-    if (
-      inputPath === targetPath ||
-      inputPath.toLowerCase() === targetPath.toLowerCase()
-    ) {
+    if (inputPath === targetPath || inputPath.toLowerCase() === targetPath.toLowerCase()) {
       matchingTags.add(tag);
     }
   }

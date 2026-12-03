@@ -11,11 +11,7 @@ interface DraftRecoveryBannerProps {
   onDiscard: () => void;
 }
 
-export function DraftRecoveryBanner({
-  draft,
-  onRestore,
-  onDiscard,
-}: DraftRecoveryBannerProps) {
+export function DraftRecoveryBanner({ draft, onRestore, onDiscard }: DraftRecoveryBannerProps) {
   if (!draft) return null;
 
   const dateStr = draft.updatedAt
@@ -37,7 +33,8 @@ export function DraftRecoveryBanner({
           <History className="h-4 w-4" />
         </div>
         <span>
-          <strong className="text-white font-medium">Unsaved local draft detected</strong> from {dateStr} (Revision {draft.baseRevision}).
+          <strong className="text-white font-medium">Unsaved local draft detected</strong> from{' '}
+          {dateStr} (Revision {draft.baseRevision}).
         </span>
       </div>
 
@@ -65,4 +62,3 @@ export function DraftRecoveryBanner({
     </div>
   );
 }
-

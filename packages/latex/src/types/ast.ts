@@ -86,4 +86,3 @@ export type ASTNode =
   | MathNode
   | VerbatimNode
   | CommentNode;
-

@@ -376,7 +376,8 @@ export function AiDiffReview({
         {/* Footer Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-emerald-900/50 bg-[#07110D] px-4 py-3">
           <p className="text-xs text-gray-400">
-            Accepting applies these edits atomically to <strong className="text-gray-200">{documentPath}</strong> and increments its revision.
+            Accepting applies these edits atomically to{' '}
+            <strong className="text-gray-200">{documentPath}</strong> and increments its revision.
           </p>
           <div className="flex items-center gap-2">
             {isPending && (

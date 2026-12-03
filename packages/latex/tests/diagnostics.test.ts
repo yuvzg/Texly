@@ -91,4 +91,3 @@ ERROR - Cannot find 'refs.bib'!
     expect(res.warningCount).toBe(2);
   });
 });
-

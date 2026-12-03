@@ -6,10 +6,5 @@ import { lineNumbers, highlightActiveLineGutter, highlightActiveLine } from '@co
 import type { Extension } from '@codemirror/state';
 
 export function lineNumbersExtension(): Extension[] {
-  return [
-    lineNumbers(),
-    highlightActiveLineGutter(),
-    highlightActiveLine(),
-  ];
+  return [lineNumbers(), highlightActiveLineGutter(), highlightActiveLine()];
 }
-

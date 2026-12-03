@@ -12,11 +12,7 @@ export interface EditorTabsProps {
   className?: string | undefined;
 }
 
-export function EditorTabs({
-  mainFileId,
-  onSetMainFile,
-  className = '',
-}: EditorTabsProps) {
+export function EditorTabs({ mainFileId, onSetMainFile, className = '' }: EditorTabsProps) {
   const tabs = useEditorStore((state) => state.tabs);
   const activeFileId = useEditorStore((state) => state.activeFileId);
   const cachedStates = useEditorStore((state) => state.cachedStates);
@@ -131,7 +127,10 @@ export function EditorTabs({
             )}
           >
             {/* File Icon */}
-            <IconComponent className={cn('h-3.5 w-3.5 shrink-0', iconInfo.colorClass)} aria-hidden="true" />
+            <IconComponent
+              className={cn('h-3.5 w-3.5 shrink-0', iconInfo.colorClass)}
+              aria-hidden="true"
+            />
 
             {/* Tab Title */}
             <span className="truncate flex-1 text-xs">{tab.name}</span>
@@ -260,7 +259,8 @@ export function EditorTabs({
               <span id="unsaved-modal-title">Unsaved Changes</span>
             </div>
             <p className="text-xs text-zinc-300">
-              This document has unsaved modifications. Closing this tab will discard any uncommitted edits.
+              This document has unsaved modifications. Closing this tab will discard any uncommitted
+              edits.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#27272A]/40">
               <button
@@ -286,4 +286,3 @@ export function EditorTabs({
     </div>
   );
 }
-

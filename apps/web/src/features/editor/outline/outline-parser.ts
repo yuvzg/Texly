@@ -81,7 +81,8 @@ export class RegexOutlineParser implements OutlineParser {
 
     // Regex matching section commands with optional '*' and '{'
     // Matches when command is at line start or preceded by whitespace, not commented out with '%'
-    const headingRegex = /^[ \t]*\\(part|chapter|section|subsection|subsubsection|paragraph)(\*)?\s*\{/gm;
+    const headingRegex =
+      /^[ \t]*\\(part|chapter|section|subsection|subsubsection|paragraph)(\*)?\s*\{/gm;
     let match: RegExpExecArray | null;
 
     while ((match = headingRegex.exec(content)) !== null) {

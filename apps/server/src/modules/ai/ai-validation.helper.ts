@@ -3,11 +3,7 @@ import { EditOpSchema, type AIScope, type AIValidationResult, type EditOp } from
 import { applyEdits, type EditOp as LLMEditOp } from '@texly/llm';
 import { validateProposal, type SelectionRange } from '@texly/latex';
 
-export function offsetsToSelectionRange(
-  content: string,
-  from: number,
-  to: number,
-): SelectionRange {
+export function offsetsToSelectionRange(content: string, from: number, to: number): SelectionRange {
   const clampedFrom = Math.max(0, Math.min(from, content.length));
   const clampedTo = Math.max(clampedFrom, Math.min(to, content.length));
 
@@ -52,9 +48,7 @@ export function applyAndValidateEdits(params: {
       ? { startOffset: params.scope.from, endOffset: params.scope.to }
       : undefined;
 
-  const editOptions = scopeRange
-    ? { scope: 'selection' as const, scopeRange }
-    : undefined;
+  const editOptions = scopeRange ? { scope: 'selection' as const, scopeRange } : undefined;
 
   const editResult = applyEdits(params.baseContent, toLLMEdits(params.edits), editOptions);
 

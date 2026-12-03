@@ -119,7 +119,14 @@ export class LatexScanner {
         const line = this.line;
         const column = this.col;
         this.advance();
-        tokens.push({ type: 'open_brace', value: '{', start: startOffset, end: this.offset, line, column });
+        tokens.push({
+          type: 'open_brace',
+          value: '{',
+          start: startOffset,
+          end: this.offset,
+          line,
+          column,
+        });
         continue;
       }
       if (char === '}') {
@@ -127,7 +134,14 @@ export class LatexScanner {
         const line = this.line;
         const column = this.col;
         this.advance();
-        tokens.push({ type: 'close_brace', value: '}', start: startOffset, end: this.offset, line, column });
+        tokens.push({
+          type: 'close_brace',
+          value: '}',
+          start: startOffset,
+          end: this.offset,
+          line,
+          column,
+        });
         continue;
       }
       if (char === '[') {
@@ -135,7 +149,14 @@ export class LatexScanner {
         const line = this.line;
         const column = this.col;
         this.advance();
-        tokens.push({ type: 'open_bracket', value: '[', start: startOffset, end: this.offset, line, column });
+        tokens.push({
+          type: 'open_bracket',
+          value: '[',
+          start: startOffset,
+          end: this.offset,
+          line,
+          column,
+        });
         continue;
       }
       if (char === ']') {
@@ -143,7 +164,14 @@ export class LatexScanner {
         const line = this.line;
         const column = this.col;
         this.advance();
-        tokens.push({ type: 'close_bracket', value: ']', start: startOffset, end: this.offset, line, column });
+        tokens.push({
+          type: 'close_bracket',
+          value: ']',
+          start: startOffset,
+          end: this.offset,
+          line,
+          column,
+        });
         continue;
       }
 

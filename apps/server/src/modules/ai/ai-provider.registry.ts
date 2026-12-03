@@ -12,11 +12,7 @@ import {
   type LLMStructuredRequest,
   type LLMStructuredResponse,
 } from '@texly/llm';
-import {
-  formatModelSpec,
-  getModelRegistryEntry,
-  parseModelSpec,
-} from './ai-model-registry.js';
+import { formatModelSpec, getModelRegistryEntry, parseModelSpec } from './ai-model-registry.js';
 import { OpenRouterProvider } from './openrouter.provider.js';
 
 export interface ProviderKeysConfig {
@@ -108,7 +104,9 @@ class HttpOpenAIProvider implements LLMProvider {
       const parsedJson: unknown = JSON.parse(rawText);
       const parsed = request.schema.safeParse(parsedJson);
       if (!parsed.success) {
-        throw new LLMValidationError(`Structured output validation failed: ${parsed.error.message}`);
+        throw new LLMValidationError(
+          `Structured output validation failed: ${parsed.error.message}`,
+        );
       }
 
       const modelInfo = KNOWN_MODELS[request.modelId];
@@ -194,7 +192,9 @@ class HttpAnthropicProvider implements LLMProvider {
       const parsedJson: unknown = JSON.parse(rawText);
       const parsed = request.schema.safeParse(parsedJson);
       if (!parsed.success) {
-        throw new LLMValidationError(`Structured output validation failed: ${parsed.error.message}`);
+        throw new LLMValidationError(
+          `Structured output validation failed: ${parsed.error.message}`,
+        );
       }
 
       const modelInfo = KNOWN_MODELS[request.modelId];
@@ -262,10 +262,10 @@ export class AIProviderRegistry {
 
     const provider = this.providers.get(providerId);
     if (!provider) {
-      throw new LLMProviderError(
-        `LLM provider '${providerId}' is not configured on this server.`,
-        { code: 'PROVIDER_ERROR', isRetryable: false },
-      );
+      throw new LLMProviderError(`LLM provider '${providerId}' is not configured on this server.`, {
+        code: 'PROVIDER_ERROR',
+        isRetryable: false,
+      });
     }
 
     return { provider, providerId, modelId };
@@ -320,7 +320,11 @@ export class AIProviderRegistry {
 
   public recordSuccess(
     providerId: string,
-    info: { latencyMs: number; totalTokens?: number | undefined; costMicroUsd?: number | undefined },
+    info: {
+      latencyMs: number;
+      totalTokens?: number | undefined;
+      costMicroUsd?: number | undefined;
+    },
   ): void {
     const m = this.ensureMetrics(providerId);
     m.requestCount += 1;

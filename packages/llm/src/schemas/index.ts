@@ -65,11 +65,9 @@ export const MAX_EDITS_PER_PROPOSAL = 40;
 export const StructuredLLMResponseSchema = z
   .object({
     summary: z.string().min(1, { message: 'Summary must not be empty' }),
-    edits: z
-      .array(EditOpSchema)
-      .max(MAX_EDITS_PER_PROPOSAL, {
-        message: `Maximum of ${MAX_EDITS_PER_PROPOSAL} edit operations allowed per proposal`,
-      }),
+    edits: z.array(EditOpSchema).max(MAX_EDITS_PER_PROPOSAL, {
+      message: `Maximum of ${MAX_EDITS_PER_PROPOSAL} edit operations allowed per proposal`,
+    }),
     warnings: z.array(z.string()).default([]),
   })
   .strict();
@@ -102,10 +100,9 @@ export function parseStructuredLLMResponse(input: unknown): StructuredLLMRespons
     }));
     throw new LLMInvalidStructuredOutputError(
       `Structured output validation failed: ${formattedErrors.map((e) => `${e.path}: ${e.message}`).join(', ')}`,
-      { errors: formattedErrors, raw: parsedJson }
+      { errors: formattedErrors, raw: parsedJson },
     );
   }
 
   return result.data;
 }
-

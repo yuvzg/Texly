@@ -94,7 +94,9 @@ export function PresenceBar({
                 <span
                   className={cn(
                     'absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[var(--bg-main)]',
-                    user.status === 'online' ? 'bg-[var(--status-success)]' : 'bg-[var(--status-warning)]',
+                    user.status === 'online'
+                      ? 'bg-[var(--status-success)]'
+                      : 'bg-[var(--status-warning)]',
                   )}
                 />
               </div>

@@ -44,7 +44,10 @@ export function createApiRouter(container: AppContainer): Router {
   router.use('/auth', container.authRouter);
   router.use('/users', container.usersRouter);
   router.use('/workspaces', container.workspacesRouter);
-  router.use('/projects/:projectId/documents/:documentId/ai-proposals', container.documentAIProposalsRouter);
+  router.use(
+    '/projects/:projectId/documents/:documentId/ai-proposals',
+    container.documentAIProposalsRouter,
+  );
   router.use('/projects/:projectId/documents', container.documentsRouter);
   router.use('/documents', container.documentsRouter);
   router.use('/projects/:projectId/files', container.filesRouter);

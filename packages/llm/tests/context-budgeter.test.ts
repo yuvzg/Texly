@@ -1,8 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  allocateContextBudget,
-  estimateTokens,
-} from '../src/context/index.js';
+import { allocateContextBudget, estimateTokens } from '../src/context/index.js';
 import { LLMContextBudgetExceededError } from '../src/errors/index.js';
 
 describe('Context Budgeter', () => {
@@ -62,7 +59,7 @@ describe('Context Budgeter', () => {
           name: 'main.tex',
           content: hugeDocument,
         },
-      })
+      }),
     ).toThrow(LLMContextBudgetExceededError);
   });
 
@@ -86,6 +83,8 @@ describe('Context Budgeter', () => {
       ],
     });
 
-    expect(res.truncations.some((t) => t.itemId === 'att-1' && (t.truncated || t.dropped))).toBe(true);
+    expect(res.truncations.some((t) => t.itemId === 'att-1' && (t.truncated || t.dropped))).toBe(
+      true,
+    );
   });
 });

@@ -149,7 +149,8 @@ export class ProjectsController {
   public listMembers = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const members = await this.projectsService.listMembers(projectId, userId);
       res.status(200).json({
@@ -168,7 +169,8 @@ export class ProjectsController {
   ): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const targetUserId = this.extractParam(req, 'userId');
       const member = await this.projectsService.updateMemberRole(
@@ -189,7 +191,8 @@ export class ProjectsController {
   public removeMember = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const targetUserId = this.extractParam(req, 'userId');
       await this.projectsService.removeMember(projectId, actorId, targetUserId);
@@ -205,7 +208,8 @@ export class ProjectsController {
   public listInvites = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const invites = await this.projectsService.listInvites(projectId, actorId);
       res.status(200).json({
@@ -220,7 +224,8 @@ export class ProjectsController {
   public createInvite = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const originHeader =
         typeof req.headers.origin === 'string' && /^https?:\/\/[^/]+$/i.test(req.headers.origin)
@@ -245,7 +250,8 @@ export class ProjectsController {
   public resendInvite = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const inviteId = this.extractParam(req, 'inviteId');
       const originHeader =
@@ -270,7 +276,8 @@ export class ProjectsController {
   public revokeInvite = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const actorId = req.user?.id;
-      if (!actorId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!actorId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const projectId = this.extractParam(req, 'projectId');
       const inviteId = this.extractParam(req, 'inviteId');
       await this.projectsService.revokeInvite(projectId, actorId, inviteId);
@@ -286,7 +293,8 @@ export class ProjectsController {
   public acceptInvite = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userId = req.user?.id;
-      if (!userId) throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
+      if (!userId)
+        throw new AppError(ErrorCodeEnum.UNAUTHENTICATED, 401, 'Authentication required');
       const result = await this.projectsService.acceptInvite(userId, req.body.token);
       res.status(200).json({
         data: result,

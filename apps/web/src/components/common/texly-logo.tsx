@@ -38,7 +38,9 @@ export function TexlyLogo({
       </div>
       {showText && (
         <div className="flex flex-col leading-none">
-          <div className={`text-[var(--text-primary)] tracking-tight flex items-center ${textSize}`}>
+          <div
+            className={`text-[var(--text-primary)] tracking-tight flex items-center ${textSize}`}
+          >
             <span>Texly</span>
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-blue-hover)] ml-1" />
           </div>

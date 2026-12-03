@@ -597,7 +597,9 @@ export function buildOpenApiRegistry(): OpenAPIRegistry {
       200: {
         description: 'Main file set successfully',
         content: {
-          'application/json': { schema: createSuccessEnvelopeSchema(z.object({ success: z.boolean() })) },
+          'application/json': {
+            schema: createSuccessEnvelopeSchema(z.object({ success: z.boolean() })),
+          },
         },
       },
     },

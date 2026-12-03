@@ -207,7 +207,7 @@ describe('File Management & Document Workflow (Integration E2E)', () => {
     // 8. Move 'conclusion.tex' into 'sections' folder using drag-and-drop
     const sectionsNode = projectFilesState.find((f) => f.name === 'sections')!;
     const conclusionNode = projectFilesState.find((f) => f.name === 'conclusion.tex')!;
-    
+
     // Simulate drop on 'sections' folder
     const sectionsEl = screen.getByText('sections');
     fireEvent.drop(sectionsEl, {
@@ -255,4 +255,3 @@ describe('File Management & Document Workflow (Integration E2E)', () => {
     });
   });
 });
-

@@ -73,7 +73,10 @@ describe('Quota, Workspace Isolation, Output Safety & Redaction', () => {
     const manager = new WorkDirManager(tmpRoot);
     const workDirs = await manager.createJobDir('job-big-pdf');
 
-    await fs.promises.writeFile(path.join(workDirs.outDir, 'main.pdf'), Buffer.alloc(2 * 1024 * 1024));
+    await fs.promises.writeFile(
+      path.join(workDirs.outDir, 'main.pdf'),
+      Buffer.alloc(2 * 1024 * 1024),
+    );
     await fs.promises.writeFile(path.join(workDirs.outDir, 'main.log'), 'ok');
 
     await expect(
