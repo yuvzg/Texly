@@ -63,13 +63,13 @@ function AcceptInviteContent() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#050807] p-4 text-zinc-100">
-      <div className="w-full max-w-md space-y-4 rounded-xl border border-[#003D30] bg-[#0A120E] p-6 text-center shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center bg-[#050505] p-4 text-zinc-100">
+      <div className="w-full max-w-md space-y-4 rounded-xl border border-[#27272A] bg-[#111114] p-6 text-center shadow-2xl">
         {status === 'loading' && (
-          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#00D69A]" />
+          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#60A5FA]" />
         )}
         {status === 'success' && (
-          <CheckCircle2 className="mx-auto h-8 w-8 text-[#00D69A]" />
+          <CheckCircle2 className="mx-auto h-8 w-8 text-[#60A5FA]" />
         )}
         {status === 'error' && <XCircle className="mx-auto h-8 w-8 text-red-400" />}
 
@@ -86,7 +86,7 @@ function AcceptInviteContent() {
             <Button
               type="button"
               onClick={() => router.push(`/workspace?projectId=${projectId}`)}
-              className="bg-[#00D69A] font-semibold text-[#050807] hover:bg-[#00C08A]"
+              className="bg-[#2563EB] font-semibold text-[#F5F5F5] hover:bg-[#00C08A]"
             >
               Open Project
             </Button>
@@ -96,7 +96,7 @@ function AcceptInviteContent() {
                 <Button
                   type="button"
                   onClick={() => void handleSwitchAccount()}
-                  className="bg-[#00D69A] font-semibold text-[#050807] hover:bg-[#00C08A]"
+                  className="bg-[#2563EB] font-semibold text-[#F5F5F5] hover:bg-[#00C08A]"
                 >
                   <LogOut className="mr-1.5 h-3.5 w-3.5" />
                   Switch Account
@@ -104,7 +104,7 @@ function AcceptInviteContent() {
               )}
               <Link
                 href="/dashboard"
-                className="inline-flex h-8 items-center rounded-md border border-[#003D30] px-3 text-xs text-zinc-200 hover:bg-[#003D30]/40"
+                className="inline-flex h-8 items-center rounded-md border border-[#27272A] px-3 text-xs text-zinc-200 hover:bg-[#172554]/40"
               >
                 Go to Dashboard
               </Link>
@@ -121,7 +121,7 @@ export default function AcceptInvitePage() {
     <ProtectedRoute>
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-[#050807] text-xs text-zinc-400">
+          <div className="flex min-h-screen items-center justify-center bg-[#050505] text-xs text-zinc-400">
             Loading invitation...
           </div>
         }

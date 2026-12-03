@@ -46,8 +46,8 @@ export function CompileStatusChip({
           className="relative flex h-2 w-2"
           title="Realtime WebSocket connected"
         >
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00D69A] opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00D69A]" />
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2563EB] opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#2563EB]" />
         </span>
       );
     }
@@ -83,11 +83,11 @@ export function CompileStatusChip({
         <div
           data-testid="status-chip-queued"
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#003D30]/60 text-[#00D69A] border border-[#00D69A]/30',
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--accent-blue-subtle)] text-white border border-[var(--accent-blue)]/40',
             className,
           )}
         >
-          <Clock className="h-3 w-3 animate-pulse text-[#00D69A]" />
+          <Clock className="h-3 w-3 animate-pulse text-[var(--accent-blue-hover)]" />
           <span>Queued ({engine.toLowerCase()})</span>
           {renderLiveDot()}
         </div>
@@ -98,11 +98,11 @@ export function CompileStatusChip({
         <div
           data-testid="status-chip-running"
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#003D30]/80 text-[#00D69A] border border-[#00D69A]/40 shadow-[0_0_10px_rgba(0,214,154,0.1)]',
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--accent-blue-subtle)] text-white border border-[var(--accent-blue)]/50',
             className,
           )}
         >
-          <Loader2 className="h-3 w-3 animate-spin text-[#00D69A]" />
+          <Loader2 className="h-3 w-3 animate-spin text-[var(--accent-blue-hover)]" />
           <span>Compiling... ({engine.toLowerCase()})</span>
           {renderLiveDot()}
         </div>
@@ -114,12 +114,12 @@ export function CompileStatusChip({
           data-testid="status-chip-succeeded"
           onClick={onClickHistory}
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 dark:bg-[#003D30] text-emerald-700 dark:text-[#00D69A] border border-emerald-200 dark:border-[#00D69A]/40 cursor-pointer hover:bg-emerald-100 dark:hover:bg-[#003D30]/80 transition-colors',
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-surface)] text-[var(--status-success)] border border-[var(--border-default)] cursor-pointer hover:bg-[var(--bg-elevated)] transition-colors',
             className,
           )}
           title="Click to view compilation history"
         >
-          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-[#00D69A]" />
+          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-[#60A5FA]" />
           <span>Succeeded</span>
           {currentCompilation && currentCompilation.warningCount > 0 && (
             <span className="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[10px] px-1 rounded font-semibold border border-amber-300/30">
@@ -128,7 +128,7 @@ export function CompileStatusChip({
             </span>
           )}
           {currentCompilation?.durationMs ? (
-            <span className="text-gray-400 dark:text-[#00D69A]/60 font-normal">
+            <span className="text-gray-400 dark:text-[#60A5FA]/60 font-normal">
               {(currentCompilation.durationMs / 1000).toFixed(1)}s
             </span>
           ) : null}
@@ -186,7 +186,7 @@ export function CompileStatusChip({
         <div
           data-testid="status-chip-cancelled"
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-[#0A1310] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-[#00D69A]/15',
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 dark:bg-[#111114] text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-[#27272A]',
             className,
           )}
         >
@@ -204,12 +204,12 @@ export function CompileStatusChip({
             data-testid="status-chip-idle"
             onClick={onClickHistory}
             className={cn(
-              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-[#0A1310] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-[#00D69A]/20 cursor-pointer hover:bg-gray-100 dark:hover:bg-[#0C1814] transition-colors',
+              'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-[#111114] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-[#27272A] cursor-pointer hover:bg-gray-100 dark:hover:bg-[#0C1814] transition-colors',
               className,
             )}
             title="Last successful compilation"
           >
-            <CheckCircle2 className="h-3 w-3 text-emerald-500 dark:text-[#00D69A]" />
+            <CheckCircle2 className="h-3 w-3 text-emerald-500 dark:text-[#60A5FA]" />
             <span>Ready ({lastSuccessfulCompilation.engine.toLowerCase()})</span>
             {lastSuccessfulCompilation.finishedAt && (
               <span className="text-gray-400 dark:text-gray-500 text-[11px]">
@@ -225,11 +225,11 @@ export function CompileStatusChip({
         <div
           data-testid="status-chip-not-compiled"
           className={cn(
-            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-[#0A1310] text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-[#00D69A]/15',
+            'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-gray-50 dark:bg-[#111114] text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-[#27272A]',
             className,
           )}
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-[#00D69A]/40" />
+          <span className="w-1.5 h-1.5 rounded-full bg-gray-400 dark:bg-[#2563EB]/40" />
           <span>Not compiled</span>
           {renderLiveDot()}
         </div>

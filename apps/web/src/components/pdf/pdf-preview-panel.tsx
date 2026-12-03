@@ -84,7 +84,7 @@ export function PdfPreviewPanel({
   return (
     <div
       className={cn(
-        'flex flex-col h-full bg-[#050807] border-l border-[#003D30]/40 overflow-hidden relative select-none',
+        'flex flex-col h-full bg-[#050505] border-l border-[#27272A]/40 overflow-hidden relative select-none',
         className,
       )}
       data-testid="pdf-preview-panel"
@@ -110,8 +110,8 @@ export function PdfPreviewPanel({
         </div>
       )}
 
-      {/* 2. Main PDF Viewport with Light Background for pages */}
-      <div className="flex-1 overflow-hidden relative bg-[#1A1F1D] flex flex-col items-center justify-center">
+      {/* 2. Main PDF Viewport */}
+      <div className="flex-1 overflow-hidden relative bg-[var(--bg-secondary)] flex flex-col items-center justify-center">
         {pdfUrl ? (
           <PdfViewer
             pdfUrl={pdfUrl}
@@ -132,19 +132,19 @@ export function PdfPreviewPanel({
             className="flex flex-col items-center justify-center p-8 text-center max-w-sm select-none"
             data-testid="pdf-empty-state-card"
           >
-            <div className="h-16 w-16 rounded-2xl bg-[#003D30]/40 border border-[#00D69A]/30 flex items-center justify-center mb-4 shadow-[0_0_25px_rgba(0,214,154,0.15)]">
+            <div className="h-16 w-16 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center mb-4">
               {isCompiling ? (
-                <Loader2 className="h-8 w-8 text-[#00D69A] animate-spin" />
+                <Loader2 className="h-8 w-8 text-[var(--accent-blue-hover)] animate-spin" />
               ) : (
-                <FileText className="h-8 w-8 text-[#00D69A]" />
+                <FileText className="h-8 w-8 text-[var(--text-secondary)]" />
               )}
             </div>
 
-            <h3 className="text-base font-semibold text-zinc-100 mb-1">
+            <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">
               {isCompiling ? 'Compiling Document...' : 'No PDF Compiled Yet'}
             </h3>
 
-            <p className="text-xs text-zinc-400 mb-6 leading-relaxed">
+            <p className="text-xs text-[var(--text-secondary)] mb-6 leading-relaxed">
               {isCompiling
                 ? 'Building your document with LaTeX engine. The preview will render automatically.'
                 : 'Press Compile to preview your document and view generated output.'}
@@ -153,7 +153,7 @@ export function PdfPreviewPanel({
             <Button
               onClick={onCompile}
               disabled={isCompiling}
-              className="bg-[#00D69A] text-[#050807] hover:bg-[#00BF89] font-medium shadow-[0_0_15px_rgba(0,214,154,0.25)] flex items-center gap-2 cursor-pointer"
+              className="bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] font-medium flex items-center gap-2 cursor-pointer"
               data-testid="pdf-empty-compile-button"
             >
               {isCompiling ? (
@@ -172,15 +172,15 @@ export function PdfPreviewPanel({
         {/* 3. Floating Pill Toolbar (Docked Bottom-Center) */}
         {pdfUrl && (
           <div
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0A120E]/90 backdrop-blur-md border border-[#00D69A]/25 shadow-2xl text-xs text-zinc-200"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-elevated)]/95 backdrop-blur-md border border-[var(--border-default)] shadow-2xl text-xs text-[var(--text-primary)]"
             data-testid="pdf-floating-pill"
           >
             {/* Zoom Controls */}
-            <div className="flex items-center gap-1 border-r border-[#003D30]/60 pr-2">
+            <div className="flex items-center gap-1 border-r border-[#27272A]/60 pr-2">
               <button
                 type="button"
                 onClick={handleZoomOut}
-                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#003D30]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#172554]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer"
                 title="Zoom Out"
                 aria-label="Zoom out"
               >
@@ -190,7 +190,7 @@ export function PdfPreviewPanel({
               <button
                 type="button"
                 onClick={handleZoomIn}
-                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#003D30]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#172554]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer"
                 title="Zoom In"
                 aria-label="Zoom in"
               >
@@ -199,7 +199,7 @@ export function PdfPreviewPanel({
             </div>
 
             {/* Page Navigation */}
-            <div className="flex items-center gap-1 border-r border-[#003D30]/60 pr-2">
+            <div className="flex items-center gap-1 border-r border-[#27272A]/60 pr-2">
               <button
                 type="button"
                 onClick={() => {
@@ -211,7 +211,7 @@ export function PdfPreviewPanel({
                   }
                 }}
                 disabled={currentPage <= 1}
-                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#003D30]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#172554]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
                 title="Previous Page"
                 aria-label="Previous page"
               >
@@ -231,7 +231,7 @@ export function PdfPreviewPanel({
                   }
                 }}
                 disabled={currentPage >= totalPages}
-                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#003D30]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                className="h-6 w-6 rounded-full flex items-center justify-center hover:bg-[#172554]/50 text-zinc-400 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
                 title="Next Page"
                 aria-label="Next page"
               >
@@ -244,7 +244,7 @@ export function PdfPreviewPanel({
               type="button"
               onClick={onGoToPdf}
               disabled={!onGoToPdf}
-              className="flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-[#003D30]/50 text-[#00D69A] font-medium transition-colors cursor-pointer disabled:opacity-40 text-[11px]"
+              className="flex items-center gap-1 px-2 py-0.5 rounded-full hover:bg-[#172554]/50 text-[#60A5FA] font-medium transition-colors cursor-pointer disabled:opacity-40 text-[11px]"
               title="Go to PDF (SyncTeX forward sync)"
               aria-label="Go to PDF"
               data-testid="go-to-pdf-button"

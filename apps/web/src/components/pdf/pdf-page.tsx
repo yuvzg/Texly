@@ -276,7 +276,7 @@ export const PdfPage = memo(function PdfPage({
           className="absolute inset-0 flex items-center justify-center bg-gray-50/50 dark:bg-gray-900/10 pointer-events-none"
           aria-label={`Loading page ${pageNumber}`}
         >
-          {isRendering && <Loader2 className="h-5 w-5 animate-spin text-[#00D69A]/70" />}
+          {isRendering && <Loader2 className="h-5 w-5 animate-spin text-[#60A5FA]/70" />}
         </div>
       )}
 
@@ -284,7 +284,7 @@ export const PdfPage = memo(function PdfPage({
       {highlightRect && (
         <div
           data-testid="synctex-highlight-overlay"
-          className="absolute pointer-events-none rounded-xs bg-[#00D69A]/25 ring-2 ring-[#00D69A] animate-pulse z-20"
+          className="absolute pointer-events-none rounded-xs bg-[#2563EB]/25 ring-2 ring-[#2563EB] animate-pulse z-20"
           style={{
             left: `${Math.max(0, highlightRect.x * scale)}px`,
             top: `${Math.max(0, highlightRect.y * scale)}px`,

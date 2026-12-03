@@ -4,6 +4,8 @@ import type {
   CreateFileRequest,
   UpdateFileRequest,
   FileListResponseData,
+  UploadAssetInitResponseData,
+  UploadedAssetDTO,
 } from '@texly/shared';
 
 /**
@@ -66,5 +68,43 @@ export async function setMainFile(
  */
 export async function restoreFile(projectId: string, fileId: string): Promise<ProjectFileDTO> {
   return apiClient.post<ProjectFileDTO>(`/projects/${projectId}/files/${fileId}/restore`, {});
+}
+
+/**
+ * Uploads a binary image/figure asset into the project file tree.
+ */
+export async function uploadProjectAsset(
+  projectId: string,
+  file: File,
+  parentId: string | null = null,
+): Promise<{ asset: UploadedAssetDTO; file: ProjectFileDTO }> {
+  const init = await apiClient.post<UploadAssetInitResponseData>(
+    `/projects/${projectId}/assets/uploads`,
+    {
+      name: file.name,
+      sizeBytes: file.size,
+      declaredType: file.type || 'application/octet-stream',
+      parentId,
+    },
+  );
+
+  try {
+    return await apiClient.putRaw<{ asset: UploadedAssetDTO; file: ProjectFileDTO }>(
+      `/projects/${projectId}/assets/uploads/${init.assetId}/content`,
+      file,
+      file.type || 'application/octet-stream',
+    );
+  } catch (err) {
+    // Clean up pending asset record if content upload failed
+    void apiClient.delete(`/projects/${projectId}/assets/uploads/${init.assetId}`).catch(() => {});
+    throw err;
+  }
+}
+
+/**
+ * Fetches an uploaded project asset as a Blob for authenticated preview.
+ */
+export async function fetchProjectAssetBlob(projectId: string, assetId: string): Promise<Blob> {
+  return apiClient.fetchBlob(`/projects/${projectId}/assets/${assetId}/content`);
 }
 

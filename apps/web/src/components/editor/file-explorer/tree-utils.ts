@@ -165,7 +165,7 @@ export function getFileIcon(
 
   switch (ext) {
     case '.tex':
-      return { icon: FileCode, colorClass: 'text-[#00D69A]' };
+      return { icon: FileCode, colorClass: 'text-[#60A5FA]' };
     case '.bib':
       return { icon: BookOpen, colorClass: 'text-cyan-400' };
     case '.sty':

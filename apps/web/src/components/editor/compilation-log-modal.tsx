@@ -19,9 +19,9 @@ export function CompilationLogModal({ log, isOpen, onClose }: CompilationLogModa
       data-testid="compilation-log-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
     >
-      <div className="bg-white dark:bg-[#0A1310] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#00D69A]/20 w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-[#111114] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#27272A] w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-[#00D69A]/15 bg-gray-50 dark:bg-[#003D30]/30">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-[#27272A] bg-gray-50 dark:bg-[#172554]/30">
           <div className="flex items-center gap-3">
             <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
               Compilation Diagnostics
@@ -37,19 +37,19 @@ export function CompilationLogModal({ log, isOpen, onClose }: CompilationLogModa
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-[#00D69A] hover:bg-gray-200 dark:hover:bg-[#003D30]/60 transition-colors cursor-pointer"
+            className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-[#60A5FA] hover:bg-gray-200 dark:hover:bg-[#172554]/60 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tab buttons */}
-        <div className="flex border-b border-gray-200 dark:border-[#00D69A]/15 px-5 pt-2 bg-white dark:bg-[#0A1310] gap-4 text-xs font-medium">
+        <div className="flex border-b border-gray-200 dark:border-[#27272A] px-5 pt-2 bg-white dark:bg-[#111114] gap-4 text-xs font-medium">
           <button
             onClick={() => setActiveTab('diagnostics')}
             className={`pb-2 border-b-2 cursor-pointer transition-colors ${
               activeTab === 'diagnostics'
-                ? 'border-[#00D69A] text-[#00D69A] font-semibold'
+                ? 'border-[#2563EB] text-[#60A5FA] font-semibold'
                 : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
             }`}
           >
@@ -60,7 +60,7 @@ export function CompilationLogModal({ log, isOpen, onClose }: CompilationLogModa
               onClick={() => setActiveTab('raw')}
               className={`pb-2 border-b-2 cursor-pointer transition-colors ${
                 activeTab === 'raw'
-                  ? 'border-[#00D69A] text-[#00D69A] font-semibold'
+                  ? 'border-[#2563EB] text-[#60A5FA] font-semibold'
                   : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
               }`}
             >
@@ -106,7 +106,7 @@ export function CompilationLogModal({ log, isOpen, onClose }: CompilationLogModa
                       </div>
                       <p className="font-mono text-xs">{diag.message}</p>
                       {diag.context && (
-                        <pre className="mt-1.5 p-1.5 bg-white/70 dark:bg-[#050807] rounded text-[11px] text-gray-600 dark:text-gray-400 overflow-x-auto border border-gray-100 dark:border-[#00D69A]/10">
+                        <pre className="mt-1.5 p-1.5 bg-white/70 dark:bg-[#050505] rounded text-[11px] text-gray-600 dark:text-gray-400 overflow-x-auto border border-gray-100 dark:border-[#27272A]">
                           {diag.context}
                         </pre>
                       )}
@@ -131,7 +131,7 @@ export function CompilationLogModal({ log, isOpen, onClose }: CompilationLogModa
                 href={log.rawLogUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#00D69A] text-[#050807] rounded-lg font-semibold hover:bg-[#00BF89] transition-all shadow-[0_0_15px_rgba(0,214,154,0.2)]"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#2563EB] text-[#F5F5F5] rounded-lg font-semibold hover:bg-[#1D4ED8] transition-colors"
               >
                 <Download className="h-4 w-4" /> Download Raw Log
               </a>
@@ -140,7 +140,7 @@ export function CompilationLogModal({ log, isOpen, onClose }: CompilationLogModa
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-gray-200 dark:border-[#00D69A]/15 bg-gray-50 dark:bg-[#003D30]/20 flex justify-end">
+        <div className="px-5 py-3 border-t border-gray-200 dark:border-[#27272A] bg-gray-50 dark:bg-[#172554]/20 flex justify-end">
           <Button variant="outline" size="sm" onClick={onClose}>
             Close
           </Button>

@@ -46,10 +46,10 @@ export function PresenceBar({
         className={cn(
           'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
           connectionStatus === 'connected'
-            ? 'border-[#003D30] bg-[#003D30]/40 text-[#00D69A]'
+            ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--status-success)]'
             : connectionStatus === 'connecting'
-              ? 'border-amber-700/50 bg-amber-950/40 text-amber-300'
-              : 'border-zinc-700 bg-zinc-900 text-zinc-400',
+              ? 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--status-warning)]'
+              : 'border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-[var(--text-muted)]',
         )}
         title={`Realtime connection: ${connectionStatus}`}
       >
@@ -86,15 +86,15 @@ export function PresenceBar({
                 className={cn(
                   'relative flex h-6 w-6 items-center justify-center rounded-full border text-[10px] font-semibold',
                   sameDoc
-                    ? 'border-[#00D69A] bg-[#003D30] text-[#00D69A]'
-                    : 'border-zinc-700 bg-zinc-800 text-zinc-200',
+                    ? 'border-[var(--accent-blue)] bg-[var(--accent-blue-subtle)] text-white'
+                    : 'border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-secondary)]',
                 )}
               >
                 {initialsFor(user.displayName)}
                 <span
                   className={cn(
-                    'absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[#050807]',
-                    user.status === 'online' ? 'bg-[#00D69A]' : 'bg-amber-400',
+                    'absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-[var(--bg-main)]',
+                    user.status === 'online' ? 'bg-[var(--status-success)]' : 'bg-[var(--status-warning)]',
                   )}
                 />
               </div>
@@ -115,12 +115,12 @@ export function PresenceBar({
         size="sm"
         data-testid="open-collaborators-button"
         onClick={onOpenCollaborators}
-        className="h-7 border-[#003D30] bg-[#0A120E] px-2.5 text-xs text-zinc-200 hover:border-[#00D69A]/50 hover:bg-[#003D30]/40 hover:text-[#00D69A]"
+        className="h-7 border-[var(--border-default)] bg-[var(--bg-surface)] px-2.5 text-xs text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
       >
         <Users className="mr-1.5 h-3.5 w-3.5" />
         <span className="hidden sm:inline">Share</span>
         {others.length > 0 && (
-          <span className="ml-1 rounded-full bg-[#003D30] px-1.5 text-[10px] text-[#00D69A]">
+          <span className="ml-1 rounded-full bg-[var(--accent-blue-subtle)] px-1.5 text-[10px] text-white">
             {others.length}
           </span>
         )}

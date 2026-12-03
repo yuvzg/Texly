@@ -74,7 +74,7 @@ function ResetPasswordContent() {
       <div className="space-y-5">
         <div className="space-y-1 text-center sm:text-left">
           <h2 className="text-2xl font-bold tracking-tight text-white">Reset your password</h2>
-          <p className="text-sm text-[#94A3B8]">A valid reset token is required</p>
+          <p className="text-sm text-[#A1A1AA]">A valid reset token is required</p>
         </div>
         <AuthAlert
           variant="error"
@@ -95,7 +95,7 @@ function ResetPasswordContent() {
       <div className="space-y-5">
         <div className="space-y-1 text-center sm:text-left">
           <h2 className="text-2xl font-bold tracking-tight text-white">Set new password</h2>
-          <p className="text-sm text-[#94A3B8]">
+          <p className="text-sm text-[#A1A1AA]">
             Create a secure new password for your Texly account
           </p>
         </div>
@@ -157,14 +157,14 @@ function ResetPasswordContent() {
               type="submit"
               disabled={isSubmitting}
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
               {isSubmitting ? 'Resetting password...' : 'Reset password'}
             </Button>
 
-            <div className="text-center pt-2 border-t border-[#00D69A]/10">
+            <div className="text-center pt-2 border-t border-[#27272A]">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs text-[#00D69A] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs text-[#60A5FA] hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to sign in
@@ -181,8 +181,8 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-sm text-[#94A3B8]">
-          <Loader2 className="h-6 w-6 animate-spin text-[#00D69A] mx-auto mb-2" />
+        <div className="p-8 text-center text-sm text-[#A1A1AA]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#60A5FA] mx-auto mb-2" />
           Loading...
         </div>
       }

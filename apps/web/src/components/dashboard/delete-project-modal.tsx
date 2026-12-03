@@ -50,7 +50,7 @@ export function DeleteProjectModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#0A1310] border border-rose-900/40 rounded-2xl shadow-[0_0_40px_rgba(225,29,72,0.15)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="w-full max-w-md bg-[#111114] border border-rose-900/40 rounded-2xl shadow-xl shadow-black/50 overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -61,12 +61,12 @@ export function DeleteProjectModal({
             </div>
             <div>
               <h3 className="font-bold text-white text-base font-heading">Delete Project</h3>
-              <p className="text-xs text-[#94A3B8]">Confirm project deletion</p>
+              <p className="text-xs text-[#A1A1AA]">Confirm project deletion</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#94A3B8] hover:text-white hover:bg-rose-950/40 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-rose-950/40 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -80,13 +80,13 @@ export function DeleteProjectModal({
             </div>
           )}
 
-          <p className="text-sm text-[#94A3B8] leading-relaxed">
+          <p className="text-sm text-[#A1A1AA] leading-relaxed">
             Are you sure you want to delete{' '}
             <span className="font-semibold text-white">"{project.name}"</span>? This will move the
             project and its LaTeX documents to trash.
           </p>
 
-          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#00D69A]/10">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#2563EB]/10">
             <Button
               type="button"
               variant="outline"

@@ -54,11 +54,11 @@ export function CompilationHistoryModal({
       data-testid="compilation-history-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
     >
-      <div className="bg-white dark:bg-[#0A1310] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#00D69A]/20 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div className="bg-white dark:bg-[#111114] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#27272A] w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-[#00D69A]/15 bg-gray-50 dark:bg-[#003D30]/30">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-gray-200 dark:border-[#27272A] bg-gray-50 dark:bg-[#172554]/30">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-gray-500 dark:text-[#00D69A]" />
+            <Clock className="h-4 w-4 text-gray-500 dark:text-[#60A5FA]" />
             <h3 className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
               Compilation History
             </h3>
@@ -66,14 +66,14 @@ export function CompilationHistoryModal({
           <div className="flex items-center gap-2">
             <button
               onClick={onRefresh}
-              className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-[#00D69A] hover:bg-gray-200 dark:hover:bg-[#003D30]/60 transition-colors cursor-pointer"
+              className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-[#60A5FA] hover:bg-gray-200 dark:hover:bg-[#172554]/60 transition-colors cursor-pointer"
               title="Refresh history"
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={onClose}
-              className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-[#00D69A] hover:bg-gray-200 dark:hover:bg-[#003D30]/60 transition-colors cursor-pointer"
+              className="p-1 rounded text-gray-400 hover:text-gray-600 dark:hover:text-[#60A5FA] hover:bg-gray-200 dark:hover:bg-[#172554]/60 transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -87,7 +87,7 @@ export function CompilationHistoryModal({
               No recent compilations found for this project.
             </div>
           ) : (
-            <div className="divide-y divide-gray-100 dark:divide-[#00D69A]/10">
+            <div className="divide-y divide-gray-100 dark:divide-[#27272A]">
               {history.map((comp) => {
                 const isRunning = comp.status === 'RUNNING' || comp.status === 'QUEUED';
                 const isSuccess = comp.status === 'SUCCEEDED';
@@ -102,8 +102,8 @@ export function CompilationHistoryModal({
                   >
                     <div className="flex items-center gap-3">
                       <div>
-                        {isRunning && <Loader2 className="h-4 w-4 animate-spin text-[#00D69A]" />}
-                        {isSuccess && <CheckCircle2 className="h-4 w-4 text-[#00D69A]" />}
+                        {isRunning && <Loader2 className="h-4 w-4 animate-spin text-[#60A5FA]" />}
+                        {isSuccess && <CheckCircle2 className="h-4 w-4 text-[#60A5FA]" />}
                         {isFailed && <AlertCircle className="h-4 w-4 text-rose-500" />}
                         {isCancelled && <Ban className="h-4 w-4 text-gray-400" />}
                       </div>
@@ -113,11 +113,11 @@ export function CompilationHistoryModal({
                           <span className="font-medium text-gray-800 dark:text-gray-200 capitalize">
                             {comp.engine.toLowerCase()}
                           </span>
-                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-gray-100 dark:bg-[#003D30]/60 text-gray-600 dark:text-gray-300">
+                          <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-gray-100 dark:bg-[#172554]/60 text-gray-600 dark:text-gray-300">
                             {comp.trigger}
                           </span>
                           {comp.cacheHit && (
-                            <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-100 dark:bg-[#003D30] text-emerald-700 dark:text-[#00D69A] border border-[#00D69A]/30">
+                            <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-100 dark:bg-[#172554] text-emerald-700 dark:text-[#60A5FA] border border-[#27272A]">
                               CACHE
                             </span>
                           )}
@@ -162,10 +162,10 @@ export function CompilationHistoryModal({
                         size="sm"
                         variant="outline"
                         onClick={() => onViewLog(comp.id)}
-                        className="h-7 text-xs px-2 border-gray-200 dark:border-[#00D69A]/20 dark:hover:bg-[#003D30]/50"
+                        className="h-7 text-xs px-2 border-gray-200 dark:border-[#27272A] dark:hover:bg-[#172554]/50"
                         title="View log and diagnostics"
                       >
-                        <FileText className="h-3 w-3 mr-1 text-[#00D69A]" /> Log
+                        <FileText className="h-3 w-3 mr-1 text-[#60A5FA]" /> Log
                       </Button>
 
                       {comp.hasPdf && onSelectCompilation && (
@@ -176,7 +176,7 @@ export function CompilationHistoryModal({
                             onSelectCompilation(comp);
                             onClose();
                           }}
-                          className="h-7 text-xs px-2 border-[#00D69A]/30 text-[#00D69A] hover:bg-[#003D30]/50"
+                          className="h-7 text-xs px-2 border-[#27272A] text-[#60A5FA] hover:bg-[#172554]/50"
                           title="Preview this compilation's PDF"
                           data-testid={`history-preview-${comp.id}`}
                         >
@@ -204,7 +204,7 @@ export function CompilationHistoryModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-gray-200 dark:border-[#00D69A]/15 bg-gray-50 dark:bg-[#003D30]/20 flex justify-end">
+        <div className="px-5 py-3 border-t border-gray-200 dark:border-[#27272A] bg-gray-50 dark:bg-[#172554]/20 flex justify-end">
           <Button variant="outline" size="sm" onClick={onClose}>
             Close
           </Button>

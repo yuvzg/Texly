@@ -26,11 +26,11 @@ export function TexlyLogo({
   return (
     <div className={`flex items-center gap-2.5 select-none ${className}`}>
       <div
-        className="relative overflow-hidden rounded-lg flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(0,214,154,0.25)] border border-[#00D69A]/30 bg-[#003D30]"
+        className="relative overflow-hidden rounded-[var(--radius-md)] flex items-center justify-center shrink-0 border border-[var(--border-default)] bg-[var(--bg-surface)]"
         style={{ width: dim, height: dim }}
       >
         <img
-          src="/icon.jpg"
+          src="/logo.png"
           alt="Texly Logo"
           className="w-full h-full object-cover"
           loading="eager"
@@ -38,12 +38,12 @@ export function TexlyLogo({
       </div>
       {showText && (
         <div className="flex flex-col leading-none">
-          <div className={`text-[#ECFDF5] tracking-tight flex items-center ${textSize}`}>
+          <div className={`text-[var(--text-primary)] tracking-tight flex items-center ${textSize}`}>
             <span>Texly</span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#00D69A] ml-1 shadow-[0_0_8px_#00D69A]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-blue-hover)] ml-1" />
           </div>
           {subtitle && (
-            <span className="text-[10px] text-[#00D69A]/80 font-medium tracking-wide mt-0.5">
+            <span className="text-[10px] text-[var(--text-secondary)] font-medium tracking-wide mt-0.5">
               {subtitle}
             </span>
           )}

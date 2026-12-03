@@ -15,12 +15,14 @@ import type { TransactionOrigin } from '@/features/editor';
 import { DraftRecoveryBanner } from '@/components/editor/draft-recovery-banner';
 import { ToolsPanel, type ToolsPanelTab } from '@/components/editor/tools-panel';
 import { AiPanel } from '@/components/editor/ai-panel';
+import { AssetPreview } from '@/components/editor/asset-preview';
 import type { DocumentTab } from '@/stores/editor.store';
 import type {
   ProjectDTO,
   DocumentDTO,
   CompilationDiagnostic,
   CompilationLogDTO,
+  CompilationStatus,
   Engine,
   BibTool,
 } from '@texly/shared';
@@ -44,6 +46,7 @@ export interface EditorColumnProps {
   content: string;
   onContentChange: (newContent: string, origin?: TransactionOrigin) => void;
   status: SaveStatus;
+  compilationStatus?: CompilationStatus | null | undefined;
   errorMessage?: string | null | undefined;
   lastSavedAt?: Date | null | undefined;
   isLoading?: boolean | undefined;
@@ -80,6 +83,7 @@ export function EditorColumn({
   content,
   onContentChange,
   status,
+  compilationStatus = null,
   errorMessage,
   lastSavedAt,
   isLoading = false,
@@ -115,11 +119,11 @@ export function EditorColumn({
 
   return (
     <div
-      className={cn('flex flex-col h-full bg-[#050807] overflow-hidden', className)}
+      className={cn('flex flex-col h-full bg-[var(--bg-main)] overflow-hidden', className)}
       data-testid="editor-column"
     >
       <ResizablePanelGroup direction="vertical" className="flex-1 overflow-hidden">
-        {/* Upper Panel: Document Tabs, Subheader, CodeMirror, and Tools */}
+        {/* Upper Panel: Document Tabs, CodeMirror, Status Bar, and Tools */}
         <ResizablePanel
           id="editor-workspace-panel"
           order={1}
@@ -139,27 +143,19 @@ export function EditorColumn({
             />
           )}
 
-          {/* Editor Subheader / Status Bar */}
-          <EditorStatusBar
-            path={activeTab?.path || document?.path || 'main.tex'}
-            revision={document?.revision}
-            cursorPos={cursorPos}
-            stats={stats}
-            status={status}
-            errorMessage={errorMessage}
-            lastSavedAt={lastSavedAt}
-            onRetry={() => {
-              if (onFlushSave) void onFlushSave();
-            }}
-            {...(onReloadDocument ? { onReload: onReloadDocument } : {})}
-            {...(onResolveConflict ? { onResolveConflict } : {})}
-          />
-
-          {/* CodeMirror LaTeX Editor Viewport */}
-          <div className="flex-1 overflow-hidden relative bg-[#050807]">
-            {isLoading ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#050807]/80 z-20">
-                <Loader2 className="h-6 w-6 animate-spin text-[#00D69A]" />
+          {/* CodeMirror LaTeX Editor or Binary Asset Preview */}
+          <div className="flex-1 overflow-hidden relative bg-[var(--bg-main)]">
+            {activeTab?.assetId ? (
+              <AssetPreview
+                projectId={projectId}
+                assetId={activeTab.assetId}
+                path={activeTab.path}
+                name={activeTab.name}
+                mimeType={activeTab.mimeType}
+              />
+            ) : isLoading ? (
+              <div className="absolute inset-0 flex items-center justify-center bg-[var(--bg-main)]/80 z-20">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--accent-blue-hover)]" />
               </div>
             ) : (
               <CodeEditor
@@ -176,6 +172,23 @@ export function EditorColumn({
               />
             )}
           </div>
+
+          {/* Bottom Editor Status Bar */}
+          <EditorStatusBar
+            path={activeTab?.path || document?.path || 'main.tex'}
+            revision={document?.revision}
+            cursorPos={cursorPos}
+            stats={stats}
+            status={status}
+            compilationStatus={compilationStatus}
+            errorMessage={errorMessage}
+            lastSavedAt={lastSavedAt}
+            onRetry={() => {
+              if (onFlushSave) void onFlushSave();
+            }}
+            {...(onReloadDocument ? { onReload: onReloadDocument } : {})}
+            {...(onResolveConflict ? { onResolveConflict } : {})}
+          />
 
           {/* Docked Diagnostics & Tools Panel */}
           <ToolsPanel

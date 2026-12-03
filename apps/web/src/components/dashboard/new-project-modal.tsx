@@ -123,9 +123,9 @@ export function NewProjectModal({
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      <div className="relative w-full max-w-lg rounded-2xl bg-[#0A1310] border border-[#00D69A]/25 shadow-[0_0_50px_rgba(0,61,48,0.5)] overflow-hidden transition-all text-[#ECFDF5]">
+      <div className="relative w-full max-w-lg rounded-2xl bg-[#111114] border border-[#27272A] shadow-xl shadow-black/50 overflow-hidden transition-all text-[#F5F5F5]">
         {/* Header */}
-        <div className="h-16 px-6 border-b border-[#00D69A]/15 flex items-center justify-between bg-[#08100D]">
+        <div className="h-16 px-6 border-b border-[#27272A] flex items-center justify-between bg-[#0A0A0C]">
           <div>
             <h2
               id="modal-title"
@@ -133,13 +133,13 @@ export function NewProjectModal({
             >
               Create New Project
             </h2>
-            <p className="text-[11px] text-[#94A3B8]">
+            <p className="text-[11px] text-[#A1A1AA]">
               Initialize a new LaTeX document in your workspace
             </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-[#94A3B8] hover:text-white rounded-lg hover:bg-[#003D30]/40 transition-colors"
+            className="p-1.5 text-[#A1A1AA] hover:text-white rounded-lg hover:bg-[#172554]/40 transition-colors"
             aria-label="Close dialog"
           >
             <X className="h-5 w-5" />
@@ -156,7 +156,7 @@ export function NewProjectModal({
           {/* Project Name */}
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-white">
-              Project Name <span className="text-[#00D69A]">*</span>
+              Project Name <span className="text-[#60A5FA]">*</span>
             </label>
             <input
               type="text"
@@ -165,7 +165,7 @@ export function NewProjectModal({
               placeholder="e.g., Quantum Computing Notes"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-colors"
               autoFocus
             />
           </div>
@@ -177,7 +177,7 @@ export function NewProjectModal({
               <select
                 value={workspaceId}
                 onChange={(e) => setWorkspaceId(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
               >
                 {workspaces.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -197,7 +197,7 @@ export function NewProjectModal({
               placeholder="Brief summary of document goals..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-colors"
             />
           </div>
 
@@ -215,18 +215,18 @@ export function NewProjectModal({
                     onClick={() => setTemplate(t.id)}
                     className={`flex flex-col items-start p-2.5 rounded-xl border text-left transition-all relative cursor-pointer ${
                       isSelected
-                        ? 'border-[#00D69A] bg-[#003D30]/70 ring-1 ring-[#00D69A] shadow-[0_0_15px_rgba(0,214,154,0.15)]'
-                        : 'border-[#00D69A]/15 hover:border-[#00D69A]/30 bg-[#08120F]'
+                        ? 'border-[#2563EB] bg-[#172554]/70 ring-1 ring-[#2563EB]'
+                        : 'border-[#27272A] hover:border-[#27272A] bg-[#08120F]'
                     }`}
                   >
                     <div className="flex items-center justify-between w-full mb-1">
                       <Icon
-                        className={`h-4 w-4 ${isSelected ? 'text-[#00D69A]' : 'text-[#94A3B8]'}`}
+                        className={`h-4 w-4 ${isSelected ? 'text-[#60A5FA]' : 'text-[#A1A1AA]'}`}
                       />
-                      {isSelected && <Check className="h-3.5 w-3.5 text-[#00D69A]" />}
+                      {isSelected && <Check className="h-3.5 w-3.5 text-[#60A5FA]" />}
                     </div>
                     <span className="text-xs font-semibold text-white leading-tight">{t.name}</span>
-                    <span className="text-[11px] text-[#94A3B8] leading-tight mt-0.5 line-clamp-2">
+                    <span className="text-[11px] text-[#A1A1AA] leading-tight mt-0.5 line-clamp-2">
                       {t.description}
                     </span>
                   </button>
@@ -246,8 +246,8 @@ export function NewProjectModal({
                   onClick={() => setEngine(eng)}
                   className={`h-9 px-2 text-xs font-medium rounded-lg border text-center transition-all cursor-pointer ${
                     engine === eng
-                      ? 'border-[#00D69A] bg-[#003D30] text-[#00D69A] font-semibold ring-1 ring-[#00D69A]'
-                      : 'border-[#00D69A]/15 bg-[#08120F] text-[#94A3B8] hover:text-white'
+                      ? 'border-[#2563EB] bg-[#172554] text-[#60A5FA] font-semibold ring-1 ring-[#2563EB]'
+                      : 'border-[#27272A] bg-[#08120F] text-[#A1A1AA] hover:text-white'
                   }`}
                 >
                   {eng === 'PDFLATEX' ? 'pdfLaTeX' : eng === 'XELATEX' ? 'XeLaTeX' : 'LuaLaTeX'}
@@ -257,16 +257,16 @@ export function NewProjectModal({
           </div>
 
           {/* Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#00D69A]/15">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#27272A]">
             <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 shadow-[0_0_15px_rgba(0,214,154,0.3)]"
+              className="flex items-center gap-2"
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
               {isSubmitting ? 'Creating Project...' : 'Create & Open Project'}
             </Button>
           </div>

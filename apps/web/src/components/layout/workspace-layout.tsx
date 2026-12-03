@@ -136,7 +136,7 @@ export function WorkspaceLayout({
       value={{ toggleSidebar, isSidebarCollapsed: preferences.isSidebarCollapsed }}
     >
       <div
-        className={cn('h-screen flex flex-col bg-[#050807] overflow-hidden select-none', className)}
+        className={cn('h-screen flex flex-col bg-[var(--bg-main)] overflow-hidden select-none', className)}
         data-testid="workspace-layout-root"
       >
       {/* Top Header Row (if supplied) */}
@@ -155,14 +155,14 @@ export function WorkspaceLayout({
           {currentMobileTab === 'files' && <div className="h-full">{sidebarContent}</div>}
           {currentMobileTab === 'editor' && <div className="h-full">{editorContent}</div>}
           {currentMobileTab === 'ai' && (
-            <div className="h-full bg-[#070D0B]">{aiContent || editorContent}</div>
+            <div className="h-full bg-[var(--bg-main)]">{aiContent || editorContent}</div>
           )}
           {currentMobileTab === 'pdf' && <div className="h-full">{pdfContent}</div>}
         </div>
 
         {/* Mobile Bottom Navigation Bar */}
         <nav
-          className="h-14 bg-[#0A120E] border-t border-[#003D30]/40 flex items-center justify-around px-2 shrink-0 z-20"
+          className="h-14 bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] flex items-center justify-around px-2 shrink-0 z-20"
           aria-label="Mobile workspace navigation"
           data-testid="mobile-nav-bar"
         >
@@ -170,9 +170,9 @@ export function WorkspaceLayout({
             type="button"
             onClick={() => handleMobileTabSelect('files')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none',
               currentMobileTab === 'files'
-                ? 'text-[#00D69A] font-semibold'
+                ? 'text-[#60A5FA] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
             data-testid="mobile-tab-files"
@@ -184,9 +184,9 @@ export function WorkspaceLayout({
             type="button"
             onClick={() => handleMobileTabSelect('editor')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none',
               currentMobileTab === 'editor'
-                ? 'text-[#00D69A] font-semibold'
+                ? 'text-[#60A5FA] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
             data-testid="mobile-tab-editor"
@@ -198,9 +198,9 @@ export function WorkspaceLayout({
             type="button"
             onClick={() => handleMobileTabSelect('ai')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none',
               currentMobileTab === 'ai'
-                ? 'text-[#00D69A] font-semibold'
+                ? 'text-[#60A5FA] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
             data-testid="mobile-tab-ai"
@@ -212,9 +212,9 @@ export function WorkspaceLayout({
             type="button"
             onClick={() => handleMobileTabSelect('pdf')}
             className={cn(
-              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none',
+              'flex flex-col items-center justify-center gap-1 py-1 px-3 rounded-md transition-colors cursor-pointer text-[10px] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none',
               currentMobileTab === 'pdf'
-                ? 'text-[#00D69A] font-semibold'
+                ? 'text-[#60A5FA] font-semibold'
                 : 'text-zinc-400 hover:text-zinc-200',
             )}
             data-testid="mobile-tab-pdf"
@@ -246,7 +246,7 @@ export function WorkspaceLayout({
               role="dialog"
               aria-modal="true"
               aria-label="Project files drawer"
-              className="w-72 h-full bg-[#050807] shadow-2xl relative"
+              className="w-72 h-full bg-[var(--bg-main)] border-r border-[var(--border-subtle)] shadow-2xl relative"
               onClick={(e) => e.stopPropagation()}
               data-testid="tablet-drawer-content"
             >
@@ -258,7 +258,7 @@ export function WorkspaceLayout({
                     setIsTabletDrawerOpen(false);
                     drawerTriggerRef.current?.focus();
                   }}
-                  className="h-7 w-7 p-0 text-zinc-400 hover:text-white cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                  className="h-7 w-7 p-0 text-zinc-400 hover:text-white cursor-pointer focus-visible:ring-2 focus-visible:ring-[#2563EB]"
                   title="Close sidebar drawer"
                   aria-label="Close sidebar drawer"
                 >
@@ -273,14 +273,14 @@ export function WorkspaceLayout({
         {/* Tablet Main Split: Editor and PDF */}
         <div className="flex-1 flex flex-col overflow-hidden">
           {/* Drawer trigger button on tablet */}
-          <div className="h-8 px-3 bg-[#0A120E] border-b border-[#003D30]/40 flex items-center justify-between text-xs text-zinc-400 shrink-0">
+          <div className="h-8 px-3 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)] shrink-0">
             <button
               ref={drawerTriggerRef}
               type="button"
               onClick={() => setIsTabletDrawerOpen(true)}
               aria-haspopup="dialog"
               aria-expanded={isTabletDrawerOpen}
-              className="flex items-center gap-1.5 px-2 py-1 rounded bg-[#0D1915] border border-[#003D30] text-[#00D69A] hover:bg-[#003D30]/30 transition-colors text-xs font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none"
+              className="flex items-center gap-1.5 px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors text-xs font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:outline-none"
               data-testid="tablet-open-drawer-button"
             >
               <Menu className="h-3.5 w-3.5" />
@@ -315,7 +315,7 @@ export function WorkspaceLayout({
             title="Expand Sidebar (Mod-\)"
             aria-label="Expand sidebar"
             data-testid="sidebar-expand-button"
-            className="absolute left-2 top-2 z-30 h-7 w-7 rounded-md border border-[#003D30] bg-[#0A120E] text-[#00D69A] flex items-center justify-center shadow-lg hover:bg-[#003D30]/60 cursor-pointer"
+            className="absolute left-2 top-2 z-30 h-7 w-7 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] flex items-center justify-center shadow-lg hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors"
           >
             <PanelLeftOpen className="h-4 w-4" />
           </button>

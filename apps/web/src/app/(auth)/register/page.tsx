@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { Button } from '@/components/ui/button';
 import { PasswordInput, AuthAlert, FormField } from '@/components/auth/auth-ui';
-import { GuestOnlyRoute, AuthLoadingScreen } from '@/components/auth/route-guards';
+import { AuthLoadingScreen } from '@/components/auth/route-guards';
 import { RegisterRequestSchema, ErrorCodeEnum } from '@texly/shared';
 import { ApiClientError } from '@/lib/api-client';
 import { Loader2 } from 'lucide-react';
@@ -15,7 +15,7 @@ function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectUrl = searchParams?.get('redirect') || '/dashboard';
-  const { register } = useAuth();
+  const { register, isAuthenticated, user } = useAuth();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -79,14 +79,25 @@ function RegisterContent() {
   };
 
   return (
-    <GuestOnlyRoute>
       <div className="space-y-5">
         <div className="space-y-1 text-center sm:text-left">
           <h2 className="text-2xl font-bold tracking-tight text-white">Create an account</h2>
-          <p className="text-sm text-[#94A3B8]">
+          <p className="text-sm text-[#A1A1AA]">
             Sign up to start drafting LaTeX documents with AI
           </p>
         </div>
+
+        {isAuthenticated && user && (
+          <div className="rounded-xl border border-[#27272A] bg-[#172554]/35 px-3.5 py-2.5 text-xs text-[#93C5FD] flex items-center justify-between gap-3">
+            <span>
+              Signed in as <strong className="text-white">{user.email}</strong>. Registering will
+              switch to the new account.
+            </span>
+            <Link href="/dashboard" className="text-[#60A5FA] font-semibold hover:underline shrink-0">
+              Dashboard
+            </Link>
+          </div>
+        )}
 
         {apiError && <AuthAlert variant="error" message={apiError} />}
 
@@ -100,7 +111,7 @@ function RegisterContent() {
               value={name}
               disabled={isSubmitting}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050807] border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] focus:shadow-[0_0_12px_rgba(0,214,154,0.15)] disabled:opacity-60 transition-all"
+              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
             />
           </FormField>
 
@@ -113,7 +124,7 @@ function RegisterContent() {
               value={email}
               disabled={isSubmitting}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050807] border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] focus:shadow-[0_0_12px_rgba(0,214,154,0.15)] disabled:opacity-60 transition-all"
+              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
             />
           </FormField>
 
@@ -139,19 +150,18 @@ function RegisterContent() {
             type="submit"
             disabled={isSubmitting}
           >
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
             {isSubmitting ? 'Creating Account...' : 'Create Account'}
           </Button>
         </form>
 
-        <p className="text-center text-xs text-[#94A3B8] pt-2 border-t border-[#00D69A]/10">
+        <p className="text-center text-xs text-[#A1A1AA] pt-2 border-t border-[#27272A]">
           Already have an account?{' '}
-          <Link href="/login" className="text-[#00D69A] font-semibold hover:underline">
+          <Link href="/login" className="text-[#60A5FA] font-semibold hover:underline">
             Sign in
           </Link>
         </p>
       </div>
-    </GuestOnlyRoute>
   );
 }
 

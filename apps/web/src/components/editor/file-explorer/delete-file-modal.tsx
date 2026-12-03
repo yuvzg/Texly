@@ -36,9 +36,9 @@ export function DeleteFileModal({
       aria-labelledby="delete-file-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
     >
-      <div className="relative w-full max-w-md bg-white dark:bg-[#0A1310] border border-gray-200 dark:border-[#00D69A]/20 rounded-xl shadow-2xl p-6 overflow-hidden">
+      <div className="relative w-full max-w-md bg-white dark:bg-[#111114] border border-gray-200 dark:border-[#27272A] rounded-xl shadow-2xl p-6 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-[#00D69A]/10">
+        <div className="flex items-center justify-between pb-3 border-b border-gray-100 dark:border-[#2563EB]/10">
           <div className="flex items-center gap-2.5 text-rose-500 dark:text-rose-400 font-semibold text-base">
             <Trash2 className="h-5 w-5" />
             <span id="delete-file-title">
@@ -85,7 +85,7 @@ export function DeleteFileModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-[#00D69A]/10">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-[#2563EB]/10">
           <Button
             type="button"
             variant="ghost"

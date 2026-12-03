@@ -13,7 +13,6 @@ import { SaveStatusIndicator } from '@/components/editor/save-status-indicator';
 import { ConflictModal } from '@/components/editor/conflict-modal';
 import { PresenceBar } from '@/components/editor/presence-bar';
 import { CollaboratorsModal } from '@/components/editor/collaborators-modal';
-import { ThemeToggle } from '@/providers/theme-provider';
 import { WorkspaceLayout } from '@/components/layout/workspace-layout';
 import { WorkspaceSidebar } from '@/components/sidebar/workspace-sidebar';
 import { EditorColumn } from '@/components/editor/editor-column';
@@ -425,24 +424,24 @@ function WorkspaceContent() {
 
   // Top Navigation Bar
   const renderHeader = () => (
-    <header className="h-14 bg-white dark:bg-[#050807] border-b border-gray-200 dark:border-[#00D69A]/15 px-3 sm:px-4 flex items-center justify-between shrink-0">
-      <div className="flex items-center gap-2 sm:gap-3">
+    <header className="h-12 bg-[var(--bg-main)] border-b border-[var(--border-subtle)] px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
         <Link
           href="/dashboard"
-          className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-[#00D69A] p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-[#003D30]/40 transition-colors focus-visible:ring-2 focus-visible:ring-[#00D69A] focus-visible:outline-none"
+          className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--bg-surface)] transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:outline-none shrink-0"
           title="Back to Dashboard"
           aria-label="Back to Dashboard"
         >
           <ArrowLeft className="h-4 w-4" />
         </Link>
 
-        {/* Breadcrumb Info */}
-        <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-          <span className="font-semibold text-gray-800 dark:text-gray-200 truncate max-w-[120px] sm:max-w-xs">
+        {/* Project Identity & Breadcrumb */}
+        <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] min-w-0">
+          <span className="font-semibold text-[var(--text-primary)] truncate max-w-[120px] sm:max-w-[200px]">
             {project?.name || 'Project'}
           </span>
-          <ChevronRight className="h-3 w-3 text-gray-400 dark:text-[#00D69A]/40" />
-          <span className="text-gray-600 dark:text-[#00D69A] truncate max-w-[100px] sm:max-w-none font-medium">
+          <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
+          <span className="text-[var(--text-secondary)] truncate max-w-[110px] sm:max-w-[220px] font-mono text-[11px]">
             {document?.path || 'main.tex'}
           </span>
         </div>
@@ -457,7 +456,7 @@ function WorkspaceContent() {
         />
       </div>
 
-      <div className="flex items-center gap-1.5 sm:gap-2.5">
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <PresenceBar
           collaborators={collaborators}
           currentUserId={currentUserId}
@@ -465,8 +464,6 @@ function WorkspaceContent() {
           connectionStatus={connectionStatus}
           onOpenCollaborators={() => setIsCollaboratorsOpen(true)}
         />
-
-        <ThemeToggle />
 
         {/* Integrated Compile Toolbar */}
         <CompileToolbar
@@ -518,6 +515,7 @@ function WorkspaceContent() {
             content={content}
             onContentChange={setContent}
             status={status}
+            compilationStatus={currentCompilation?.status ?? null}
             errorMessage={errorMessage}
             lastSavedAt={lastSavedAt}
             isLoading={isLoading}
@@ -619,7 +617,7 @@ function WorkspaceContent() {
           className={`fixed bottom-4 right-4 z-50 flex items-center gap-3 rounded-lg border px-3.5 py-2 text-xs shadow-xl ${
             accessRevoked || remoteNotice?.variant === 'warning'
               ? 'border-amber-600/60 bg-amber-950/90 text-amber-100'
-              : 'border-[#003D30] bg-[#0A120E]/95 text-[#00D69A]'
+              : 'border-[#27272A] bg-[#111114]/95 text-[#60A5FA]'
           }`}
         >
           <span>

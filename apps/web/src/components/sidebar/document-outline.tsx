@@ -36,38 +36,38 @@ export function DocumentOutline({
   const renderIcon = (level: number) => {
     switch (level) {
       case 0:
-        return <Heading1 className="h-3.5 w-3.5 text-[#00D69A] shrink-0" />;
+        return <Heading1 className="h-3.5 w-3.5 text-[var(--text-primary)] shrink-0" />;
       case 1:
-        return <Heading2 className="h-3 w-3 text-[#00D69A]/80 shrink-0" />;
+        return <Heading2 className="h-3 w-3 text-[var(--text-secondary)] shrink-0" />;
       case 2:
-        return <Heading3 className="h-3 w-3 text-zinc-400 shrink-0" />;
+        return <Heading3 className="h-3 w-3 text-[var(--text-muted)] shrink-0" />;
       default:
-        return <Hash className="h-2.5 w-2.5 text-zinc-500 shrink-0" />;
+        return <Hash className="h-2.5 w-2.5 text-[var(--text-muted)] shrink-0" />;
     }
   };
 
   return (
     <div
-      className={cn('flex flex-col border-t border-[#003D30]/40 text-xs select-none', className)}
+      className={cn('flex flex-col border-t border-[var(--border-subtle)] text-xs select-none', className)}
       data-testid="document-outline"
     >
       {/* Header with expand/collapse */}
       <button
         type="button"
         onClick={() => setIsSectionOpen((prev) => !prev)}
-        className="flex items-center justify-between px-3 py-2 text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/20 transition-colors w-full text-left cursor-pointer"
+        className="flex items-center justify-between px-3 py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors duration-150 w-full text-left cursor-pointer"
         aria-expanded={isSectionOpen}
       >
         <div className="flex items-center gap-1.5 font-medium tracking-wider text-[11px] uppercase">
           {isSectionOpen ? (
-            <ChevronDown className="h-3.5 w-3.5 text-zinc-400" />
+            <ChevronDown className="h-3.5 w-3.5 text-[var(--text-muted)]" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+            <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />
           )}
-          <ListTree className="h-3.5 w-3.5 text-[#00D69A]" />
+          <ListTree className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
           <span>Document Outline</span>
         </div>
-        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#003D30]/50 text-[#00D69A] font-mono">
+        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] font-mono">
           {items.length}
         </span>
       </button>
@@ -101,8 +101,8 @@ export function DocumentOutline({
                     'w-full flex items-center justify-between py-1 pr-2 rounded text-left transition-colors group cursor-pointer',
                     indentPadding,
                     isActive
-                      ? 'bg-[#00D69A]/15 text-[#00D69A] font-medium'
-                      : 'text-zinc-300 hover:bg-[#003D30]/30 hover:text-white',
+                      ? 'bg-[#2563EB]/15 text-[#60A5FA] font-medium'
+                      : 'text-zinc-300 hover:bg-[#172554]/30 hover:text-white',
                   )}
                   data-testid={`outline-item-${item.line}`}
                 >

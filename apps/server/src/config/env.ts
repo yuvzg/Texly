@@ -126,12 +126,14 @@ const EnvSchema = z
       .string()
       .optional()
       .transform((v) =>
-        v && v.trim() !== '' ? v.trim() : 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free',
+        v && v.trim() !== '' ? v.trim() : 'openrouter:nvidia/nemotron-3.5-super-vl:free',
       ),
     LLM_FALLBACK_MODEL: z
       .string()
       .optional()
-      .transform((v) => (v && v.trim() !== '' ? v.trim() : undefined)),
+      .transform((v) =>
+        v && v.trim() !== '' ? v.trim() : 'openrouter:nvidia/nemotron-3.5-super-vl:free',
+      ),
     LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60000),
     LLM_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
     LLM_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(4096),

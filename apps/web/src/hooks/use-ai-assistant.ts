@@ -276,7 +276,7 @@ export function useAIAssistant({
           mode: input.mode ?? 'edit',
           baseRevision,
           scope: input.scope ?? { kind: 'file' },
-          model: input.model ?? 'openrouter:nvidia/nemotron-3-ultra:free',
+          model: input.model ?? 'openrouter:nvidia/nemotron-3.5-super-vl:free',
           reasoningEffort: 'medium',
           include: {
             compileErrors: input.includeCompileErrors ?? false,

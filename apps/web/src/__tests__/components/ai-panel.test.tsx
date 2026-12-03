@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import { AiPanel } from '@/components/editor/ai-panel';
 
@@ -37,13 +37,14 @@ describe('AiPanel Component', () => {
     const modelSelector = screen.getByTestId('ai-model-selector');
     fireEvent.click(modelSelector);
 
-    expect(screen.getByTestId('ai-model-dropdown')).toBeInTheDocument();
-    expect(screen.getByText('GPT-4o')).toBeInTheDocument();
-    expect(screen.getByText('Gemini 1.5 Pro')).toBeInTheDocument();
+    const dropdown = screen.getByTestId('ai-model-dropdown');
+    expect(dropdown).toBeInTheDocument();
+    expect(within(dropdown).getByText('NVIDIA Nemotron 3.5 Super VL (Free)')).toBeInTheDocument();
+    expect(within(dropdown).getByText('NVIDIA Nemotron 3 Ultra 550B (Free)')).toBeInTheDocument();
 
-    // Select GPT-4o
-    fireEvent.click(screen.getByText('GPT-4o'));
-    expect(modelSelector).toHaveTextContent('GPT-4o');
+    // Select Nemotron 3 Ultra 550B
+    fireEvent.click(within(dropdown).getByText('NVIDIA Nemotron 3 Ultra 550B (Free)'));
+    expect(modelSelector).toHaveTextContent('NVIDIA Nemotron 3 Ultra 550B (Free)');
   });
 
   it('submits prompt and triggers onSendMessage', () => {

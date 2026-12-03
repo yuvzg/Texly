@@ -26,10 +26,10 @@ export function PdfEmptyState({
   if (type === 'compiling') {
     return (
       <div
-        className={`flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-white dark:bg-[#0A1310] border border-gray-200 dark:border-[#00D69A]/20 shadow-[0_0_20px_rgba(0,214,154,0.08)] max-w-sm mx-auto my-auto ${className}`}
+        className={`flex flex-col items-center justify-center p-8 text-center rounded-2xl bg-white dark:bg-[#111114] border border-gray-200 dark:border-[#27272A] max-w-sm mx-auto my-auto ${className}`}
         data-testid="pdf-state-compiling"
       >
-        <Loader2 className="h-9 w-9 animate-spin text-[#00D69A] mb-3" />
+        <Loader2 className="h-9 w-9 animate-spin text-[#60A5FA] mb-3" />
         <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
           Compiling document...
         </p>
@@ -84,7 +84,7 @@ export function PdfEmptyState({
   if (type === 'load-failed' || type === 'expired') {
     return (
       <div
-        className={`flex flex-col items-center justify-center p-6 text-center rounded-2xl bg-white dark:bg-[#0A1310] border border-gray-200 dark:border-[#00D69A]/20 shadow-md max-w-sm mx-auto my-auto ${className}`}
+        className={`flex flex-col items-center justify-center p-6 text-center rounded-2xl bg-white dark:bg-[#111114] border border-gray-200 dark:border-[#27272A] shadow-md max-w-sm mx-auto my-auto ${className}`}
         data-testid="pdf-state-load-failed"
       >
         <FileWarning className="h-9 w-9 text-amber-500 mb-2" />
@@ -101,7 +101,7 @@ export function PdfEmptyState({
           <Button
             size="sm"
             onClick={onRetry}
-            className="text-xs bg-[#00D69A] text-black hover:bg-[#00BF89] font-medium flex items-center gap-1.5"
+            className="text-xs bg-[#2563EB] text-black hover:bg-[#1D4ED8] font-medium flex items-center gap-1.5"
             data-testid="pdf-retry-button"
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -115,10 +115,10 @@ export function PdfEmptyState({
   // Default: 'empty'
   return (
     <div
-      className={`border border-dashed border-gray-300 dark:border-[#00D69A]/30 rounded-2xl p-8 max-w-sm mx-auto my-auto text-center bg-white dark:bg-[#0A1310] shadow-sm ${className}`}
+      className={`border border-dashed border-gray-300 dark:border-[#27272A] rounded-2xl p-8 max-w-sm mx-auto my-auto text-center bg-white dark:bg-[#111114] shadow-sm ${className}`}
       data-testid="pdf-state-empty"
     >
-      <FileText className="h-10 w-10 text-gray-400 dark:text-[#00D69A]/60 mx-auto mb-3" />
+      <FileText className="h-10 w-10 text-gray-400 dark:text-[#60A5FA]/60 mx-auto mb-3" />
       <p className="text-sm font-semibold text-gray-700 dark:text-gray-200 mb-1">
         Press Compile to preview your document.
       </p>
@@ -129,7 +129,7 @@ export function PdfEmptyState({
         <Button
           size="sm"
           onClick={onCompile}
-          className="text-xs bg-[#00D69A] text-black hover:bg-[#00BF89] font-medium flex items-center gap-1.5 mx-auto"
+          className="text-xs bg-[#2563EB] text-black hover:bg-[#1D4ED8] font-medium flex items-center gap-1.5 mx-auto"
           data-testid="pdf-empty-compile-button"
         >
           <Play className="h-3.5 w-3.5 fill-current" />

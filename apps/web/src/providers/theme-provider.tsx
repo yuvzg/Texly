@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { Sun, Moon, Laptop } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 import { useAuth } from './auth-provider';
 import { Button } from '@/components/ui/button';
 
@@ -19,11 +19,6 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 const STORAGE_KEY = 'texly-theme';
 
-function getSystemTheme(): ResolvedTheme {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 function applyThemeToDocument(theme: ResolvedTheme) {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
@@ -39,80 +34,35 @@ function applyThemeToDocument(theme: ResolvedTheme) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const { settings, updateUserSettings } = useAuth();
-  const [theme, setThemeState] = useState<Theme>('system');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
-  const [mounted, setMounted] = useState(false);
+  const { updateUserSettings } = useAuth();
+  const [theme] = useState<Theme>('dark');
+  const [resolvedTheme] = useState<ResolvedTheme>('dark');
 
-  // Initialize theme from localStorage or auth settings
+  // Enforce dark mode consistently across all routes and sessions
   useEffect(() => {
-    setMounted(true);
-    let initialTheme: Theme = 'system';
-    const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    if (stored && ['light', 'dark', 'system'].includes(stored)) {
-      initialTheme = stored;
-    } else if (settings?.theme && ['light', 'dark', 'system'].includes(settings.theme)) {
-      initialTheme = settings.theme as Theme;
-    }
-
-    setThemeState(initialTheme);
-    const resolved = initialTheme === 'system' ? getSystemTheme() : initialTheme;
-    setResolvedTheme(resolved);
-    applyThemeToDocument(resolved);
-  }, [settings?.theme]);
-
-  // Sync when user settings theme changes
-  useEffect(() => {
-    if (settings?.theme && ['light', 'dark', 'system'].includes(settings.theme)) {
-      const newTheme = settings.theme as Theme;
-      setThemeState(newTheme);
-      const resolved = newTheme === 'system' ? getSystemTheme() : newTheme;
-      setResolvedTheme(resolved);
-      applyThemeToDocument(resolved);
-      try {
-        localStorage.setItem(STORAGE_KEY, newTheme);
-      } catch {}
-    }
-  }, [settings?.theme]);
-
-  // Listen to system theme changes when theme === 'system'
-  useEffect(() => {
-    if (theme !== 'system') return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      const resolved = mediaQuery.matches ? 'dark' : 'light';
-      setResolvedTheme(resolved);
-      applyThemeToDocument(resolved);
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [theme]);
+    applyThemeToDocument('dark');
+    try {
+      localStorage.setItem(STORAGE_KEY, 'dark');
+    } catch {}
+  }, []);
 
   const setTheme = useCallback(
-    (newTheme: Theme) => {
-      setThemeState(newTheme);
+    (_newTheme: Theme) => {
+      applyThemeToDocument('dark');
       try {
-        localStorage.setItem(STORAGE_KEY, newTheme);
+        localStorage.setItem(STORAGE_KEY, 'dark');
       } catch {}
 
-      const resolved = newTheme === 'system' ? getSystemTheme() : newTheme;
-      setResolvedTheme(resolved);
-      applyThemeToDocument(resolved);
-
-      // Persist to user settings if authenticated
       if (updateUserSettings) {
-        updateUserSettings({ theme: newTheme }).catch(() => {});
+        updateUserSettings({ theme: 'dark' }).catch(() => {});
       }
     },
     [updateUserSettings],
   );
 
   const toggleTheme = useCallback(() => {
-    const nextTheme: Theme = resolvedTheme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-  }, [resolvedTheme, setTheme]);
+    applyThemeToDocument('dark');
+  }, []);
 
   return (
     <ThemeContext.Provider
@@ -129,8 +79,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 }
 
 const defaultThemeContext: ThemeContextValue = {
-  theme: 'system',
-  resolvedTheme: 'light',
+  theme: 'dark',
+  resolvedTheme: 'dark',
   setTheme: () => {},
   toggleTheme: () => {},
 };

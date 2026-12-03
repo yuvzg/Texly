@@ -54,9 +54,9 @@ export function ConflictModal({
       aria-modal="true"
       aria-labelledby="conflict-dialog-title"
     >
-      <div className="relative flex flex-col w-full max-w-4xl max-h-[85vh] rounded-xl border border-[#003D30] bg-[#050807] text-[#e0e0e0] shadow-2xl overflow-hidden">
+      <div className="relative flex flex-col w-full max-w-4xl max-h-[85vh] rounded-xl border border-[#27272A] bg-[#050505] text-[#e0e0e0] shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#003D30]/60 px-6 py-4 bg-[#0a100d]">
+        <div className="flex items-center justify-between border-b border-[#27272A]/60 px-6 py-4 bg-[#0a100d]">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-rose-500/10 text-rose-400 border border-rose-500/20">
               <AlertCircle className="h-5 w-5" />
@@ -81,14 +81,14 @@ export function ConflictModal({
         </div>
 
         {/* View Switcher */}
-        <div className="flex items-center justify-between px-6 py-2 border-b border-[#003D30]/40 bg-[#070d0a] text-xs">
+        <div className="flex items-center justify-between px-6 py-2 border-b border-[#27272A]/40 bg-[#070d0a] text-xs">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setActiveTab('side-by-side')}
               className={`px-3 py-1 rounded-md font-medium transition-colors ${
                 activeTab === 'side-by-side'
-                  ? 'bg-[#003D30] text-[#00D69A]'
+                  ? 'bg-[#172554] text-[#60A5FA]'
                   : 'text-muted-foreground hover:text-white'
               }`}
             >
@@ -99,7 +99,7 @@ export function ConflictModal({
               onClick={() => setActiveTab('mine')}
               className={`px-3 py-1 rounded-md font-medium transition-colors ${
                 activeTab === 'mine'
-                  ? 'bg-[#003D30] text-[#00D69A]'
+                  ? 'bg-[#172554] text-[#60A5FA]'
                   : 'text-muted-foreground hover:text-white'
               }`}
             >
@@ -110,7 +110,7 @@ export function ConflictModal({
               onClick={() => setActiveTab('server')}
               className={`px-3 py-1 rounded-md font-medium transition-colors ${
                 activeTab === 'server'
-                  ? 'bg-[#003D30] text-[#00D69A]'
+                  ? 'bg-[#172554] text-[#60A5FA]'
                   : 'text-muted-foreground hover:text-white'
               }`}
             >
@@ -127,8 +127,8 @@ export function ConflictModal({
           {activeTab === 'side-by-side' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-[350px]">
               {/* Local */}
-              <div className="flex flex-col rounded-lg border border-[#003D30] bg-[#070e0b] overflow-hidden">
-                <div className="flex items-center justify-between px-3 py-2 bg-[#0a1510] border-b border-[#003D30] text-xs font-medium text-amber-400">
+              <div className="flex flex-col rounded-lg border border-[#27272A] bg-[#070e0b] overflow-hidden">
+                <div className="flex items-center justify-between px-3 py-2 bg-[#0a1510] border-b border-[#27272A] text-xs font-medium text-amber-400">
                   <span>Your Draft (Local)</span>
                   <span>Rev {conflict.localRevision}</span>
                 </div>
@@ -138,8 +138,8 @@ export function ConflictModal({
               </div>
 
               {/* Server */}
-              <div className="flex flex-col rounded-lg border border-[#003D30] bg-[#070e0b] overflow-hidden">
-                <div className="flex items-center justify-between px-3 py-2 bg-[#0a1510] border-b border-[#003D30] text-xs font-medium text-sky-400">
+              <div className="flex flex-col rounded-lg border border-[#27272A] bg-[#070e0b] overflow-hidden">
+                <div className="flex items-center justify-between px-3 py-2 bg-[#0a1510] border-b border-[#27272A] text-xs font-medium text-sky-400">
                   <span>Server Version</span>
                   <span>Rev {conflict.serverRevision}</span>
                 </div>
@@ -151,8 +151,8 @@ export function ConflictModal({
           )}
 
           {activeTab === 'mine' && (
-            <div className="h-[350px] rounded-lg border border-[#003D30] bg-[#070e0b] flex flex-col overflow-hidden">
-              <div className="px-3 py-2 bg-[#0a1510] border-b border-[#003D30] text-xs font-medium text-amber-400">
+            <div className="h-[350px] rounded-lg border border-[#27272A] bg-[#070e0b] flex flex-col overflow-hidden">
+              <div className="px-3 py-2 bg-[#0a1510] border-b border-[#27272A] text-xs font-medium text-amber-400">
                 Your Local Changes (Revision {conflict.localRevision})
               </div>
               <div className="flex-1 p-4 overflow-auto font-mono text-xs whitespace-pre-wrap text-emerald-100/90 leading-relaxed">
@@ -162,8 +162,8 @@ export function ConflictModal({
           )}
 
           {activeTab === 'server' && (
-            <div className="h-[350px] rounded-lg border border-[#003D30] bg-[#070e0b] flex flex-col overflow-hidden">
-              <div className="px-3 py-2 bg-[#0a1510] border-b border-[#003D30] text-xs font-medium text-sky-400">
+            <div className="h-[350px] rounded-lg border border-[#27272A] bg-[#070e0b] flex flex-col overflow-hidden">
+              <div className="px-3 py-2 bg-[#0a1510] border-b border-[#27272A] text-xs font-medium text-sky-400">
                 Authoritative Server Content (Revision {conflict.serverRevision})
               </div>
               <div className="flex-1 p-4 overflow-auto font-mono text-xs whitespace-pre-wrap text-blue-100/90 leading-relaxed">
@@ -174,7 +174,7 @@ export function ConflictModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#003D30]/60 px-6 py-4 bg-[#0a100d]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#27272A]/60 px-6 py-4 bg-[#0a100d]">
           <div className="text-xs text-muted-foreground">
             No edits are overwritten until you select a resolution option.
           </div>
@@ -195,7 +195,7 @@ export function ConflictModal({
               size="sm"
               onClick={handleKeepMine}
               disabled={isSubmitting}
-              className="bg-[#00D69A] hover:bg-[#00bd87] text-[#050807] font-semibold"
+              className="bg-[#2563EB] hover:bg-[#00bd87] text-[#F5F5F5] font-semibold"
             >
               <Check className="mr-1.5 h-3.5 w-3.5" />
               Keep Mine (Overwrite Server)

@@ -152,7 +152,7 @@ export default function DashboardPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-[#050807] bg-texly-glow text-[#ECFDF5] flex relative overflow-x-hidden">
+      <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex relative overflow-x-hidden">
         {/* Mobile Navigation Drawer Overlay */}
         {isMobileDrawerOpen && (
           <div
@@ -164,18 +164,18 @@ export default function DashboardPage() {
 
         {/* Sidebar: Desktop fixed, Mobile slide-out drawer */}
         <aside
-          className={`fixed lg:sticky top-0 h-screen w-64 bg-[#0A1310] border-r border-[#00D69A]/15 flex flex-col z-50 transition-transform duration-200 ease-in-out ${
+          className={`fixed lg:sticky top-0 h-screen w-64 bg-[#111114] border-r border-[#27272A] flex flex-col z-50 transition-transform duration-200 ease-in-out ${
             isMobileDrawerOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
           }`}
         >
           {/* Sidebar Header */}
-          <div className="h-16 border-b border-[#00D69A]/15 px-6 flex items-center justify-between">
+          <div className="h-16 border-b border-[#27272A] px-6 flex items-center justify-between">
             <Link href="/" className="inline-block" onClick={() => setIsMobileDrawerOpen(false)}>
               <TexlyLogo size="md" subtitle="LaTeX Editor" />
             </Link>
             <button
               onClick={() => setIsMobileDrawerOpen(false)}
-              className="lg:hidden p-1.5 text-[#94A3B8] hover:text-white rounded-lg focus:outline-none"
+              className="lg:hidden p-1.5 text-[#A1A1AA] hover:text-white rounded-lg focus:outline-none"
               aria-label="Close navigation drawer"
             >
               <X className="h-5 w-5" />
@@ -186,7 +186,7 @@ export default function DashboardPage() {
           <div className="p-4 space-y-1">
             <Link
               href="/dashboard"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#003D30] text-[#00D69A] font-semibold text-sm border border-[#00D69A]/30 shadow-[0_0_15px_rgba(0,61,48,0.5)]"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#172554] text-[#60A5FA] font-semibold text-sm border border-[#27272A]"
               onClick={() => setIsMobileDrawerOpen(false)}
             >
               <FileText className="h-4 w-4" />
@@ -194,7 +194,7 @@ export default function DashboardPage() {
             </Link>
             <Link
               href="/dashboard/settings"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#94A3B8] hover:text-white hover:bg-[#003D30]/40 transition-colors text-sm font-medium"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#A1A1AA] hover:text-white hover:bg-[#172554]/40 transition-colors text-sm font-medium"
               onClick={() => setIsMobileDrawerOpen(false)}
             >
               <Sliders className="h-4 w-4" />
@@ -204,9 +204,9 @@ export default function DashboardPage() {
 
           {/* Workspaces Section */}
           <div className="px-4 py-3 flex-1 overflow-y-auto">
-            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#94A3B8]/70 px-2 mb-2 font-heading">
+            <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]/70 px-2 mb-2 font-heading">
               <span>Workspaces</span>
-              <span className="text-[10px] bg-[#003D30] text-[#00D69A] px-1.5 py-0.5 rounded-full font-mono">
+              <span className="text-[10px] bg-[#172554] text-[#60A5FA] px-1.5 py-0.5 rounded-full font-mono">
                 {activeWorkspacesList.length}
               </span>
             </div>
@@ -220,11 +220,11 @@ export default function DashboardPage() {
                 }}
                 className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium transition-all text-left cursor-pointer ${
                   selectedWorkspaceId === null
-                    ? 'bg-[#003D30]/80 text-[#00D69A] border border-[#00D69A]/30'
-                    : 'text-[#94A3B8] hover:text-white hover:bg-[#003D30]/30'
+                    ? 'bg-[#172554]/80 text-[#60A5FA] border border-[#27272A]'
+                    : 'text-[#A1A1AA] hover:text-white hover:bg-[#172554]/30'
                 }`}
               >
-                <div className="h-6 w-6 rounded-md bg-[#003D30] text-[#00D69A] flex items-center justify-center font-bold text-[10px]">
+                <div className="h-6 w-6 rounded-md bg-[#172554] text-[#60A5FA] flex items-center justify-center font-bold text-[10px]">
                   ALL
                 </div>
                 <span className="truncate">All Workspaces</span>
@@ -239,8 +239,8 @@ export default function DashboardPage() {
                     key={w.id}
                     className={`group/ws flex items-center gap-1 rounded-lg transition-all ${
                       isSelected
-                        ? 'bg-[#003D30]/80 text-[#00D69A] border border-[#00D69A]/30'
-                        : 'text-[#94A3B8] hover:text-white hover:bg-[#003D30]/30'
+                        ? 'bg-[#172554]/80 text-[#60A5FA] border border-[#27272A]'
+                        : 'text-[#A1A1AA] hover:text-white hover:bg-[#172554]/30'
                     }`}
                   >
                     <button
@@ -250,7 +250,7 @@ export default function DashboardPage() {
                       }}
                       className="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 text-xs font-medium text-left"
                     >
-                      <div className="h-6 w-6 rounded-md bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 flex items-center justify-center font-bold text-[11px] shrink-0">
+                      <div className="h-6 w-6 rounded-md bg-[#172554] text-[#60A5FA] border border-[#27272A] flex items-center justify-center font-bold text-[11px] shrink-0">
                         {initial}
                       </div>
                       <span className="truncate">
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                           e.stopPropagation();
                           setWorkspaceToDelete(w);
                         }}
-                        className="p-1.5 mr-1 rounded text-[#94A3B8] hover:text-rose-400 hover:bg-rose-950/40 opacity-0 group-hover/ws:opacity-100 transition-opacity cursor-pointer"
+                        className="p-1.5 mr-1 rounded text-[#A1A1AA] hover:text-rose-400 hover:bg-rose-950/40 opacity-0 group-hover/ws:opacity-100 transition-opacity cursor-pointer"
                         title="Delete Workspace"
                         aria-label={`Delete workspace ${w.name}`}
                       >
@@ -280,9 +280,9 @@ export default function DashboardPage() {
                   setIsNewWorkspaceOpen(true);
                   setIsMobileDrawerOpen(false);
                 }}
-                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#94A3B8] hover:text-[#00D69A] hover:bg-[#003D30]/30 transition-all text-left cursor-pointer border border-dashed border-[#00D69A]/20 mt-1.5"
+                className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#60A5FA] hover:bg-[#172554]/30 transition-all text-left cursor-pointer border border-dashed border-[#27272A] mt-1.5"
               >
-                <Plus className="h-3.5 w-3.5 text-[#00D69A]" />
+                <Plus className="h-3.5 w-3.5 text-[#60A5FA]" />
                 <span>Add Workspace</span>
               </button>
             </div>
@@ -290,28 +290,28 @@ export default function DashboardPage() {
 
           {/* User profile footer */}
           {user && (
-            <div className="p-4 border-t border-[#00D69A]/15 bg-[#08100D] flex items-center justify-between">
+            <div className="p-4 border-t border-[#27272A] bg-[#0A0A0C] flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 rounded-full bg-[#00D69A] text-[#050807] flex items-center justify-center font-bold text-xs shrink-0 shadow-[0_0_10px_rgba(0,214,154,0.4)]">
+                <div className="h-8 w-8 rounded-full bg-[#2563EB] text-[#F5F5F5] flex items-center justify-center font-bold text-xs shrink-0">
                   {user.name ? user.name.slice(0, 2).toUpperCase() : <User className="h-4 w-4" />}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-semibold text-white truncate">{user.name}</span>
                   </div>
-                  <span className="text-[11px] text-[#94A3B8] truncate block">{user.email}</span>
+                  <span className="text-[11px] text-[#A1A1AA] truncate block">{user.email}</span>
                 </div>
               </div>
 
               <button
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="p-1.5 text-[#94A3B8] hover:text-rose-400 rounded-lg hover:bg-rose-950/40 transition-colors cursor-pointer"
+                className="p-1.5 text-[#A1A1AA] hover:text-rose-400 rounded-lg hover:bg-rose-950/40 transition-colors cursor-pointer"
                 title="Sign Out"
                 aria-label="Sign out"
               >
                 {isLoggingOut ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#94A3B8]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#A1A1AA]" />
                 ) : (
                   <LogOut className="h-4 w-4" />
                 )}
@@ -323,40 +323,40 @@ export default function DashboardPage() {
         {/* Main Content Pane */}
         <div className="flex-1 flex flex-col min-w-0">
           {/* Top Bar */}
-          <header className="h-16 border-b border-[#00D69A]/15 px-4 sm:px-8 flex items-center justify-between gap-4 backdrop-blur-md bg-[#050807]/70 sticky top-0 z-30">
+          <header className="h-16 border-b border-[#27272A] px-4 sm:px-8 flex items-center justify-between gap-4 backdrop-blur-md bg-[#050505]/70 sticky top-0 z-30">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsMobileDrawerOpen(true)}
-                className="lg:hidden p-2 text-[#94A3B8] hover:text-white rounded-lg hover:bg-[#003D30]/40 focus:outline-none"
+                className="lg:hidden p-2 text-[#A1A1AA] hover:text-white rounded-lg hover:bg-[#172554]/40 focus:outline-none"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
               </button>
 
               <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
-                <span className="text-[#94A3B8] hidden sm:inline">Workspace</span>
-                <span className="text-[#94A3B8]/40 hidden sm:inline">/</span>
-                <span className="text-[#00D69A] font-semibold">{activeWorkspaceName}</span>
+                <span className="text-[#A1A1AA] hidden sm:inline">Workspace</span>
+                <span className="text-[#A1A1AA]/40 hidden sm:inline">/</span>
+                <span className="text-[#60A5FA] font-semibold">{activeWorkspaceName}</span>
               </div>
             </div>
 
             {/* Search Input & Action Button */}
             <div className="flex items-center gap-3">
               <div className="relative hidden sm:block w-48 md:w-64">
-                <Search className="h-3.5 w-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-3.5 w-3.5 text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search projects..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-[#0A1310] border border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                  className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg bg-[#111114] border border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                 />
               </div>
 
               <Button
                 size="sm"
                 onClick={() => setIsNewProjectOpen(true)}
-                className="flex items-center gap-1.5 shadow-[0_0_15px_rgba(0,214,154,0.3)]"
+                className="flex items-center gap-1.5"
               >
                 <Plus className="h-4 w-4" />
                 <span className="hidden xs:inline">New Project</span>
@@ -400,11 +400,11 @@ export default function DashboardPage() {
                   <div>
                     <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
                       <span>Workspaces</span>
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/30">
+                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#172554] text-[#60A5FA] border border-[#27272A]">
                         {activeWorkspacesList.length}
                       </span>
                     </h2>
-                    <p className="text-xs text-[#94A3B8] mt-0.5">
+                    <p className="text-xs text-[#A1A1AA] mt-0.5">
                       All personal and shared workspaces you belong to
                     </p>
                   </div>
@@ -412,7 +412,7 @@ export default function DashboardPage() {
                     size="sm"
                     variant="outline"
                     onClick={() => setIsNewWorkspaceOpen(true)}
-                    className="h-8 border-[#003D30] bg-[#0A1310] text-xs text-[#00D69A] hover:bg-[#003D30]/50"
+                    className="h-8 border-[#27272A] bg-[#111114] text-xs text-[#60A5FA] hover:bg-[#172554]/50"
                   >
                     <Plus className="h-3.5 w-3.5 mr-1" />
                     New Workspace
@@ -428,18 +428,18 @@ export default function DashboardPage() {
                         key={w.id}
                         data-testid={`workspace-card-${w.id}`}
                         onClick={() => setSelectedWorkspaceId(w.id)}
-                        className="group relative bg-[#0A1310] border border-[#00D69A]/15 hover:border-[#00D69A]/50 rounded-xl p-4 transition-all cursor-pointer flex flex-col justify-between gap-3"
+                        className="group relative bg-[#111114] border border-[#27272A] hover:border-[#2563EB]/50 rounded-xl p-4 transition-all cursor-pointer flex flex-col justify-between gap-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="h-9 w-9 rounded-lg bg-[#003D30] text-[#00D69A] border border-[#00D69A]/25 flex items-center justify-center font-bold text-sm shrink-0">
+                            <div className="h-9 w-9 rounded-lg bg-[#172554] text-[#60A5FA] border border-[#27272A] flex items-center justify-center font-bold text-sm shrink-0">
                               {w.name.charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <h3 className="text-sm font-semibold text-white truncate group-hover:text-[#00D69A] transition-colors">
+                              <h3 className="text-sm font-semibold text-white truncate group-hover:text-[#60A5FA] transition-colors">
                                 {w.name}
                               </h3>
-                              <p className="text-[11px] text-[#94A3B8]">
+                              <p className="text-[11px] text-[#A1A1AA]">
                                 {w.isPersonal ? 'Personal' : 'Shared'} &middot; {w.role}
                               </p>
                             </div>
@@ -454,14 +454,14 @@ export default function DashboardPage() {
                               }}
                               title={`Delete ${w.name}`}
                               aria-label={`Delete workspace ${w.name}`}
-                              className="p-1.5 rounded text-[#94A3B8] hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
+                              className="p-1.5 rounded text-[#A1A1AA] hover:text-rose-400 hover:bg-rose-950/40 transition-colors"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           )}
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-[#94A3B8] pt-2 border-t border-[#003D30]/40">
+                        <div className="flex items-center justify-between text-[11px] text-[#A1A1AA] pt-2 border-t border-[#27272A]/40">
                           <span>
                             {projectCount} project{projectCount === 1 ? '' : 's'}
                           </span>
@@ -479,11 +479,11 @@ export default function DashboardPage() {
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white flex items-center gap-2">
                   <span>Projects</span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/30">
+                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#172554] text-[#60A5FA] border border-[#27272A]">
                     {filteredProjects.length}
                   </span>
                 </h1>
-                <p className="text-xs sm:text-sm text-[#94A3B8] mt-1">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] mt-1">
                   Manage, edit and compile your LaTeX documents in isolated sandboxes
                 </p>
               </div>
@@ -491,8 +491,8 @@ export default function DashboardPage() {
 
             {/* Project List / Grid */}
             {isLoadingProjects ? (
-              <div className="p-16 flex flex-col items-center justify-center text-[#94A3B8]">
-                <Loader2 className="h-8 w-8 animate-spin text-[#00D69A] mb-3" />
+              <div className="p-16 flex flex-col items-center justify-center text-[#A1A1AA]">
+                <Loader2 className="h-8 w-8 animate-spin text-[#60A5FA] mb-3" />
                 <p className="text-sm">Loading your workspaces & projects...</p>
               </div>
             ) : projectsError ? (
@@ -503,12 +503,12 @@ export default function DashboardPage() {
                 </Button>
               </div>
             ) : filteredProjects.length === 0 ? (
-              <div className="p-12 sm:p-16 text-center bg-[#0A1310] border border-dashed border-[#00D69A]/20 rounded-2xl space-y-4 shadow-[0_0_20px_rgba(0,61,48,0.2)]">
-                <div className="h-14 w-14 rounded-2xl bg-[#003D30] text-[#00D69A] border border-[#00D69A]/30 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(0,214,154,0.15)]">
+              <div className="p-12 sm:p-16 text-center bg-[#111114] border border-dashed border-[#27272A] rounded-2xl space-y-4">
+                <div className="h-14 w-14 rounded-2xl bg-[#172554] text-[#60A5FA] border border-[#27272A] flex items-center justify-center mx-auto">
                   <FolderPlus className="h-7 w-7" />
                 </div>
                 <h3 className="text-lg font-semibold text-white">No projects found</h3>
-                <p className="text-xs sm:text-sm text-[#94A3B8] max-w-sm mx-auto leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-sm mx-auto leading-relaxed">
                   {searchQuery
                     ? `No projects matched "${searchQuery}". Try a different keyword.`
                     : 'Get started by creating your first LaTeX project with standard templates or a blank slate.'}
@@ -523,22 +523,22 @@ export default function DashboardPage() {
                   <Link
                     key={p.id}
                     href={`/workspace?projectId=${p.id}`}
-                    className="group block p-5 rounded-2xl bg-[#0A1310] border border-[#00D69A]/15 hover:border-[#00D69A]/40 shadow-[0_0_15px_rgba(0,61,48,0.2)] hover:shadow-[0_0_25px_rgba(0,214,154,0.15)] transition-all flex flex-col justify-between"
+                    className="group block p-5 rounded-2xl bg-[#111114] border border-[#27272A] hover:border-[#2563EB]/50 transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 rounded-xl bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 flex items-center justify-center group-hover:bg-[#00D69A] group-hover:text-[#050807] transition-colors shadow-xs">
+                          <div className="h-9 w-9 rounded-xl bg-[#172554] text-[#60A5FA] border border-[#27272A] flex items-center justify-center group-hover:bg-[#2563EB] group-hover:text-[#F5F5F5] transition-colors shadow-xs">
                             <FileCode className="h-4.5 w-4.5" />
                           </div>
                           <div className="min-w-0 max-w-[180px]">
                             <h3
-                              className="font-semibold text-sm text-white truncate group-hover:text-[#00D69A] transition-colors"
+                              className="font-semibold text-sm text-white truncate group-hover:text-[#60A5FA] transition-colors"
                               title={p.name}
                             >
                               {p.name}
                             </h3>
-                            <span className="text-[10px] text-[#00D69A]/80 font-mono tracking-wider">
+                            <span className="text-[10px] text-[#60A5FA]/80 font-mono tracking-wider">
                               {formatEngine(p.engine)}
                             </span>
                           </div>
@@ -546,7 +546,7 @@ export default function DashboardPage() {
 
                         <div className="flex items-center gap-1.5">
                           {p.role && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/30 font-medium font-mono">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#172554] text-[#60A5FA] border border-[#27272A] font-medium font-mono">
                               {p.role}
                             </span>
                           )}
@@ -557,7 +557,7 @@ export default function DashboardPage() {
                               e.stopPropagation();
                               setProjectToDelete(p);
                             }}
-                            className="p-1 rounded-md text-[#94A3B8]/60 hover:text-rose-400 hover:bg-rose-950/40 transition-colors cursor-pointer"
+                            className="p-1 rounded-md text-[#A1A1AA]/60 hover:text-rose-400 hover:bg-rose-950/40 transition-colors cursor-pointer"
                             title="Delete project"
                             aria-label={`Delete ${p.name}`}
                           >
@@ -567,22 +567,22 @@ export default function DashboardPage() {
                       </div>
 
                       {p.description ? (
-                        <p className="text-xs text-[#94A3B8] mt-3 line-clamp-2 leading-relaxed">
+                        <p className="text-xs text-[#A1A1AA] mt-3 line-clamp-2 leading-relaxed">
                           {p.description}
                         </p>
                       ) : (
-                        <p className="text-xs text-[#94A3B8]/40 italic mt-3">
+                        <p className="text-xs text-[#A1A1AA]/40 italic mt-3">
                           No description provided
                         </p>
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-[#94A3B8] mt-5 pt-3 border-t border-[#00D69A]/10">
+                    <div className="flex items-center justify-between text-xs text-[#A1A1AA] mt-5 pt-3 border-t border-[#2563EB]/10">
                       <div className="flex items-center gap-1.5 text-[11px]">
-                        <Clock className="h-3 w-3 text-[#00D69A]/60" />
+                        <Clock className="h-3 w-3 text-[#60A5FA]/60" />
                         <span>{new Date(p.updatedAt).toLocaleDateString()}</span>
                       </div>
-                      <span className="text-[#00D69A] text-xs font-semibold flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[#60A5FA] text-xs font-semibold flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                         Open <ChevronRight className="h-3.5 w-3.5" />
                       </span>
                     </div>

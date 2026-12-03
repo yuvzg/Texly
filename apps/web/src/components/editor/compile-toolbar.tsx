@@ -177,10 +177,10 @@ export function CompileToolbar({
             variant="outline"
             onClick={() => downloadPdf()}
             data-testid="download-pdf-button"
-            className="h-8 px-2.5 text-xs text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#00D69A]/20 hover:bg-gray-50 dark:hover:bg-[#003D30]/60"
+            className="h-8 px-2.5 text-xs text-gray-700 dark:text-gray-300 border-gray-200 dark:border-[#27272A] hover:bg-gray-50 dark:hover:bg-[#172554]/60"
             title="Download latest generated PDF"
           >
-            <Download className="h-3.5 w-3.5 mr-1 text-gray-600 dark:text-[#00D69A]" />
+            <Download className="h-3.5 w-3.5 mr-1 text-gray-600 dark:text-[#60A5FA]" />
             PDF
           </Button>
         )}
@@ -194,7 +194,7 @@ export function CompileToolbar({
             setIsHistoryOpen(true);
           }}
           data-testid="history-button"
-          className="h-8 px-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+          className="h-8 px-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40"
           title="Compilation history"
         >
           <History className="h-3.5 w-3.5" />
@@ -209,7 +209,7 @@ export function CompileToolbar({
             onClick={() => compile()}
             disabled={isBusy}
             data-testid="compile-button"
-            className="flex items-center gap-1.5 rounded-r-none pr-2 bg-[#00D69A] hover:bg-[#00BF89] text-[#050807] font-semibold shadow-[0_0_15px_rgba(0,214,154,0.25)] hover:shadow-[0_0_20px_rgba(0,214,154,0.35)] transition-all cursor-pointer"
+            className="flex items-center gap-1.5 rounded-r-none pr-2 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white font-medium transition-colors duration-150 cursor-pointer"
             title="Compile document (Mod-Enter)"
           >
             {isSaving ? (
@@ -226,7 +226,7 @@ export function CompileToolbar({
               <>
                 <Play className="h-3.5 w-3.5 fill-current" />
                 <span>Compile</span>
-                <kbd className="hidden sm:inline-block ml-1 px-1 py-0.2 text-[10px] bg-black/20 rounded text-[#050807] font-mono font-bold">
+                <kbd className="hidden sm:inline-block ml-1 px-1 py-0.2 text-[10px] bg-black/25 rounded text-white/90 font-mono font-semibold">
                   ⌘↵
                 </kbd>
               </>
@@ -240,7 +240,7 @@ export function CompileToolbar({
             onClick={() => setIsDropdownOpen((prev) => !prev)}
             disabled={isBusy}
             data-testid="compile-dropdown-trigger"
-            className="rounded-l-none pl-1.5 pr-2 border-l border-[#00B582] bg-[#00D69A] hover:bg-[#00BF89] text-[#050807] transition-all cursor-pointer"
+            className="rounded-l-none pl-1.5 pr-2 border-l border-white/20 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white transition-colors duration-150 cursor-pointer"
             title="More compilation options"
           >
             <ChevronDown
@@ -252,7 +252,7 @@ export function CompileToolbar({
           {isDropdownOpen && (
             <div
               data-testid="compile-dropdown-menu"
-              className="absolute right-0 top-full mt-1.5 w-60 rounded-lg bg-[#070D0A] border border-[#003D30] shadow-xl py-1.5 z-50 text-xs text-zinc-200 animate-in fade-in zoom-in-95 duration-100"
+              className="absolute right-0 top-full mt-1.5 w-60 rounded-[var(--radius-lg)] bg-[var(--bg-elevated)] border border-[var(--border-default)] shadow-xl py-1.5 z-50 text-xs text-[var(--text-primary)] animate-in fade-in zoom-in-95 duration-100"
             >
               {/* Compile */}
               <button
@@ -262,10 +262,10 @@ export function CompileToolbar({
                   setIsDropdownOpen(false);
                   void compile();
                 }}
-                className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[#003D30]/60 text-left transition-colors"
+                className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[var(--bg-surface)] text-left transition-colors"
               >
                 <span className="flex items-center gap-2">
-                  <Play className="h-3.5 w-3.5 text-[#00D69A]" />
+                  <Play className="h-3.5 w-3.5 text-[var(--accent-blue-hover)]" />
                   <span>Compile</span>
                 </span>
                 <kbd className="text-[10px] text-zinc-400 font-mono">⌘↵</kbd>
@@ -279,9 +279,9 @@ export function CompileToolbar({
                   setIsDropdownOpen(false);
                   void recompileFromScratch();
                 }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#003D30]/60 text-left transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#172554]/60 text-left transition-colors"
               >
-                <RotateCcw className="h-3.5 w-3.5 text-[#00D69A]" />
+                <RotateCcw className="h-3.5 w-3.5 text-[#60A5FA]" />
                 <span>Recompile from scratch</span>
               </button>
 
@@ -301,10 +301,10 @@ export function CompileToolbar({
                 </button>
               )}
 
-              <div className="my-1 border-t border-[#003D30]/50" />
+              <div className="my-1 border-t border-[#27272A]/50" />
 
               {/* Auto-compile Toggle */}
-              <label className="flex items-center justify-between px-3 py-1.5 hover:bg-[#003D30]/40 cursor-pointer select-none">
+              <label className="flex items-center justify-between px-3 py-1.5 hover:bg-[#172554]/40 cursor-pointer select-none">
                 <span className="text-zinc-300">Auto-compile on save</span>
                 <input
                   type="checkbox"
@@ -313,7 +313,7 @@ export function CompileToolbar({
                   onChange={(e) => {
                     onToggleAutoCompile?.(e.target.checked);
                   }}
-                  className="h-3.5 w-3.5 rounded bg-zinc-900 border-[#003D30] text-[#00D69A] accent-[#00D69A]"
+                  className="h-3.5 w-3.5 rounded bg-zinc-900 border-[#27272A] text-[#60A5FA] accent-[#2563EB]"
                 />
               </label>
 
@@ -330,20 +330,20 @@ export function CompileToolbar({
                     onChangeEngine?.(eng);
                     setIsDropdownOpen(false);
                   }}
-                  className="w-full flex items-center justify-between px-3 py-1 hover:bg-[#003D30]/60 text-left transition-colors"
+                  className="w-full flex items-center justify-between px-3 py-1 hover:bg-[#172554]/60 text-left transition-colors"
                 >
                   <span
                     className={
-                      eng === currentActiveEngine ? 'text-[#00D69A] font-medium' : 'text-zinc-300'
+                      eng === currentActiveEngine ? 'text-[#60A5FA] font-medium' : 'text-zinc-300'
                     }
                   >
                     {eng === 'PDFLATEX' ? 'pdfLaTeX' : eng === 'XELATEX' ? 'XeLaTeX' : 'LuaLaTeX'}
                   </span>
-                  {eng === currentActiveEngine && <Check className="h-3.5 w-3.5 text-[#00D69A]" />}
+                  {eng === currentActiveEngine && <Check className="h-3.5 w-3.5 text-[#60A5FA]" />}
                 </button>
               ))}
 
-              <div className="my-1 border-t border-[#003D30]/50" />
+              <div className="my-1 border-t border-[#27272A]/50" />
 
               {/* Tools Panel Tabs */}
               {onOpenToolsTab && (
@@ -355,7 +355,7 @@ export function CompileToolbar({
                       setIsDropdownOpen(false);
                       onOpenToolsTab('problems');
                     }}
-                    className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[#003D30]/60 text-left transition-colors"
+                    className="w-full flex items-center justify-between px-3 py-1.5 hover:bg-[#172554]/60 text-left transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <AlertCircle className="h-3.5 w-3.5 text-zinc-400" />
@@ -375,7 +375,7 @@ export function CompileToolbar({
                       setIsDropdownOpen(false);
                       onOpenToolsTab('log');
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#003D30]/60 text-left transition-colors"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#172554]/60 text-left transition-colors"
                   >
                     <Terminal className="h-3.5 w-3.5 text-zinc-400" />
                     <span>Compile Log</span>
@@ -388,7 +388,7 @@ export function CompileToolbar({
                       setIsDropdownOpen(false);
                       onOpenToolsTab('settings');
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#003D30]/60 text-left transition-colors"
+                    className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#172554]/60 text-left transition-colors"
                   >
                     <Settings className="h-3.5 w-3.5 text-zinc-400" />
                     <span>Compile Settings</span>
@@ -404,7 +404,7 @@ export function CompileToolbar({
                   void refreshHistory();
                   setIsHistoryOpen(true);
                 }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#003D30]/60 text-left transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-[#172554]/60 text-left transition-colors"
               >
                 <History className="h-3.5 w-3.5 text-zinc-400" />
                 <span>Compilation History</span>

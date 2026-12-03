@@ -17,6 +17,7 @@ export const ALLOWED_BINARY_EXTENSIONS = new Set([
   '.jpg',
   '.jpeg',
   '.gif',
+  '.webp',
   '.pdf',
   '.eps',
   '.svg',

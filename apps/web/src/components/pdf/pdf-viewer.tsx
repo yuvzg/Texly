@@ -430,8 +430,8 @@ export function PdfViewer({
   return (
     <div
       ref={containerRef}
-      className={`relative flex flex-col h-full bg-gray-100 dark:bg-[#050807] overflow-hidden ${
-        isFullscreen ? 'fixed inset-0 z-50 bg-[#050807]' : ''
+      className={`relative flex flex-col h-full bg-gray-100 dark:bg-[#050505] overflow-hidden ${
+        isFullscreen ? 'fixed inset-0 z-50 bg-[#050505]' : ''
       } ${className}`}
       data-testid="pdf-viewer-root"
     >
@@ -493,7 +493,7 @@ export function PdfViewer({
             className="flex flex-col items-center justify-center p-8 text-center my-auto"
             data-testid="pdf-loading-initial"
           >
-            <Loader2 className="h-8 w-8 animate-spin text-[#00D69A] mb-3" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#60A5FA] mb-3" />
             <p className="text-sm font-medium text-gray-700 dark:text-gray-200">
               Loading PDF document...
             </p>
@@ -535,10 +535,10 @@ export function PdfViewer({
         {/* State C: Compilation In Progress Banner (Floating over existing PDF) */}
         {isCompiling && activeDoc && (
           <div
-            className="absolute top-4 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-black/80 dark:bg-[#0A1310]/90 border border-[#00D69A]/40 text-[#00D69A] text-xs font-semibold shadow-lg backdrop-blur-md flex items-center gap-2 select-none animate-pulse"
+            className="absolute top-4 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1.5 rounded-full bg-black/80 dark:bg-[#111114]/90 border border-[#2563EB]/50 text-[#60A5FA] text-xs font-semibold shadow-lg backdrop-blur-md flex items-center gap-2 select-none animate-pulse"
             data-testid="pdf-compiling-overlay"
           >
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D69A]" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#60A5FA]" />
             Compiling new preview in background...
           </div>
         )}

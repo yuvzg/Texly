@@ -153,13 +153,13 @@ export default function UserSettingsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-[#050807] bg-texly-glow text-[#ECFDF5] flex flex-col">
+      <div className="min-h-screen bg-[#050505] text-[#F5F5F5] flex flex-col">
         {/* Navigation Header */}
-        <header className="h-16 border-b border-[#00D69A]/15 px-6 sm:px-8 flex items-center justify-between backdrop-blur-md bg-[#050807]/70 sticky top-0 z-30">
+        <header className="h-16 border-b border-[#27272A] px-6 sm:px-8 flex items-center justify-between backdrop-blur-md bg-[#050505]/70 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <Link
               href="/dashboard"
-              className="p-2 text-[#94A3B8] hover:text-white rounded-lg hover:bg-[#003D30]/40 transition-colors"
+              className="p-2 text-[#A1A1AA] hover:text-white rounded-lg hover:bg-[#172554]/40 transition-colors"
               title="Return to Dashboard"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -168,8 +168,8 @@ export default function UserSettingsPage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs px-2.5 py-1 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/30 font-semibold flex items-center gap-1.5 font-mono">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#00D69A] animate-pulse" />
+            <span className="text-xs px-2.5 py-1 rounded-full bg-[#172554] text-[#60A5FA] border border-[#27272A] font-semibold flex items-center gap-1.5 font-mono">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] animate-pulse" />
               Active
             </span>
           </div>
@@ -177,9 +177,9 @@ export default function UserSettingsPage() {
 
         <main className="flex-1 p-4 sm:p-8 max-w-4xl mx-auto w-full space-y-8">
           {/* Profile Section */}
-          <section className="bg-[#0A1310] rounded-2xl border border-[#00D69A]/20 p-6 sm:p-8 shadow-[0_0_30px_rgba(0,61,48,0.25)] space-y-6">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[#00D69A]/15">
-              <User className="h-5 w-5 text-[#00D69A]" />
+          <section className="bg-[#111114] rounded-2xl border border-[#27272A] p-6 sm:p-8 space-y-6">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-[#27272A]">
+              <User className="h-5 w-5 text-[#60A5FA]" />
               <h2 className="text-base font-bold text-white">Personal Information</h2>
             </div>
 
@@ -197,7 +197,7 @@ export default function UserSettingsPage() {
                     value={name}
                     disabled={profileSaving}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   />
                 </FormField>
 
@@ -207,16 +207,16 @@ export default function UserSettingsPage() {
                     type="email"
                     value={user?.email || ''}
                     disabled
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/10 bg-[#050807]/50 text-[#94A3B8] cursor-not-allowed text-sm"
+                    className="w-full h-10 px-3 rounded-lg border border-[#2563EB]/10 bg-[#050505]/50 text-[#A1A1AA] cursor-not-allowed text-sm"
                   />
                 </FormField>
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs text-[#94A3B8]">Verification:</span>
+                  <span className="text-xs text-[#A1A1AA]">Verification:</span>
                   {user?.emailVerified ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-[#00D69A] bg-[#003D30]/60 px-2.5 py-0.5 rounded-full border border-[#00D69A]/30 font-medium">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#60A5FA] bg-[#172554]/60 px-2.5 py-0.5 rounded-full border border-[#27272A] font-medium">
                       <ShieldCheck className="h-3.5 w-3.5" /> Verified
                     </span>
                   ) : (
@@ -227,7 +227,7 @@ export default function UserSettingsPage() {
                 </div>
 
                 <Button type="submit" disabled={profileSaving} className="flex items-center gap-2">
-                  {profileSaving && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+                  {profileSaving && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
                   {profileSaving ? 'Saving...' : 'Save Profile'}
                 </Button>
               </div>
@@ -235,9 +235,9 @@ export default function UserSettingsPage() {
           </section>
 
           {/* Editor & Preferences Section */}
-          <section className="bg-[#0A1310] rounded-2xl border border-[#00D69A]/20 p-6 sm:p-8 shadow-[0_0_30px_rgba(0,61,48,0.25)] space-y-6">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-[#00D69A]/15">
-              <Sliders className="h-5 w-5 text-[#00D69A]" />
+          <section className="bg-[#111114] rounded-2xl border border-[#27272A] p-6 sm:p-8 space-y-6">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-[#27272A]">
+              <Sliders className="h-5 w-5 text-[#60A5FA]" />
               <h2 className="text-base font-bold text-white">Editor & Interface Preferences</h2>
             </div>
 
@@ -254,7 +254,7 @@ export default function UserSettingsPage() {
                     htmlFor="theme"
                     className="block text-xs font-medium text-white flex items-center gap-1.5"
                   >
-                    <Palette className="h-3.5 w-3.5 text-[#00D69A]" /> Interface Theme
+                    <Palette className="h-3.5 w-3.5 text-[#60A5FA]" /> Interface Theme
                   </label>
                   <select
                     id="theme"
@@ -264,7 +264,7 @@ export default function UserSettingsPage() {
                       setTheme(newT);
                       setGlobalTheme(newT);
                     }}
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   >
                     <option value="dark">Texly Dark Emerald (Signature)</option>
                     <option value="system">System Default</option>
@@ -285,9 +285,9 @@ export default function UserSettingsPage() {
                     step="1"
                     value={editorFontSize}
                     onChange={(e) => setEditorFontSize(Number(e.target.value))}
-                    className="w-full h-2 bg-[#003D30] rounded-lg appearance-none cursor-pointer accent-[#00D69A] mt-2"
+                    className="w-full h-2 bg-[#172554] rounded-lg appearance-none cursor-pointer accent-[#2563EB] mt-2"
                   />
-                  <div className="flex justify-between text-[10px] text-[#94A3B8]">
+                  <div className="flex justify-between text-[10px] text-[#A1A1AA]">
                     <span>10px</span>
                     <span>14px (default)</span>
                     <span>32px</span>
@@ -300,13 +300,13 @@ export default function UserSettingsPage() {
                     htmlFor="keymap"
                     className="block text-xs font-medium text-white flex items-center gap-1.5"
                   >
-                    <Terminal className="h-3.5 w-3.5 text-[#00D69A]" /> Keybinding Profile
+                    <Terminal className="h-3.5 w-3.5 text-[#60A5FA]" /> Keybinding Profile
                   </label>
                   <select
                     id="keymap"
                     value={keymap}
                     onChange={(e) => setKeymap(e.target.value as 'default' | 'vim' | 'emacs')}
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   >
                     <option value="default">Default (Standard)</option>
                     <option value="vim">Vim</option>
@@ -320,13 +320,13 @@ export default function UserSettingsPage() {
                     htmlFor="model"
                     className="block text-xs font-medium text-white flex items-center gap-1.5"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#00D69A]" /> Default AI Model
+                    <Sparkles className="h-3.5 w-3.5 text-[#60A5FA]" /> Default AI Model
                   </label>
                   <select
                     id="model"
                     value={defaultModelId}
                     onChange={(e) => setDefaultModelId(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   >
                     <option value="openai:gpt-4o">OpenAI GPT-4o (Default)</option>
                     <option value="anthropic:claude-3-5-sonnet">Anthropic Claude 3.5 Sonnet</option>
@@ -336,10 +336,10 @@ export default function UserSettingsPage() {
               </div>
 
               {/* Auto Compile Toggle */}
-              <div className="flex items-center justify-between p-4 bg-[#08120F] rounded-xl border border-[#00D69A]/20">
+              <div className="flex items-center justify-between p-4 bg-[#08120F] rounded-xl border border-[#27272A]">
                 <div>
                   <h4 className="text-xs font-semibold text-white">Auto-compile on save</h4>
-                  <p className="text-[11px] text-[#94A3B8]">
+                  <p className="text-[11px] text-[#A1A1AA]">
                     Automatically trigger LaTeX compilation when document changes are saved
                   </p>
                 </div>
@@ -351,7 +351,7 @@ export default function UserSettingsPage() {
                     className="sr-only peer"
                     id="autoCompile"
                   />
-                  <div className="w-11 h-6 bg-[#003D30] peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#00D69A] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#050807] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#003D30] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00D69A]"></div>
+                  <div className="w-11 h-6 bg-[#202024] peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#2563EB] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-[#050505] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#27272A] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]"></div>
                 </label>
               </div>
 
@@ -365,7 +365,7 @@ export default function UserSettingsPage() {
                     max="600"
                     value={sidebarWidth}
                     onChange={(e) => setSidebarWidth(Number(e.target.value))}
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   />
                 </FormField>
 
@@ -377,14 +377,14 @@ export default function UserSettingsPage() {
                     max="1200"
                     value={pdfWidth}
                     onChange={(e) => setPdfWidth(Number(e.target.value))}
-                    className="w-full h-10 px-3 rounded-lg border border-[#00D69A]/20 bg-[#050807] text-[#ECFDF5] text-sm focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                    className="w-full h-10 px-3 rounded-lg border border-[#27272A] bg-[#050505] text-[#F5F5F5] text-sm focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   />
                 </FormField>
               </div>
 
               <div className="flex justify-end pt-2">
                 <Button type="submit" disabled={settingsSaving} className="flex items-center gap-2">
-                  {settingsSaving && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+                  {settingsSaving && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
                   {settingsSaving ? 'Saving Preferences...' : 'Save Preferences'}
                 </Button>
               </div>
@@ -392,13 +392,13 @@ export default function UserSettingsPage() {
           </section>
 
           {/* Sessions & Security */}
-          <section className="bg-[#0A1310] rounded-2xl border border-rose-900/30 p-6 sm:p-8 shadow-[0_0_30px_rgba(50,10,10,0.3)] space-y-4">
+          <section className="bg-[#111114] rounded-2xl border border-rose-900/30 p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-rose-900/20">
               <LogOut className="h-5 w-5 text-rose-400" />
               <h2 className="text-base font-bold text-white">Session Management</h2>
             </div>
 
-            <p className="text-xs text-[#94A3B8] leading-relaxed">
+            <p className="text-xs text-[#A1A1AA] leading-relaxed">
               If you suspect unapproved access to your account or are on a public computer, you can
               log out from your current session or terminate all active sessions across all your
               devices.
@@ -412,7 +412,7 @@ export default function UserSettingsPage() {
                 className="flex items-center gap-2"
               >
                 {loggingOut ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-[#00D69A]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#60A5FA]" />
                 ) : (
                   <LogOut className="h-4 w-4" />
                 )}

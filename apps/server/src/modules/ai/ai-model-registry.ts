@@ -14,7 +14,7 @@ export interface ModelRegistryEntry {
   fallbackModel?: string | undefined;
 }
 
-export const DEFAULT_OPENROUTER_MODEL_ID = 'nvidia/nemotron-3-ultra-550b-a55b:free';
+export const DEFAULT_OPENROUTER_MODEL_ID = 'nvidia/nemotron-3.5-super-vl:free';
 export const DEFAULT_OPENROUTER_MODEL_SPEC = `openrouter:${DEFAULT_OPENROUTER_MODEL_ID}`;
 
 export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
@@ -22,6 +22,19 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
   {
     providerId: 'openrouter',
     modelId: DEFAULT_OPENROUTER_MODEL_ID,
+    displayName: 'NVIDIA Nemotron 3.5 Super VL (Free, OpenRouter)',
+    contextWindow: 131_072,
+    maxOutputTokens: 8_192,
+    inputMicroUsdPerMillion: 0,
+    outputMicroUsdPerMillion: 0,
+    supportsStructuredOutput: false,
+    supportsJsonMode: true,
+    enabled: true,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
+  },
+  {
+    providerId: 'openrouter',
+    modelId: 'nvidia/nemotron-3-ultra-550b-a55b:free',
     displayName: 'NVIDIA Nemotron 3 Ultra 550B (Free, OpenRouter)',
     contextWindow: 131_072,
     maxOutputTokens: 8_192,
@@ -30,7 +43,7 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     supportsStructuredOutput: false,
     supportsJsonMode: true,
     enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -42,8 +55,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 10_000_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -55,8 +68,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 600_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:google/gemini-2.0-flash-001',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -68,8 +81,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 15_000_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -81,8 +94,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 4_000_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -94,8 +107,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 400_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -107,8 +120,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 10_000_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:anthropic/claude-3.7-sonnet',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -120,8 +133,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 1_100_000,
     supportsStructuredOutput: false,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openrouter',
@@ -133,8 +146,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 300_000,
     supportsStructuredOutput: false,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
 
   // Direct provider entries
@@ -148,8 +161,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 10_000_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'openai',
@@ -161,8 +174,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 600_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:openai/gpt-4o-mini',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'anthropic',
@@ -174,8 +187,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 15_000_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:anthropic/claude-3.7-sonnet',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
   {
     providerId: 'google',
@@ -187,8 +200,8 @@ export const APPROVED_MODEL_REGISTRY: readonly ModelRegistryEntry[] = [
     outputMicroUsdPerMillion: 400_000,
     supportsStructuredOutput: true,
     supportsJsonMode: true,
-    enabled: true,
-    fallbackModel: 'openrouter:google/gemini-2.0-flash-001',
+    enabled: false,
+    fallbackModel: DEFAULT_OPENROUTER_MODEL_SPEC,
   },
 ];
 

@@ -84,7 +84,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         ref={containerRef}
         data-testid="codemirror-editor-container"
         className={cn(
-          'w-full h-full relative overflow-hidden bg-[#050807]',
+          'w-full h-full relative overflow-hidden bg-[#050505]',
           className,
         )}
       />

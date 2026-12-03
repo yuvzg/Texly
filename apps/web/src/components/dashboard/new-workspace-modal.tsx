@@ -71,25 +71,25 @@ export function NewWorkspaceModal({ isOpen, onClose, onWorkspaceCreated }: NewWo
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md bg-[#0A1310] border border-[#00D69A]/20 rounded-2xl shadow-[0_0_40px_rgba(0,61,48,0.35)] overflow-hidden animate-in zoom-in-95 duration-200"
+        className="w-full max-w-md bg-[#111114] border border-[#27272A] rounded-2xl shadow-xl shadow-black/50 overflow-hidden animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#00D69A]/15 bg-[#003D30]/20">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#27272A] bg-[#172554]/20">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-[#003D30] text-[#00D69A] flex items-center justify-center border border-[#00D69A]/30">
+            <div className="h-8 w-8 rounded-lg bg-[#172554] text-[#60A5FA] flex items-center justify-center border border-[#27272A]">
               <Layers className="h-4 w-4" />
             </div>
             <div>
               <h3 className="font-bold text-white text-base font-heading tracking-tight">
                 Create Workspace
               </h3>
-              <p className="text-xs text-[#94A3B8]">Organize projects with your team</p>
+              <p className="text-xs text-[#A1A1AA]">Organize projects with your team</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-lg text-[#94A3B8] hover:text-white hover:bg-[#003D30]/40 transition-colors cursor-pointer"
+            className="p-1 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-[#172554]/40 transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -111,7 +111,7 @@ export function NewWorkspaceModal({ isOpen, onClose, onWorkspaceCreated }: NewWo
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Research Lab, Marketing Team"
               maxLength={100}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#050807] border border-[#00D69A]/20 rounded-xl text-white placeholder-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] transition-all"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#050505] border border-[#27272A] rounded-xl text-white placeholder-[#94A3B8]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all"
               autoFocus
             />
           </div>
@@ -119,7 +119,7 @@ export function NewWorkspaceModal({ isOpen, onClose, onWorkspaceCreated }: NewWo
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-white">
               Workspace URL Slug{' '}
-              <span className="text-[10px] text-[#94A3B8] font-normal">(optional)</span>
+              <span className="text-[10px] text-[#A1A1AA] font-normal">(optional)</span>
             </label>
             <input
               type="text"
@@ -127,14 +127,14 @@ export function NewWorkspaceModal({ isOpen, onClose, onWorkspaceCreated }: NewWo
               onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
               placeholder="e.g. research-lab"
               maxLength={60}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#050807] border border-[#00D69A]/20 rounded-xl text-white placeholder-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] transition-all font-mono text-xs"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#050505] border border-[#27272A] rounded-xl text-white placeholder-[#94A3B8]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] transition-all font-mono text-xs"
             />
-            <p className="text-[11px] text-[#94A3B8]/80 font-mono">
-              texly.app/ws/<span className="text-[#00D69A] font-semibold">{previewSlug}</span>
+            <p className="text-[11px] text-[#A1A1AA]/80 font-mono">
+              texly.app/ws/<span className="text-[#60A5FA] font-semibold">{previewSlug}</span>
             </p>
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#00D69A]/10">
+          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-[#2563EB]/10">
             <Button
               type="button"
               variant="outline"
@@ -148,7 +148,7 @@ export function NewWorkspaceModal({ isOpen, onClose, onWorkspaceCreated }: NewWo
               type="submit"
               size="sm"
               disabled={isSubmitting || !name.trim()}
-              className="flex items-center gap-1.5 shadow-[0_0_15px_rgba(0,214,154,0.25)]"
+              className="flex items-center gap-1.5"
             >
               {isSubmitting ? (
                 <>

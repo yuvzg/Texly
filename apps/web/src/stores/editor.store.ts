@@ -16,6 +16,8 @@ export interface DocumentConflictData {
 export interface DocumentTab {
   fileId: string;
   documentId?: string | undefined;
+  assetId?: string | undefined;
+  mimeType?: string | null | undefined;
   path: string;
   name: string;
 }

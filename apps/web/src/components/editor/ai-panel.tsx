@@ -5,7 +5,6 @@ import {
   Sparkles,
   Paperclip,
   Mic,
-  ArrowUp,
   ChevronDown,
   ChevronUp,
   Bot,
@@ -62,9 +61,16 @@ interface UiModelOption {
 }
 
 const FALLBACK_AI_MODELS: readonly UiModelOption[] = [
-  { id: 'claude-3-5-sonnet', name: 'Claude 3.5 Sonnet', tag: 'Fast & Precise' },
-  { id: 'gpt-4o', name: 'GPT-4o', tag: 'Balanced' },
-  { id: 'gemini-1-5-pro', name: 'Gemini 1.5 Pro', tag: 'Long Context' },
+  {
+    id: 'openrouter:nvidia/nemotron-3.5-super-vl:free',
+    name: 'NVIDIA Nemotron 3.5 Super VL (Free)',
+    tag: 'openrouter',
+  },
+  {
+    id: 'openrouter:nvidia/nemotron-3-ultra-550b-a55b:free',
+    name: 'NVIDIA Nemotron 3 Ultra 550B (Free)',
+    tag: 'openrouter',
+  },
 ];
 
 type ContextScopeKind = 'file' | 'selection' | 'section';
@@ -107,7 +113,7 @@ function getStatusBadgeStyle(status: ProposalDTO['status']): string {
     case 'GENERATING':
       return 'bg-amber-950/60 text-amber-300 border-amber-700/50';
     case 'PENDING':
-      return 'bg-[#003D30] text-[#00D69A] border-[#00D69A]/40';
+      return 'bg-[#172554] text-[#60A5FA] border-[#2563EB]/50';
     case 'ACCEPTED':
       return 'bg-emerald-950/70 text-emerald-300 border-emerald-700/50';
     case 'REJECTED':
@@ -301,7 +307,7 @@ export function AiPanel({
   return (
     <div
       className={cn(
-        'flex flex-col bg-[#070D0B] border-t border-[#003D30]/50 select-none overflow-hidden transition-all',
+        'flex flex-col bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] select-none overflow-hidden transition-colors duration-150',
         className,
       )}
       data-testid="ai-panel"
@@ -310,20 +316,22 @@ export function AiPanel({
       {/* Expanded Header */}
       {isExpanded && (
         <div
-          className="h-10 px-3 bg-[#0A120E] border-b border-[#003D30]/40 flex items-center justify-between text-xs shrink-0"
+          className="h-10 px-3 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)] flex items-center justify-between text-xs shrink-0"
           data-testid="ai-panel-header"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <Sparkles className="h-4 w-4 text-[#00D69A] shrink-0" />
-            <span className="font-semibold text-zinc-200 truncate">Texly AI Assistant</span>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 font-mono truncate max-w-[140px]">
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-blue-hover)] shrink-0" />
+            <span className="font-semibold text-[var(--text-primary)] truncate">
+              Texly AI Assistant
+            </span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] font-mono truncate max-w-[140px]">
               {selectedModel.name}
             </span>
           </div>
 
           <div className="flex items-center gap-1">
             {isBackendConnected && (
-              <div className="flex items-center rounded border border-[#003D30]/60 bg-[#050807] p-0.5 mr-1">
+              <div className="flex items-center rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-main)] p-0.5 mr-1">
                 <button
                   type="button"
                   data-testid="ai-tab-assistant"
@@ -331,8 +339,8 @@ export function AiPanel({
                   className={cn(
                     'px-2 py-0.5 rounded text-[10px] transition-colors cursor-pointer',
                     activeTab === 'assistant'
-                      ? 'bg-[#003D30] text-[#00D69A]'
-                      : 'text-zinc-400 hover:text-zinc-200',
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                   )}
                 >
                   Assistant
@@ -347,8 +355,8 @@ export function AiPanel({
                   className={cn(
                     'px-2 py-0.5 rounded text-[10px] flex items-center gap-1 transition-colors cursor-pointer',
                     activeTab === 'history'
-                      ? 'bg-[#003D30] text-[#00D69A]'
-                      : 'text-zinc-400 hover:text-zinc-200',
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                   )}
                 >
                   <History className="h-3 w-3" />
@@ -356,14 +364,14 @@ export function AiPanel({
                 </button>
               </div>
             )}
-            <span className="text-[10px] text-zinc-500 font-mono mr-2 hidden sm:inline">
+            <span className="text-[10px] text-[var(--text-muted)] font-mono mr-2 hidden sm:inline">
               Mod-J to close
             </span>
             <Button
               size="sm"
               variant="ghost"
               onClick={onCollapse || onToggleExpand}
-              className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+              className="h-7 w-7 p-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
               title="Collapse AI Panel (Mod-J)"
               aria-label="Collapse AI panel"
               data-testid="collapse-ai-panel-button"
@@ -447,7 +455,7 @@ export function AiPanel({
                   <div
                     key={prop.id}
                     data-testid={`ai-history-item-${prop.id}`}
-                    className="p-3 rounded-lg bg-[#0A120E] border border-[#003D30]/60 space-y-1.5"
+                    className="p-3 rounded-lg bg-[#111114] border border-[#27272A]/60 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -485,7 +493,7 @@ export function AiPanel({
                             setIsDiffModalOpen(true);
                           });
                         }}
-                        className="h-6 px-2 text-[11px] border-[#003D30] bg-transparent text-[#00D69A] hover:bg-[#003D30]/40"
+                        className="h-6 px-2 text-[11px] border-[#27272A] bg-transparent text-[#60A5FA] hover:bg-[#172554]/40"
                       >
                         <GitCompare className="mr-1 h-3 w-3" />
                         Inspect Diff
@@ -498,15 +506,15 @@ export function AiPanel({
           ) : (
             <>
               {/* Welcome / System Card */}
-              <div className="p-3 rounded-lg bg-[#0D1915] border border-[#003D30]/60 space-y-2">
-                <div className="flex items-center gap-2 text-[#00D69A] font-medium">
-                  <Bot className="h-4 w-4" />
-                  <span>How can I assist your LaTeX project today?</span>
+              <div className="p-3.5 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-default)] space-y-2">
+                <div className="flex items-center gap-2 text-[var(--text-primary)] font-medium">
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--accent-blue-hover)] shrink-0" />
+                  <span>AI Assistant</span>
                 </div>
-                <p className="text-zinc-400 text-[11px] leading-relaxed">
+                <p className="text-[var(--text-secondary)] text-[11px] leading-relaxed">
                   Ask questions about LaTeX syntax, request mathematical equation derivations,
-                  generate formatted tables, or let me diagnose compilation errors. Proposals never
-                  modify your document until you review and accept them.
+                  generate formatted tables, or diagnose compilation errors. Proposals never modify
+                  your document until you review and accept them.
                 </p>
 
                 {/* Quick Action Chips */}
@@ -514,21 +522,21 @@ export function AiPanel({
                   <button
                     type="button"
                     onClick={() => handleQuickPrompt('Explain any errors in my latest compilation')}
-                    className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                    className="px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-default)] transition-colors duration-150 text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
                   >
                     <HelpCircle className="h-3 w-3" /> Explain Errors
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickPrompt('Generate a clean LaTeX tabularx layout')}
-                    className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                    className="px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-default)] transition-colors duration-150 text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
                   >
                     <Code className="h-3 w-3" /> Generate Table
                   </button>
                   <button
                     type="button"
                     onClick={() => handleQuickPrompt('Add bibliography BibTeX entry')}
-                    className="px-2 py-1 rounded-md bg-[#003D30]/40 hover:bg-[#003D30] text-[#00D69A] border border-[#00D69A]/20 transition-colors text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+                    className="px-2 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-elevated)] hover:bg-[var(--bg-main)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-default)] transition-colors duration-150 text-[10px] cursor-pointer flex items-center gap-1 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
                   >
                     <FileText className="h-3 w-3" /> BibTeX Template
                   </button>
@@ -540,7 +548,7 @@ export function AiPanel({
                 <div
                   data-testid="ai-active-proposal-card"
                   aria-live="polite"
-                  className="p-3 rounded-lg bg-[#0A1410] border border-[#00D69A]/40 space-y-2"
+                  className="p-3 rounded-[var(--radius-lg)] bg-[var(--bg-surface)] border border-[var(--border-strong)] space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -590,7 +598,7 @@ export function AiPanel({
                       <p className="text-zinc-200">{activeProposal.summary}</p>
                       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <span className="text-[11px] font-mono text-zinc-400">
-                          <span className="text-[#00D69A]">
+                          <span className="text-[#60A5FA]">
                             +{activeProposal.diffStats.added}
                           </span>{' '}
                           /{' '}
@@ -605,7 +613,7 @@ export function AiPanel({
                             size="sm"
                             data-testid="ai-review-diff-button"
                             onClick={() => setIsDiffModalOpen(true)}
-                            className="h-7 px-2.5 text-xs bg-[#00D69A] text-[#050807] font-semibold hover:bg-[#00C08A]"
+                            className="h-7 px-2.5 text-xs bg-[#2563EB] text-[#F5F5F5] font-semibold hover:bg-[#00C08A]"
                           >
                             <GitCompare className="mr-1.5 h-3.5 w-3.5" />
                             Review Diff
@@ -624,13 +632,13 @@ export function AiPanel({
                   className={cn(
                     'flex flex-col gap-1 rounded-lg p-3 max-w-[85%] text-xs',
                     msg.role === 'user'
-                      ? 'ml-auto bg-[#003D30]/50 border border-[#00D69A]/30 text-zinc-100'
-                      : 'mr-auto bg-[#0A120E] border border-[#003D30]/60 text-zinc-300',
+                      ? 'ml-auto bg-[#172554]/50 border border-[#27272A] text-zinc-100'
+                      : 'mr-auto bg-[#111114] border border-[#27272A]/60 text-zinc-300',
                   )}
                   data-testid={`ai-message-${msg.role}`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 font-mono mb-0.5">
-                    <span className="flex items-center gap-1 font-semibold text-[#00D69A]">
+                    <span className="flex items-center gap-1 font-semibold text-[#60A5FA]">
                       {msg.role === 'user' ? (
                         <User className="h-3 w-3" />
                       ) : (
@@ -642,8 +650,8 @@ export function AiPanel({
                   </div>
                   <p className="leading-relaxed">{msg.content}</p>
                   {msg.statusNote && (
-                    <div className="mt-2 p-2 rounded bg-[#0D1915] border border-[#003D30] text-[10px] text-zinc-400 flex items-start gap-1.5 leading-normal">
-                      <AlertCircle className="h-3.5 w-3.5 text-[#00D69A] shrink-0 mt-0.5" />
+                    <div className="mt-2 p-2 rounded bg-[#18181C] border border-[#27272A] text-[10px] text-zinc-400 flex items-start gap-1.5 leading-normal">
+                      <AlertCircle className="h-3.5 w-3.5 text-[#60A5FA] shrink-0 mt-0.5" />
                       <span>{msg.statusNote}</span>
                     </div>
                   )}
@@ -657,7 +665,7 @@ export function AiPanel({
       {/* Composer Bar (~56px high) */}
       <div
         className={cn(
-          'p-2 bg-[#0A120E] flex items-center gap-2 shrink-0 border-t border-[#003D30]/30 relative',
+          'p-2 bg-[var(--bg-surface)] flex items-center gap-2 shrink-0 border-t border-[var(--border-subtle)] relative',
           !isExpanded && 'h-14',
         )}
         data-testid="ai-composer-bar"
@@ -668,7 +676,7 @@ export function AiPanel({
             <button
               type="button"
               onClick={() => setIsContextPopoverOpen((prev) => !prev)}
-              className="h-8 w-8 rounded-md flex items-center justify-center text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40 transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+              className="h-8 w-8 rounded-[var(--radius-md)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-150 cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
               title="Configure Document Context Scope"
               aria-label="View active document context"
               aria-haspopup="dialog"
@@ -683,34 +691,37 @@ export function AiPanel({
               <div
                 role="dialog"
                 aria-label="Document context details"
-                className="absolute bottom-full left-0 mb-2 w-72 p-3 bg-[#0A120E] border border-[#003D30] rounded-lg shadow-2xl z-40 text-xs animate-in fade-in space-y-2.5"
+                className="absolute bottom-full left-0 mb-2 w-72 p-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-[var(--radius-lg)] shadow-2xl z-40 text-xs animate-in fade-in space-y-2.5"
                 data-testid="ai-context-popover"
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-zinc-200 text-xs">Document Context</span>
+                  <span className="font-semibold text-[var(--text-primary)] text-xs">
+                    Document Context
+                  </span>
                   <button
                     type="button"
                     onClick={() => setIsContextPopoverOpen(false)}
-                    className="text-zinc-500 hover:text-white"
+                    className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     aria-label="Close context"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
 
-                <div className="p-2 rounded bg-[#050807] border border-[#003D30]/60 space-y-1">
-                  <div className="flex items-center gap-1.5 text-zinc-200 font-mono text-[11px] truncate">
-                    <FileCode className="h-3.5 w-3.5 text-[#00D69A] shrink-0" />
+                <div className="p-2 rounded-[var(--radius-sm)] bg-[var(--bg-main)] border border-[var(--border-subtle)] space-y-1">
+                  <div className="flex items-center gap-1.5 text-[var(--text-primary)] font-mono text-[11px] truncate">
+                    <FileCode className="h-3.5 w-3.5 text-[var(--accent-blue-hover)] shrink-0" />
                     <span className="truncate">{displayPath}</span>
                   </div>
-                  <div className="text-[10px] text-zinc-400">
-                    Revision: <span className="font-mono text-zinc-300">{displayRevision}</span>
+                  <div className="text-[10px] text-[var(--text-muted)]">
+                    Revision:{' '}
+                    <span className="font-mono text-[var(--text-secondary)]">{displayRevision}</span>
                   </div>
                 </div>
 
                 {isBackendConnected && (
                   <div className="space-y-1.5">
-                    <span className="text-[10px] uppercase tracking-wide text-zinc-400 font-semibold">
+                    <span className="text-[10px] uppercase tracking-wide text-[var(--text-muted)] font-semibold">
                       Edit Scope
                     </span>
                     <div className="grid grid-cols-3 gap-1">
@@ -727,10 +738,10 @@ export function AiPanel({
                           data-testid={`ai-scope-${opt.id}`}
                           onClick={() => setScopeKind(opt.id)}
                           className={cn(
-                            'px-2 py-1 rounded text-[11px] border transition-colors cursor-pointer',
+                            'px-2 py-1 rounded-[var(--radius-sm)] text-[11px] border transition-colors cursor-pointer',
                             scopeKind === opt.id
-                              ? 'bg-[#003D30] border-[#00D69A]/50 text-[#00D69A]'
-                              : 'bg-[#050807] border-[#003D30]/50 text-zinc-400 hover:text-zinc-200',
+                              ? 'bg-[var(--accent-blue-subtle)] border-[var(--accent-blue)] text-white'
+                              : 'bg-[var(--bg-main)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
                           )}
                         >
                           {opt.label}
@@ -739,12 +750,12 @@ export function AiPanel({
                     </div>
 
                     {diagnostics.length > 0 && (
-                      <label className="flex items-center gap-2 pt-1 text-[11px] text-zinc-300 cursor-pointer">
+                      <label className="flex items-center gap-2 pt-1 text-[11px] text-[var(--text-secondary)] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={includeCompileErrors}
                           onChange={(e) => setIncludeCompileErrors(e.target.checked)}
-                          className="rounded border-[#003D30] bg-[#050807] text-[#00D69A]"
+                          className="rounded border-[var(--border-default)] bg-[var(--bg-main)] text-[var(--accent-blue)]"
                         />
                         Include compile diagnostics ({diagnostics.length})
                       </label>
@@ -752,7 +763,7 @@ export function AiPanel({
                   </div>
                 )}
 
-                <p className="text-[10px] text-zinc-500">
+                <p className="text-[10px] text-[var(--text-muted)]">
                   Proposals never overwrite your document until you review and accept them.
                 </p>
               </div>
@@ -766,19 +777,19 @@ export function AiPanel({
               onClick={() => setIsModelMenuOpen((prev) => !prev)}
               aria-haspopup="listbox"
               aria-expanded={isModelMenuOpen}
-              className="h-8 px-2 rounded-md bg-[#0D1915] border border-[#003D30] hover:border-[#00D69A]/40 text-zinc-300 text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+              className="h-8 px-2 rounded-[var(--radius-md)] bg-[var(--bg-main)] border border-[var(--border-default)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-[11px] font-medium flex items-center gap-1 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
               title="Select AI Model"
               data-testid="ai-model-selector"
             >
               <span className="truncate max-w-[85px] sm:max-w-[120px]">{selectedModel.name}</span>
-              <ChevronDown className="h-3 w-3 text-zinc-400" />
+              <ChevronDown className="h-3 w-3 text-[var(--text-muted)]" />
             </button>
 
             {isModelMenuOpen && (
               <div
                 role="listbox"
                 aria-label="Available AI models"
-                className="absolute bottom-full left-0 mb-1 w-56 max-h-64 overflow-y-auto bg-[#0A120E] border border-[#003D30] rounded-md shadow-2xl py-1 z-40 text-xs animate-in fade-in"
+                className="absolute bottom-full left-0 mb-1 w-56 max-h-64 overflow-y-auto bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-[var(--radius-md)] shadow-2xl py-1 z-40 text-xs animate-in fade-in"
                 data-testid="ai-model-dropdown"
               >
                 {modelOptions.map((model) => (
@@ -791,14 +802,16 @@ export function AiPanel({
                       setSelectedModelId(model.id);
                       setIsModelMenuOpen(false);
                     }}
-                    className="w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[#003D30]/40 transition-colors cursor-pointer"
+                    className="w-full px-2.5 py-1.5 flex items-center justify-between text-left hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
                   >
                     <div className="min-w-0 pr-2">
-                      <div className="font-medium text-zinc-200 truncate">{model.name}</div>
-                      <div className="text-[10px] text-zinc-500">{model.tag}</div>
+                      <div className="font-medium text-[var(--text-primary)] truncate">
+                        {model.name}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-muted)]">{model.tag}</div>
                     </div>
                     {selectedModel.id === model.id && (
-                      <Check className="h-3.5 w-3.5 text-[#00D69A] shrink-0" />
+                      <Check className="h-3.5 w-3.5 text-[var(--accent-blue-hover)] shrink-0" />
                     )}
                   </button>
                 ))}
@@ -816,10 +829,10 @@ export function AiPanel({
               placeholder={
                 isExpanded
                   ? 'Ask anything about this document...'
-                  : 'Ask anything... (Mod-J to expand)'
+                  : 'Ask AI about this document... (Mod-J to expand)'
               }
               aria-label="AI message input"
-              className="w-full h-8 px-3 rounded-md bg-[#050807] border border-[#003D30] focus:border-[#00D69A] focus:outline-none focus:ring-1 focus:ring-[#00D69A] text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors"
+              className="w-full h-8 px-3 rounded-[var(--radius-md)] bg-[var(--bg-main)] border border-[var(--border-default)] focus:border-[var(--accent-blue)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-blue)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors duration-150"
               data-testid="ai-prompt-input"
             />
           </div>
@@ -829,10 +842,10 @@ export function AiPanel({
             type="button"
             onClick={() => setIsMicActive((prev) => !prev)}
             className={cn(
-              'h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[#00D69A]',
+              'h-8 w-8 rounded-[var(--radius-md)] flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]',
               isMicActive
-                ? 'bg-red-500/20 text-red-400'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-[#003D30]/40',
+                ? 'bg-[#3b1216] text-[var(--status-error)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]',
             )}
             title="Voice Input (Dictation)"
             aria-label="Voice input"
@@ -841,25 +854,26 @@ export function AiPanel({
             <Mic className="h-4 w-4" />
           </button>
 
-          {/* Send Button */}
+          {/* Blue Ask AI Button */}
           <button
             type="submit"
             disabled={!inputPrompt.trim() || isGenerating}
             className={cn(
-              'h-8 w-8 rounded-md flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[#00D69A]',
+              'h-8 px-3 rounded-[var(--radius-md)] flex items-center justify-center gap-1.5 text-xs font-medium transition-colors duration-150 cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]',
               inputPrompt.trim() && !isGenerating
-                ? 'bg-[#00D69A] text-[#050807] hover:bg-[#00BF89] shadow-[0_0_10px_rgba(0,214,154,0.3)]'
-                : 'bg-[#0D1915] text-zinc-600 cursor-not-allowed',
+                ? 'bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)]'
+                : 'bg-[var(--accent-blue)]/50 text-white/60 cursor-not-allowed',
             )}
-            title="Send prompt"
-            aria-label="Send prompt"
+            title="Ask AI"
+            aria-label="Ask AI"
             data-testid="ai-send-button"
           >
             {isGenerating ? (
-              <Loader2 className="h-4 w-4 animate-spin text-[#00D69A]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
             ) : (
-              <ArrowUp className="h-4 w-4" />
+              <Sparkles className="h-3.5 w-3.5" />
             )}
+            <span className="hidden sm:inline">Ask AI</span>
           </button>
 
           {/* Toggle Expand Button (in collapsed bar) */}
@@ -867,7 +881,7 @@ export function AiPanel({
             <button
               type="button"
               onClick={onToggleExpand}
-              className="h-8 w-8 rounded-md flex items-center justify-center text-zinc-400 hover:text-[#00D69A] hover:bg-[#003D30]/40 transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[#00D69A]"
+              className="h-8 w-8 rounded-[var(--radius-md)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-150 cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
               title="Expand AI Assistant (Mod-J)"
               aria-label="Expand AI assistant"
               data-testid="expand-ai-panel-button"

@@ -36,7 +36,7 @@ export function getAccessToken(): string | null {
   return inMemoryAccessToken;
 }
 
-export interface RequestOptions extends Omit<RequestInit, 'body'> {
+export interface RequestOptions extends RequestInit {
   _retry?: boolean;
   skipAuth?: boolean;
 }
@@ -199,6 +199,56 @@ export const apiClient = {
       method: 'PUT',
       ...(data !== undefined ? { body: JSON.stringify(data) } : {}),
     });
+  },
+
+  putRaw<T>(
+    path: string,
+    body: BodyInit,
+    contentType: string,
+    options?: RequestOptions,
+  ): Promise<T> {
+    const headers = new Headers(options?.headers || {});
+    headers.set('Content-Type', contentType);
+    return request<T>(path, {
+      ...options,
+      method: 'PUT',
+      headers,
+      body,
+    });
+  },
+
+  async fetchBlob(path: string): Promise<Blob> {
+    const url = resolveUrl(path);
+    const makeHeaders = () => {
+      const headers = new Headers();
+      const token = getAccessToken();
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      return headers;
+    };
+
+    let response = await fetch(url, {
+      method: 'GET',
+      headers: makeHeaders(),
+      credentials: 'include',
+    });
+
+    if (response.status === 401) {
+      const newToken = await performSilentRefresh();
+      if (newToken) {
+        response = await fetch(url, {
+          method: 'GET',
+          headers: makeHeaders(),
+          credentials: 'include',
+        });
+      }
+    }
+
+    if (!response.ok) {
+      throw new Error(`Failed to load asset (${response.status})`);
+    }
+    return response.blob();
   },
 
   patch<T>(path: string, data?: unknown, options?: RequestOptions): Promise<T> {

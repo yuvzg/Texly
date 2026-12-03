@@ -143,12 +143,12 @@ export function ToolsPanel({
   return (
     <div
       data-testid="tools-panel"
-      className={`border-t border-[#003D30]/60 bg-[#050807] flex flex-col transition-all duration-200 z-10 ${
+      className={`border-t border-[var(--border-subtle)] bg-[var(--bg-main)] flex flex-col transition-all duration-150 z-10 ${
         isOpen ? 'h-64' : 'h-10'
       } ${className ?? ''}`}
     >
       {/* Tab Navigation Header */}
-      <div className="h-10 px-3 bg-[#0A120E] border-b border-[#003D30]/40 flex items-center justify-between select-none">
+      <div className="h-10 px-3 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)] flex items-center justify-between select-none">
         <div className="flex items-center gap-1">
           {/* Problems Tab */}
           <button
@@ -158,10 +158,10 @@ export function ToolsPanel({
               if (!isOpen) onToggleOpen();
               onSelectTab('problems');
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[var(--radius-sm)] text-xs font-medium transition-colors ${
               activeTab === 'problems' && isOpen
-                ? 'bg-[#003D30] text-[#00D69A]'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]'
             }`}
           >
             <AlertCircle className="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ export function ToolsPanel({
             }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
               activeTab === 'log' && isOpen
-                ? 'bg-[#003D30] text-[#00D69A]'
+                ? 'bg-[#172554] text-[#60A5FA]'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40'
             }`}
           >
@@ -210,7 +210,7 @@ export function ToolsPanel({
             }}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors ${
               activeTab === 'settings' && isOpen
-                ? 'bg-[#003D30] text-[#00D69A]'
+                ? 'bg-[#172554] text-[#60A5FA]'
                 : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/40'
             }`}
           >
@@ -226,7 +226,7 @@ export function ToolsPanel({
             variant="ghost"
             onClick={onToggleOpen}
             data-testid="toggle-tools-panel-btn"
-            className="h-7 w-7 p-0 text-zinc-400 hover:text-[#00D69A] hover:bg-[#003D30]/40"
+            className="h-7 w-7 p-0 text-zinc-400 hover:text-[#60A5FA] hover:bg-[#172554]/40"
             title={isOpen ? 'Collapse panel' : 'Expand panel'}
           >
             {isOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
@@ -236,12 +236,12 @@ export function ToolsPanel({
 
       {/* Panel Body (Visible when open) */}
       {isOpen && (
-        <div className="flex-1 overflow-hidden p-0 relative bg-[#050807]">
+        <div className="flex-1 overflow-hidden p-0 relative bg-[#050505]">
           {/* PROBLEMS TAB CONTENT */}
           {activeTab === 'problems' && (
             <div className="h-full flex flex-col">
               {/* Filter Sub-header */}
-              <div className="px-3 py-1.5 bg-[#070D0A] border-b border-[#003D30]/30 flex items-center justify-between text-xs">
+              <div className="px-3 py-1.5 bg-[#0A0A0C] border-b border-[#27272A]/30 flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
                   <span className="text-zinc-400 font-medium">Filter:</span>
                   <button
@@ -249,7 +249,7 @@ export function ToolsPanel({
                     onClick={() => setProblemFilter('all')}
                     className={`px-2 py-0.5 rounded transition-colors ${
                       problemFilter === 'all'
-                        ? 'bg-[#003D30] text-[#00D69A] font-medium'
+                        ? 'bg-[#172554] text-[#60A5FA] font-medium'
                         : 'text-zinc-400 hover:text-zinc-200'
                     }`}
                   >
@@ -289,7 +289,7 @@ export function ToolsPanel({
               <div className="flex-1 overflow-y-auto divide-y divide-zinc-900/60 font-mono text-xs">
                 {filteredDiagnostics.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center p-6 text-center text-zinc-500">
-                    <CheckCircle2 className="h-8 w-8 text-[#00D69A]/80 mb-2" />
+                    <CheckCircle2 className="h-8 w-8 text-[#60A5FA]/80 mb-2" />
                     <p className="text-sm font-sans font-medium text-zinc-300">
                       No problems detected
                     </p>
@@ -304,7 +304,7 @@ export function ToolsPanel({
                       key={idx}
                       data-testid={`problem-item-${idx}`}
                       onClick={() => onNavigateToLine?.(diag.line, diag.file)}
-                      className="px-4 py-2 hover:bg-[#003D30]/20 cursor-pointer flex items-start gap-2.5 transition-colors group"
+                      className="px-4 py-2 hover:bg-[#172554]/20 cursor-pointer flex items-start gap-2.5 transition-colors group"
                     >
                       {diag.level === 'error' ? (
                         <AlertCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
@@ -319,7 +319,7 @@ export function ToolsPanel({
                           <span className="text-zinc-200 font-sans font-medium text-xs">
                             {diag.message}
                           </span>
-                          <span className="text-[#00D69A] text-[11px] px-1.5 py-0.2 rounded bg-[#003D30]/40 border border-[#00D69A]/20">
+                          <span className="text-[#60A5FA] text-[11px] px-1.5 py-0.2 rounded bg-[#172554]/40 border border-[#27272A]">
                             {diag.file}:{diag.line}
                           </span>
                         </div>
@@ -340,7 +340,7 @@ export function ToolsPanel({
           {activeTab === 'log' && (
             <div className="h-full flex flex-col font-mono text-xs">
               {/* Log Toolbar */}
-              <div className="px-3 py-1.5 bg-[#070D0A] border-b border-[#003D30]/30 flex items-center justify-between">
+              <div className="px-3 py-1.5 bg-[#0A0A0C] border-b border-[#27272A]/30 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="relative w-48">
                     <Search className="absolute left-2 top-2 h-3.5 w-3.5 text-zinc-500" />
@@ -349,7 +349,7 @@ export function ToolsPanel({
                       placeholder="Search log..."
                       value={logSearch}
                       onChange={(e) => setLogSearch(e.target.value)}
-                      className="w-full pl-7 pr-2 py-1 text-xs rounded bg-zinc-950 border border-zinc-800 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-[#00D69A]/60"
+                      className="w-full pl-7 pr-2 py-1 text-xs rounded bg-zinc-950 border border-zinc-800 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-[#2563EB]/60"
                     />
                   </div>
                   {logData?.truncated && (
@@ -365,7 +365,7 @@ export function ToolsPanel({
                       href={logData.rawLogUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-zinc-400 hover:text-[#00D69A] hover:bg-[#003D30]/40 transition-colors text-xs font-sans"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded text-zinc-400 hover:text-[#60A5FA] hover:bg-[#172554]/40 transition-colors text-xs font-sans"
                     >
                       <span>Raw Log</span>
                       <ExternalLink className="h-3 w-3" />
@@ -375,10 +375,10 @@ export function ToolsPanel({
                   <button
                     type="button"
                     onClick={handleCopyLog}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-800/60 hover:bg-[#003D30]/60 text-zinc-300 hover:text-[#00D69A] border border-zinc-700/40 transition-colors text-xs font-sans"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-zinc-800/60 hover:bg-[#172554]/60 text-zinc-300 hover:text-[#60A5FA] border border-zinc-700/40 transition-colors text-xs font-sans"
                   >
                     {copiedLog ? (
-                      <Check className="h-3 w-3 text-[#00D69A]" />
+                      <Check className="h-3 w-3 text-[#60A5FA]" />
                     ) : (
                       <Copy className="h-3 w-3" />
                     )}
@@ -391,7 +391,7 @@ export function ToolsPanel({
               <div className="flex-1 overflow-y-auto p-3 bg-[#030605] text-zinc-300 space-y-1">
                 {isLoadingLog ? (
                   <div className="h-full flex items-center justify-center text-zinc-500">
-                    <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#00D69A]" />
+                    <Loader2 className="h-5 w-5 animate-spin mr-2 text-[#60A5FA]" />
                     <span>Loading compilation log...</span>
                   </div>
                 ) : diagnostics.length === 0 ? (
@@ -433,7 +433,7 @@ export function ToolsPanel({
 
           {/* SETTINGS TAB CONTENT */}
           {activeTab === 'settings' && (
-            <div className="h-full overflow-y-auto p-4 bg-[#050807] text-zinc-200">
+            <div className="h-full overflow-y-auto p-4 bg-[#050505] text-zinc-200">
               <div className="max-w-2xl space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* LaTeX Engine */}
@@ -445,7 +445,7 @@ export function ToolsPanel({
                       value={selectedEngine}
                       onChange={(e) => setSelectedEngine(e.target.value as Engine)}
                       data-testid="engine-select"
-                      className="w-full px-3 py-1.5 text-xs rounded bg-zinc-950 border border-[#003D30] text-zinc-200 focus:outline-none focus:border-[#00D69A]"
+                      className="w-full px-3 py-1.5 text-xs rounded bg-zinc-950 border border-[#27272A] text-zinc-200 focus:outline-none focus:border-[#2563EB]"
                     >
                       <option value="PDFLATEX">pdfLaTeX (Default, fast)</option>
                       <option value="XELATEX">XeLaTeX (Modern fonts, Unicode)</option>
@@ -465,7 +465,7 @@ export function ToolsPanel({
                       value={selectedBibTool}
                       onChange={(e) => setSelectedBibTool(e.target.value as BibTool)}
                       data-testid="bibtool-select"
-                      className="w-full px-3 py-1.5 text-xs rounded bg-zinc-950 border border-[#003D30] text-zinc-200 focus:outline-none focus:border-[#00D69A]"
+                      className="w-full px-3 py-1.5 text-xs rounded bg-zinc-950 border border-[#27272A] text-zinc-200 focus:outline-none focus:border-[#2563EB]"
                     >
                       <option value="AUTO">Auto Detect</option>
                       <option value="BIBTEX">BibTeX</option>
@@ -487,7 +487,7 @@ export function ToolsPanel({
                       data-testid="auto-compile-toggle"
                       checked={autoCompile}
                       onChange={(e) => setAutoCompile(e.target.checked)}
-                      className="h-4 w-4 rounded bg-zinc-900 border-[#003D30] text-[#00D69A] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#00D69A]"
+                      className="h-4 w-4 rounded bg-zinc-900 border-[#27272A] text-[#60A5FA] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#2563EB]"
                     />
                     <label
                       htmlFor="auto-compile-toggle"
@@ -505,7 +505,7 @@ export function ToolsPanel({
                   {/* Save Button */}
                   <div className="flex items-center gap-3">
                     {settingsSavedMessage && (
-                      <span className="text-xs text-[#00D69A] flex items-center gap-1">
+                      <span className="text-xs text-[#60A5FA] flex items-center gap-1">
                         <Check className="h-3.5 w-3.5" />
                         Settings saved
                       </span>
@@ -515,7 +515,7 @@ export function ToolsPanel({
                       onClick={handleSaveSettings}
                       disabled={isSavingSettings}
                       data-testid="save-compile-settings-btn"
-                      className="bg-[#00D69A] text-[#050807] hover:bg-[#00D69A]/90 font-medium text-xs px-4"
+                      className="bg-[#2563EB] text-[#F5F5F5] hover:bg-[#2563EB]/90 font-medium text-xs px-4"
                     >
                       {isSavingSettings ? (
                         <>

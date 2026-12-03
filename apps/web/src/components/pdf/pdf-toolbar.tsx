@@ -81,7 +81,7 @@ export function PdfToolbar({
 
   return (
     <div
-      className={`h-11 bg-white dark:bg-[#0A1310] border-b border-gray-200 dark:border-[#00D69A]/15 px-3 flex items-center justify-between text-xs text-gray-700 dark:text-gray-200 select-none shrink-0 ${className}`}
+      className={`h-11 bg-white dark:bg-[#111114] border-b border-gray-200 dark:border-[#27272A] px-3 flex items-center justify-between text-xs text-gray-700 dark:text-gray-200 select-none shrink-0 ${className}`}
       data-testid="pdf-toolbar"
     >
       {/* Left: Page Navigation */}
@@ -94,7 +94,7 @@ export function PdfToolbar({
           aria-label="Previous page"
           title="Previous page"
           data-testid="pdf-prev-page"
-          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40 disabled:opacity-40"
+          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40 disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
@@ -110,7 +110,7 @@ export function PdfToolbar({
                 setPageInput(String(currentPage));
               }}
               onChange={(e) => setPageInput(e.target.value)}
-              className="w-10 h-6 text-center bg-gray-50 dark:bg-[#050807] border border-[#00D69A]/50 rounded text-xs text-gray-900 dark:text-[#00D69A] outline-none"
+              className="w-10 h-6 text-center bg-gray-50 dark:bg-[#050505] border border-[#2563EB]/50 rounded text-xs text-gray-900 dark:text-[#60A5FA] outline-none"
             />
           ) : (
             <button
@@ -119,7 +119,7 @@ export function PdfToolbar({
                 setPageInput(String(currentPage));
                 setIsEditingPage(true);
               }}
-              className="px-1.5 py-0.5 rounded hover:bg-gray-100 dark:hover:bg-[#003D30]/40 font-semibold cursor-pointer text-gray-800 dark:text-[#00D69A]"
+              className="px-1.5 py-0.5 rounded hover:bg-gray-100 dark:hover:bg-[#172554]/40 font-semibold cursor-pointer text-gray-800 dark:text-[#60A5FA]"
               title="Click to jump to page"
             >
               {currentPage}
@@ -137,7 +137,7 @@ export function PdfToolbar({
           aria-label="Next page"
           title="Next page"
           data-testid="pdf-next-page"
-          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40 disabled:opacity-40"
+          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40 disabled:opacity-40"
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
@@ -145,7 +145,7 @@ export function PdfToolbar({
         {/* Status Indicators */}
         {isUpdatedFlash && (
           <span
-            className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#003D30] text-[#00D69A] border border-[#00D69A]/40 flex items-center gap-1 animate-pulse"
+            className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#172554] text-[#60A5FA] border border-[#2563EB]/50 flex items-center gap-1 animate-pulse"
             title="Preview updated with latest compilation"
           >
             <Sparkles className="h-3 w-3" /> Updated
@@ -173,7 +173,7 @@ export function PdfToolbar({
           aria-label="Zoom out"
           title="Zoom out (50% min)"
           data-testid="pdf-zoom-out"
-          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40 disabled:opacity-40"
+          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40 disabled:opacity-40"
         >
           <ZoomOut className="h-3.5 w-3.5" />
         </Button>
@@ -193,7 +193,7 @@ export function PdfToolbar({
           }}
           aria-label="Zoom percentage"
           data-testid="pdf-zoom-select"
-          className="h-7 px-1.5 text-[11px] font-mono bg-gray-50 dark:bg-[#050807] border border-gray-200 dark:border-[#00D69A]/20 rounded text-gray-700 dark:text-gray-300 outline-none hover:border-[#00D69A]/40 cursor-pointer"
+          className="h-7 px-1.5 text-[11px] font-mono bg-gray-50 dark:bg-[#050505] border border-gray-200 dark:border-[#27272A] rounded text-gray-700 dark:text-gray-300 outline-none hover:border-[#2563EB]/50 cursor-pointer"
         >
           <option value="fit-width">Fit Width</option>
           <option value="fit-page">Fit Page</option>
@@ -216,12 +216,12 @@ export function PdfToolbar({
           aria-label="Zoom in"
           title="Zoom in (400% max)"
           data-testid="pdf-zoom-in"
-          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40 disabled:opacity-40"
+          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40 disabled:opacity-40"
         >
           <ZoomIn className="h-3.5 w-3.5" />
         </Button>
 
-        <div className="h-4 w-px bg-gray-200 dark:bg-[#00D69A]/20 mx-0.5" />
+        <div className="h-4 w-px bg-gray-200 dark:bg-[#2563EB]/20 mx-0.5" />
 
         {/* Single-Page / Continuous Scroll Toggle */}
         {onToggleViewMode && (
@@ -232,10 +232,10 @@ export function PdfToolbar({
             aria-label={viewMode === 'single' ? 'Switch to continuous scroll' : 'Switch to single-page view'}
             title={viewMode === 'single' ? 'Single-page view (click for continuous)' : 'Continuous scroll (click for single-page)'}
             data-testid="pdf-view-mode-toggle"
-            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40"
           >
             {viewMode === 'single' ? (
-              <FileText className="h-3.5 w-3.5 text-[#00D69A]" />
+              <FileText className="h-3.5 w-3.5 text-[#60A5FA]" />
             ) : (
               <Rows3 className="h-3.5 w-3.5" />
             )}
@@ -251,7 +251,7 @@ export function PdfToolbar({
             aria-label="Refresh PDF"
             title="Refresh PDF"
             data-testid="pdf-refresh-button"
-            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </Button>
@@ -265,7 +265,7 @@ export function PdfToolbar({
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
           title={isFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen preview'}
           data-testid="pdf-fullscreen-button"
-          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40"
         >
           {isFullscreen ? (
             <Minimize2 className="h-3.5 w-3.5" />
@@ -282,7 +282,7 @@ export function PdfToolbar({
           aria-label="Download PDF"
           title="Download PDF"
           data-testid="pdf-download-button"
-          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#00D69A] hover:bg-gray-100 dark:hover:bg-[#003D30]/40"
+          className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40"
         >
           <Download className="h-3.5 w-3.5" />
         </Button>

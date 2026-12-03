@@ -150,11 +150,11 @@ export function CollaboratorsModal({
       data-testid="collaborators-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
     >
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#003D30] bg-[#050807] text-zinc-100 shadow-2xl">
+      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#27272A] bg-[#050505] text-zinc-100 shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#003D30]/60 bg-[#0A120E] px-4 py-3">
+        <div className="flex items-center justify-between border-b border-[#27272A]/60 bg-[#111114] px-4 py-3">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-[#00D69A]" />
+            <Users className="h-4 w-4 text-[#60A5FA]" />
             <h2 className="text-sm font-semibold text-white">Share &ldquo;{projectName}&rdquo;</h2>
           </div>
           <button
@@ -183,9 +183,9 @@ export function CollaboratorsModal({
             <form
               onSubmit={(e) => void handleInvite(e)}
               data-testid="invite-collaborator-form"
-              className="space-y-2 rounded-lg border border-[#003D30]/60 bg-[#0A120E] p-3"
+              className="space-y-2 rounded-lg border border-[#27272A]/60 bg-[#111114] p-3"
             >
-              <div className="flex items-center gap-1.5 font-semibold text-[#00D69A]">
+              <div className="flex items-center gap-1.5 font-semibold text-[#60A5FA]">
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Invite Collaborator</span>
               </div>
@@ -198,7 +198,7 @@ export function CollaboratorsModal({
                   placeholder="collaborator@example.com"
                   aria-label="Collaborator email"
                   data-testid="invite-email-input"
-                  className="h-8 flex-1 rounded-md border border-[#003D30] bg-[#050807] px-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#00D69A] focus:outline-none"
+                  className="h-8 flex-1 rounded-md border border-[#27272A] bg-[#050505] px-2.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-[#2563EB] focus:outline-none"
                 />
                 <select
                   value={inviteRole}
@@ -207,7 +207,7 @@ export function CollaboratorsModal({
                   }
                   aria-label="Invitation role"
                   data-testid="invite-role-select"
-                  className="h-8 rounded-md border border-[#003D30] bg-[#050807] px-2 text-xs text-zinc-100 focus:border-[#00D69A] focus:outline-none"
+                  className="h-8 rounded-md border border-[#27272A] bg-[#050505] px-2 text-xs text-zinc-100 focus:border-[#2563EB] focus:outline-none"
                 >
                   <option value="EDITOR">Editor</option>
                   <option value="COMMENTER">Commenter</option>
@@ -218,7 +218,7 @@ export function CollaboratorsModal({
                   size="sm"
                   disabled={isInviting || !inviteEmail.trim()}
                   data-testid="send-invite-button"
-                  className="h-8 bg-[#00D69A] font-semibold text-[#050807] hover:bg-[#00C08A]"
+                  className="h-8 bg-[#2563EB] font-semibold text-[#F5F5F5] hover:bg-[#00C08A]"
                 >
                   {isInviting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Send Invite'}
                 </Button>
@@ -230,9 +230,9 @@ export function CollaboratorsModal({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-zinc-300">Project Members ({members.length})</h3>
-              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#00D69A]" />}
+              {isLoading && <Loader2 className="h-3.5 w-3.5 animate-spin text-[#60A5FA]" />}
             </div>
-            <div className="divide-y divide-[#003D30]/40 rounded-lg border border-[#003D30]/60 bg-[#070D0B]">
+            <div className="divide-y divide-[#27272A] rounded-lg border border-[#27272A] bg-[#0A0A0C]">
               {members.map((member) => {
                 const isSelf = member.userId === currentUserId;
                 return (
@@ -245,7 +245,7 @@ export function CollaboratorsModal({
                       <div className="flex items-center gap-2 font-medium text-zinc-100">
                         <span className="truncate">{member.name}</span>
                         {isSelf && (
-                          <span className="rounded bg-[#003D30] px-1.5 py-0.5 text-[10px] text-[#00D69A]">
+                          <span className="rounded bg-[#172554] px-1.5 py-0.5 text-[10px] text-[#60A5FA]">
                             You
                           </span>
                         )}
@@ -263,7 +263,7 @@ export function CollaboratorsModal({
                             onChange={(e) =>
                               void handleRoleChange(member.userId, e.target.value as ProjectRole)
                             }
-                            className="h-7 rounded border border-[#003D30] bg-[#050807] px-2 text-[11px] text-zinc-200"
+                            className="h-7 rounded border border-[#27272A] bg-[#050505] px-2 text-[11px] text-zinc-200"
                           >
                             <option value="OWNER">Owner</option>
                             <option value="EDITOR">Editor</option>
@@ -283,8 +283,8 @@ export function CollaboratorsModal({
                           </Button>
                         </>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#003D30] bg-[#0A120E] px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
-                          <Shield className="h-3 w-3 text-[#00D69A]" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#27272A] bg-[#111114] px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                          <Shield className="h-3 w-3 text-[#60A5FA]" />
                           {member.role}
                         </span>
                       )}
@@ -299,7 +299,7 @@ export function CollaboratorsModal({
           {isOwner && invites.length > 0 && (
             <div className="space-y-2" data-testid="project-invites-list">
               <h3 className="font-semibold text-zinc-300">Invitations ({invites.length})</h3>
-              <div className="divide-y divide-[#003D30]/40 rounded-lg border border-[#003D30]/60 bg-[#070D0B]">
+              <div className="divide-y divide-[#27272A] rounded-lg border border-[#27272A] bg-[#0A0A0C]">
                 {invites.map((inv) => (
                   <div
                     key={inv.id}
@@ -308,7 +308,7 @@ export function CollaboratorsModal({
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-zinc-200">
-                        <Mail className="h-3.5 w-3.5 text-[#00D69A]" />
+                        <Mail className="h-3.5 w-3.5 text-[#60A5FA]" />
                         <span className="truncate">{inv.email}</span>
                       </div>
                       <div className="text-[10px] text-zinc-400">
@@ -323,7 +323,7 @@ export function CollaboratorsModal({
                           variant="outline"
                           disabled={busyId === inv.id}
                           onClick={() => void handleResendInvite(inv.id)}
-                          className="h-6 border-[#003D30] bg-transparent px-2 text-[10px] text-zinc-300 hover:bg-[#003D30]/40"
+                          className="h-6 border-[#27272A] bg-transparent px-2 text-[10px] text-zinc-300 hover:bg-[#172554]/40"
                         >
                           <RefreshCw className="mr-1 h-3 w-3" />
                           Resend

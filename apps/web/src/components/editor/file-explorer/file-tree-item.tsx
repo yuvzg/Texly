@@ -167,12 +167,12 @@ export function FileTreeItem({
         onDrop={(e) => void handleDrop(e)}
         onClick={handleItemClick}
         style={{ paddingLeft }}
-        className={`h-7 pr-2 flex items-center gap-1.5 rounded-md text-xs cursor-pointer transition-colors relative ${
+        className={`h-7 pr-2 flex items-center gap-1.5 rounded-[var(--radius-sm)] text-xs cursor-pointer transition-colors duration-150 relative ${
           isActive
-            ? 'bg-[#003D30] text-[#00D69A] font-medium border border-[#00D69A]/30 shadow-[0_0_10px_rgba(0,214,154,0.08)]'
+            ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium border border-[var(--border-default)]'
             : isDragOver
-              ? 'bg-[#00D69A]/20 text-white border border-[#00D69A]'
-              : 'hover:bg-gray-100 dark:hover:bg-[#0C1814] text-gray-700 dark:text-gray-300'
+              ? 'bg-[var(--accent-blue-subtle)] text-[var(--text-primary)] border border-[var(--accent-blue)]'
+              : 'hover:bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
         }`}
       >
         {/* Folder expand/collapse chevron */}
@@ -210,7 +210,7 @@ export function FileTreeItem({
               }}
               onKeyDown={handleKeyDown}
               onBlur={() => void handleConfirmRename()}
-              className="w-full h-5 px-1 bg-white dark:bg-[#050807] border border-[#00D69A] rounded text-xs text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-[#00D69A]"
+              className="w-full h-5 px-1 bg-white dark:bg-[#050505] border border-[#2563EB] rounded text-xs text-gray-900 dark:text-white outline-none focus:ring-1 focus:ring-[#2563EB]"
             />
             {renameError && (
               <span className="absolute left-6 top-7 text-[10px] text-rose-500 bg-black/80 px-1 py-0.5 rounded shadow z-30 whitespace-nowrap">
@@ -224,7 +224,7 @@ export function FileTreeItem({
 
         {/* Main Document Badge */}
         {isMainFile && (
-          <span className="px-1.5 py-0.5 text-[9px] font-semibold bg-[#00D69A]/20 text-[#00D69A] border border-[#00D69A]/40 rounded leading-none shrink-0">
+          <span className="px-1.5 py-0.5 text-[9px] font-semibold bg-[#2563EB]/20 text-[#60A5FA] border border-[#2563EB]/50 rounded leading-none shrink-0">
             main
           </span>
         )}
@@ -238,7 +238,7 @@ export function FileTreeItem({
                 e.stopPropagation();
                 setIsMenuOpen((prev) => !prev);
               }}
-              className="p-1 hover:bg-gray-200 dark:hover:bg-[#003D30] rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+              className="p-1 hover:bg-gray-200 dark:hover:bg-[#172554] rounded text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
               title="More actions"
               aria-label={`Actions for ${node.name}`}
             >
@@ -253,7 +253,7 @@ export function FileTreeItem({
         <div
           ref={menuRef}
           onClick={(e) => e.stopPropagation()}
-          className="absolute right-2 top-7 z-30 w-44 bg-white dark:bg-[#0A1310] border border-gray-200 dark:border-[#00D69A]/20 rounded-lg shadow-xl py-1 text-xs text-gray-700 dark:text-gray-200 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-2 top-7 z-30 w-44 bg-white dark:bg-[#111114] border border-gray-200 dark:border-[#27272A] rounded-lg shadow-xl py-1 text-xs text-gray-700 dark:text-gray-200 animate-in fade-in zoom-in-95 duration-100"
         >
           {isFolder ? (
             <>
@@ -263,7 +263,7 @@ export function FileTreeItem({
                   setIsMenuOpen(false);
                   onStartCreate(node.id, 'FILE');
                 }}
-                className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#003D30] hover:text-[#00D69A]"
+                className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#172554] hover:text-[#60A5FA]"
               >
                 <FilePlus className="h-3.5 w-3.5" />
                 <span>New File Inside</span>
@@ -274,7 +274,7 @@ export function FileTreeItem({
                   setIsMenuOpen(false);
                   onStartCreate(node.id, 'FOLDER');
                 }}
-                className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#003D30] hover:text-[#00D69A]"
+                className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#172554] hover:text-[#60A5FA]"
               >
                 <FolderPlus className="h-3.5 w-3.5" />
                 <span>New Folder Inside</span>
@@ -289,7 +289,7 @@ export function FileTreeItem({
                   setIsMenuOpen(false);
                   onSetMainDocument(node.id);
                 }}
-                className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#003D30] text-[#00D69A]"
+                className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#172554] text-[#60A5FA]"
               >
                 <Star className="h-3.5 w-3.5" />
                 <span>Set as Main Document</span>
@@ -303,13 +303,13 @@ export function FileTreeItem({
               setIsMenuOpen(false);
               setIsRenaming(true);
             }}
-            className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#003D30] hover:text-white"
+            className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-gray-100 dark:hover:bg-[#172554] hover:text-white"
           >
             <Edit2 className="h-3.5 w-3.5" />
             <span>Rename</span>
           </button>
 
-          <div className="my-1 border-t border-gray-100 dark:border-[#00D69A]/10" />
+          <div className="my-1 border-t border-gray-100 dark:border-[#2563EB]/10" />
 
           <button
             type="button"

@@ -399,11 +399,11 @@ describe('OpenRouterProvider & Model Registry', () => {
       expect(Number.isInteger(entry.inputMicroUsdPerMillion)).toBe(true);
       expect(Number.isInteger(entry.outputMicroUsdPerMillion)).toBe(true);
     }
-    expect(isModelApproved('openrouter:openai/gpt-4o')).toBe(true);
-    expect(isModelApproved('gpt-4o', 'openai')).toBe(true);
+    expect(isModelApproved('openrouter:nvidia/nemotron-3.5-super-vl:free')).toBe(true);
+    expect(isModelApproved('nvidia/nemotron-3.5-super-vl:free', 'openrouter')).toBe(true);
     expect(isModelApproved('unknown:model')).toBe(false);
-    expect(getModelRegistryEntry('anthropic/claude-3.7-sonnet', 'openrouter')?.fallbackModel).toBe(
-      'openrouter:openai/gpt-4o',
+    expect(getModelRegistryEntry('nvidia/nemotron-3.5-super-vl:free', 'openrouter')?.fallbackModel).toBe(
+      'openrouter:nvidia/nemotron-3.5-super-vl:free',
     );
     expect(listApprovedModels({ providerId: 'openrouter' }).length).toBeGreaterThan(0);
     expect(parseModelSpec('openrouter:openai/gpt-4o')).toEqual({
@@ -428,7 +428,7 @@ describe('OpenRouterProvider & Model Registry', () => {
     // openai:gpt-4o is not configured directly, so resolveWithFallback falls back to openrouter:openai/gpt-4o
     const fallback = registry.resolveWithFallback('openai:gpt-4o');
     expect(fallback.providerId).toBe('openrouter');
-    expect(fallback.modelId).toBe('openai/gpt-4o');
+    expect(fallback.modelId).toBe('nvidia/nemotron-3.5-super-vl:free');
     expect(fallback.isFallback).toBe(true);
     expect(fallback.originalModelSpec).toBe('openai:gpt-4o');
 

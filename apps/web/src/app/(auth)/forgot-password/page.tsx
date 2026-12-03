@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
       <div className="space-y-5">
         <div className="space-y-1 text-center sm:text-left">
           <h2 className="text-2xl font-bold tracking-tight text-white">Reset your password</h2>
-          <p className="text-sm text-[#94A3B8]">
+          <p className="text-sm text-[#A1A1AA]">
             Enter your email address and we will send you a password reset link
           </p>
         </div>
@@ -85,7 +85,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 disabled={isSubmitting}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050807] border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] focus:shadow-[0_0_12px_rgba(0,214,154,0.15)] disabled:opacity-60 transition-all"
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
               />
             </FormField>
 
@@ -94,14 +94,14 @@ export default function ForgotPasswordPage() {
               type="submit"
               disabled={isSubmitting}
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
               {isSubmitting ? 'Sending Link...' : 'Send Reset Link'}
             </Button>
 
-            <div className="text-center pt-2 border-t border-[#00D69A]/10">
+            <div className="text-center pt-2 border-t border-[#27272A]">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 text-xs text-[#00D69A] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs text-[#60A5FA] hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Back to sign in

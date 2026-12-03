@@ -57,13 +57,13 @@ function VerifyEmailContent() {
     <div className="space-y-5">
       <div className="space-y-1 text-center sm:text-left">
         <h2 className="text-2xl font-bold tracking-tight text-white">Email Verification</h2>
-        <p className="text-sm text-[#94A3B8]">Confirm your email address to secure your account</p>
+        <p className="text-sm text-[#A1A1AA]">Confirm your email address to secure your account</p>
       </div>
 
       {status === 'verifying' && (
         <div className="py-8 flex flex-col items-center justify-center space-y-3">
-          <Loader2 className="h-8 w-8 animate-spin text-[#00D69A]" />
-          <p className="text-sm text-[#94A3B8]">Verifying your email address...</p>
+          <Loader2 className="h-8 w-8 animate-spin text-[#60A5FA]" />
+          <p className="text-sm text-[#A1A1AA]">Verifying your email address...</p>
         </div>
       )}
 
@@ -105,7 +105,7 @@ function VerifyEmailContent() {
                 placeholder="Paste your verification token"
                 value={token}
                 onChange={(e) => setToken(e.target.value)}
-                className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050807] border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+                className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
               />
             </FormField>
             <Button className="w-full" type="submit" disabled={!token.trim()}>
@@ -130,7 +130,7 @@ function VerifyEmailContent() {
               placeholder="Paste the token from your email"
               value={token}
               onChange={(e) => setToken(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050807] border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A]"
+              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
             />
           </FormField>
           <Button className="w-full" type="submit" disabled={!token.trim()}>
@@ -139,10 +139,10 @@ function VerifyEmailContent() {
         </form>
       )}
 
-      <div className="text-center pt-2 border-t border-[#00D69A]/10">
+      <div className="text-center pt-2 border-t border-[#27272A]">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 text-xs text-[#00D69A] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs text-[#60A5FA] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to sign in
@@ -156,8 +156,8 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-8 text-center text-sm text-[#94A3B8]">
-          <Loader2 className="h-6 w-6 animate-spin text-[#00D69A] mx-auto mb-2" />
+        <div className="p-8 text-center text-sm text-[#A1A1AA]">
+          <Loader2 className="h-6 w-6 animate-spin text-[#60A5FA] mx-auto mb-2" />
           Loading...
         </div>
       }

@@ -109,12 +109,12 @@ export function ProjectSelectorModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-selector-title"
-        className="w-full max-w-lg bg-[#0A120E] border border-[#003D30] rounded-xl shadow-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-lg bg-[#111114] border border-[#27272A] rounded-xl shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Search Input */}
-        <div className="p-3 border-b border-[#003D30]/50 flex items-center gap-2.5 bg-[#0D1915]">
-          <Search className="h-4 w-4 text-[#00D69A] shrink-0" />
+        <div className="p-3 border-b border-[#27272A]/50 flex items-center gap-2.5 bg-[#18181C]">
+          <Search className="h-4 w-4 text-[#60A5FA] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -128,7 +128,7 @@ export function ProjectSelectorModal({
           <button
             type="button"
             onClick={onClose}
-            className="h-6 w-6 rounded-md flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[#003D30]/40 transition-colors cursor-pointer"
+            className="h-6 w-6 rounded-md flex items-center justify-center text-zinc-400 hover:text-white hover:bg-[#172554]/40 transition-colors cursor-pointer"
             aria-label="Close project selector"
           >
             <X className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function ProjectSelectorModal({
         >
           {isLoading ? (
             <div className="py-8 text-center text-zinc-400 flex flex-col items-center gap-2">
-              <Loader2 className="h-5 w-5 animate-spin text-[#00D69A]" />
+              <Loader2 className="h-5 w-5 animate-spin text-[#60A5FA]" />
               <span>Loading projects...</span>
             </div>
           ) : errorMessage ? (
@@ -180,17 +180,17 @@ export function ProjectSelectorModal({
                   className={cn(
                     'w-full px-3 py-2.5 rounded-lg flex items-center justify-between transition-colors text-left cursor-pointer group',
                     isHighlighted
-                      ? 'bg-[#003D30]/50 text-white'
-                      : 'text-zinc-300 hover:bg-[#003D30]/30',
+                      ? 'bg-[#172554]/50 text-white'
+                      : 'text-zinc-300 hover:bg-[#172554]/30',
                   )}
                   data-testid={`project-item-${project.id}`}
                 >
                   <div className="flex items-center gap-3 truncate">
-                    <div className="h-7 w-7 rounded-md bg-[#003D30]/60 border border-[#00D69A]/30 flex items-center justify-center shrink-0">
-                      <FileCode className="h-3.5 w-3.5 text-[#00D69A]" />
+                    <div className="h-7 w-7 rounded-md bg-[#172554]/60 border border-[#27272A] flex items-center justify-center shrink-0">
+                      <FileCode className="h-3.5 w-3.5 text-[#60A5FA]" />
                     </div>
                     <div className="truncate">
-                      <div className="font-medium text-zinc-100 truncate group-hover:text-[#00D69A] transition-colors">
+                      <div className="font-medium text-zinc-100 truncate group-hover:text-[#60A5FA] transition-colors">
                         {project.name}
                       </div>
                       <div className="text-[10px] text-zinc-500 flex items-center gap-2 mt-0.5 font-mono">
@@ -207,7 +207,7 @@ export function ProjectSelectorModal({
 
                   {isSelected && (
                     <span
-                      className="flex items-center gap-1 text-[11px] font-medium text-[#00D69A] bg-[#00D69A]/15 px-2 py-0.5 rounded-full border border-[#00D69A]/30 shrink-0"
+                      className="flex items-center gap-1 text-[11px] font-medium text-[#60A5FA] bg-[#2563EB]/15 px-2 py-0.5 rounded-full border border-[#27272A] shrink-0"
                       title="Current Project"
                     >
                       <Check className="h-3 w-3" />
@@ -221,7 +221,7 @@ export function ProjectSelectorModal({
         </div>
 
         {/* Footer with Actions and Keyboard Hints */}
-        <div className="p-2.5 border-t border-[#003D30]/50 bg-[#070D0B] flex items-center justify-between text-[11px] text-zinc-400">
+        <div className="p-2.5 border-t border-[#27272A]/50 bg-[#0A0A0C] flex items-center justify-between text-[11px] text-zinc-400">
           <div className="flex items-center gap-3">
             {onOpenNewProjectModal && (
               <Button
@@ -231,7 +231,7 @@ export function ProjectSelectorModal({
                   onClose();
                   onOpenNewProjectModal();
                 }}
-                className="h-7 text-xs border-[#00D69A]/30 text-[#00D69A] hover:bg-[#003D30]/40 flex items-center gap-1.5 cursor-pointer"
+                className="h-7 text-xs border-[#27272A] text-[#60A5FA] hover:bg-[#172554]/40 flex items-center gap-1.5 cursor-pointer"
                 data-testid="modal-new-project-button"
               >
                 <Plus className="h-3.5 w-3.5" />

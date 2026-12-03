@@ -85,6 +85,12 @@ import {
   FilesController,
   createFilesRouter,
 } from './modules/files/index.js';
+import {
+  AssetsRepository,
+  AssetsService,
+  AssetsController,
+  createAssetsRouter,
+} from './modules/assets/index.js';
 import { WorkspacesController, createWorkspacesRouter } from './modules/workspaces/index.js';
 
 export interface ContainerDependencies {
@@ -275,6 +281,8 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
 
   const documentsService = new DocumentsService(documentsRepo, realtimeEmitter);
   const filesService = new FilesService(filesRepo, realtimeEmitter);
+  const assetsRepo = new AssetsRepository(db.client);
+  const assetsService = new AssetsService(assetsRepo, storageService, realtimeEmitter);
   const projectsCollabRepo = new ProjectsCollaborationRepository(db.client);
   const projectsService = new ProjectsService(
     projectsRepo,
@@ -301,6 +309,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   );
   const documentsController = new DocumentsController(documentsService);
   const filesController = new FilesController(filesService);
+  const assetsController = new AssetsController(assetsService);
   const projectsController = new ProjectsController(projectsService);
   const workspacesController = new WorkspacesController(workspacesRepo, realtimeEmitter);
 
@@ -387,6 +396,12 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
 
   const filesRouter = createFilesRouter({
     controller: filesController,
+    authMiddleware,
+    originMiddleware,
+  });
+
+  const assetsRouter = createAssetsRouter({
+    controller: assetsController,
     authMiddleware,
     originMiddleware,
   });
@@ -505,6 +520,7 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
     compilationsRouter,
     documentsRouter,
     filesRouter,
+    assetsRouter,
     projectsRouter,
     workspacesRouter,
     aiRouter,

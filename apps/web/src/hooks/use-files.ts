@@ -13,6 +13,7 @@ import {
   deleteFile,
   setMainFile,
   fetchFile,
+  uploadProjectAsset,
 } from '@/lib/files';
 import { fetchDocument } from '@/lib/documents';
 import { useEditorStore } from '@/stores/editor.store';
@@ -66,6 +67,24 @@ export function useCreateFile(projectId: string) {
 
   return useMutation<ProjectFileDTO, Error, CreateFileRequest>({
     mutationFn: (data: CreateFileRequest) => createFile(projectId, data),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: FILE_QUERY_KEYS.all(projectId) });
+    },
+  });
+}
+
+/**
+ * Hook to upload an image/figure asset into the project.
+ */
+export function useUploadAsset(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    { asset: unknown; file: ProjectFileDTO },
+    Error,
+    { file: File; parentId?: string | null | undefined }
+  >({
+    mutationFn: ({ file, parentId = null }) => uploadProjectAsset(projectId, file, parentId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: FILE_QUERY_KEYS.all(projectId) });
     },

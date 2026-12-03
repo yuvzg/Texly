@@ -29,11 +29,11 @@ export function DraftRecoveryBanner({
 
   return (
     <div
-      className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#003D30]/40 border-b border-[#003D30] text-xs text-emerald-200 animate-in fade-in slide-in-from-top-1"
+      className="flex items-center justify-between gap-3 px-4 py-2.5 bg-[#172554]/40 border-b border-[#27272A] text-xs text-emerald-200 animate-in fade-in slide-in-from-top-1"
       data-testid="draft-recovery-banner"
     >
       <div className="flex items-center gap-2">
-        <div className="p-1 rounded bg-[#00D69A]/20 text-[#00D69A]">
+        <div className="p-1 rounded bg-[#2563EB]/20 text-[#60A5FA]">
           <History className="h-4 w-4" />
         </div>
         <span>
@@ -47,7 +47,7 @@ export function DraftRecoveryBanner({
           size="sm"
           variant="outline"
           onClick={onDiscard}
-          className="h-7 px-2.5 text-xs border-[#003D30] text-muted-foreground hover:text-rose-400 hover:bg-rose-950/20"
+          className="h-7 px-2.5 text-xs border-[#27272A] text-muted-foreground hover:text-rose-400 hover:bg-rose-950/20"
         >
           <Trash2 className="mr-1 h-3 w-3" />
           Discard
@@ -56,7 +56,7 @@ export function DraftRecoveryBanner({
           type="button"
           size="sm"
           onClick={onRestore}
-          className="h-7 px-3 text-xs bg-[#00D69A] hover:bg-[#00bd87] text-[#050807] font-semibold"
+          className="h-7 px-3 text-xs bg-[#2563EB] hover:bg-[#00bd87] text-[#F5F5F5] font-semibold"
         >
           <Check className="mr-1 h-3 w-3" />
           Restore Draft

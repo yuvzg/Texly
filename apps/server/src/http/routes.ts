@@ -48,6 +48,7 @@ export function createApiRouter(container: AppContainer): Router {
   router.use('/projects/:projectId/documents', container.documentsRouter);
   router.use('/documents', container.documentsRouter);
   router.use('/projects/:projectId/files', container.filesRouter);
+  router.use('/projects/:projectId/assets', container.assetsRouter);
   router.use('/projects/:projectId/compilations', container.projectCompilationsRouter);
   router.use('/projects/:projectId/ai', container.projectAIRouter);
   router.use('/projects', container.projectsRouter);

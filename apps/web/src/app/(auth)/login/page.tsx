@@ -67,7 +67,7 @@ function LoginContent() {
       <div className="space-y-5">
         <div className="space-y-1 text-center sm:text-left">
           <h2 className="text-2xl font-bold tracking-tight text-white">Sign in to your account</h2>
-          <p className="text-sm text-[#94A3B8]">
+          <p className="text-sm text-[#A1A1AA]">
             Enter your credentials to access your LaTeX workspaces
           </p>
         </div>
@@ -84,7 +84,7 @@ function LoginContent() {
               value={email}
               disabled={isSubmitting}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050807] border-[#00D69A]/20 text-[#ECFDF5] placeholder:text-[#94A3B8]/40 focus:outline-none focus:border-[#00D69A] focus:ring-1 focus:ring-[#00D69A] focus:shadow-[0_0_12px_rgba(0,214,154,0.15)] disabled:opacity-60 transition-all"
+              className="w-full px-3 py-2 text-sm border rounded-lg bg-[#050505] border-[#27272A] text-[#F5F5F5] placeholder:text-[#A1A1AA]/40 focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] disabled:opacity-60 transition-colors"
             />
           </FormField>
 
@@ -93,7 +93,7 @@ function LoginContent() {
               <span className="text-xs text-transparent">P</span>
               <Link
                 href="/forgot-password"
-                className="text-xs text-[#00D69A] hover:underline focus:outline-none focus:ring-1 focus:ring-[#00D69A] rounded"
+                className="text-xs text-[#60A5FA] hover:underline focus:outline-none focus:ring-1 focus:ring-[#2563EB] rounded"
               >
                 Forgot password?
               </Link>
@@ -114,14 +114,14 @@ function LoginContent() {
             type="submit"
             disabled={isSubmitting}
           >
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#050807]" />}
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin text-[#F5F5F5]" />}
             {isSubmitting ? 'Signing In...' : 'Sign In'}
           </Button>
         </form>
 
-        <p className="text-center text-xs text-[#94A3B8] pt-2 border-t border-[#00D69A]/10">
+        <p className="text-center text-xs text-[#A1A1AA] pt-2 border-t border-[#27272A]">
           Don&apos;t have an account?{' '}
-          <Link href="/register" className="text-[#00D69A] font-semibold hover:underline">
+          <Link href="/register" className="text-[#60A5FA] font-semibold hover:underline">
             Sign up
           </Link>
         </p>

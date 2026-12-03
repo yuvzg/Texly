@@ -29,19 +29,19 @@ describe('WorkspaceLayout Component', () => {
     expect(navBar).toBeInTheDocument();
 
     // Default mobile tab is 'editor'
-    expect(screen.getByTestId('mobile-tab-editor')).toHaveClass('text-[#00D69A]');
+    expect(screen.getByTestId('mobile-tab-editor')).toHaveClass('text-[#60A5FA]');
 
     // Switch to Files
     fireEvent.click(screen.getByTestId('mobile-tab-files'));
-    expect(screen.getByTestId('mobile-tab-files')).toHaveClass('text-[#00D69A]');
+    expect(screen.getByTestId('mobile-tab-files')).toHaveClass('text-[#60A5FA]');
 
     // Switch to AI
     fireEvent.click(screen.getByTestId('mobile-tab-ai'));
-    expect(screen.getByTestId('mobile-tab-ai')).toHaveClass('text-[#00D69A]');
+    expect(screen.getByTestId('mobile-tab-ai')).toHaveClass('text-[#60A5FA]');
 
     // Switch to PDF
     fireEvent.click(screen.getByTestId('mobile-tab-pdf'));
-    expect(screen.getByTestId('mobile-tab-pdf')).toHaveClass('text-[#00D69A]');
+    expect(screen.getByTestId('mobile-tab-pdf')).toHaveClass('text-[#60A5FA]');
   });
 
   it('opens and closes tablet drawer', () => {

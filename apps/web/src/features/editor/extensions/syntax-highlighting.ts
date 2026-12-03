@@ -13,93 +13,93 @@ import type { Extension } from '@codemirror/state';
  */
 export const texlyHighlightStyle = HighlightStyle.define([
   // LaTeX Commands (e.g. \section, \textbf, \begin, \usepackage)
-  { tag: tags.keyword, color: '#00D69A', fontWeight: '600' },
+  { tag: tags.keyword, color: '#60A5FA', fontWeight: '600' },
   // Environments (e.g. {document}, {equation}, {align})
-  { tag: tags.atom, color: '#60A5FA', fontWeight: '500' },
+  { tag: tags.atom, color: '#93C5FD', fontWeight: '500' },
   // Comments (e.g. % ...)
-  { tag: tags.comment, color: '#6B8076', fontStyle: 'italic' },
+  { tag: tags.comment, color: '#71717A', fontStyle: 'italic' },
   // Strings and arguments
-  { tag: tags.string, color: '#FDE047' },
+  { tag: tags.string, color: '#22C55E' },
   // Math expressions and math delimiters ($...$, \[...\])
-  { tag: tags.special(tags.string), color: '#F472B6' },
+  { tag: tags.special(tags.string), color: '#F59E0B' },
   // Numbers
   { tag: tags.number, color: '#FB923C' },
   // Operators (&, ^, _, =, +, -)
   { tag: tags.operator, color: '#38BDF8' },
   // Punctuation and brackets ({}, [])
-  { tag: tags.bracket, color: '#94A3B8' },
-  { tag: tags.punctuation, color: '#94A3B8' },
+  { tag: tags.bracket, color: '#A1A1AA' },
+  { tag: tags.punctuation, color: '#A1A1AA' },
   // Escapes (\\, \%, \$)
-  { tag: tags.escape, color: '#F87171' },
+  { tag: tags.escape, color: '#EF4444' },
   // Meta tags and document preamble
-  { tag: tags.meta, color: '#A78BFA' },
+  { tag: tags.meta, color: '#C084FC' },
 ]);
 
 /**
- * Dark Emerald Editor Theme
+ * Pure-Black Research IDE Editor Theme
  */
 export const darkEmeraldTheme = EditorView.theme(
   {
     '&': {
-      color: '#E0E7E4',
-      backgroundColor: '#050807',
+      color: '#F5F5F5',
+      backgroundColor: '#050505',
       height: '100%',
       fontFamily:
-        'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace',
+        'var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
       fontSize: '13.5px',
-      lineHeight: '1.6',
+      lineHeight: '1.65',
     },
     '.cm-scroller': {
       overflow: 'auto',
       fontFamily: 'inherit',
     },
     '.cm-content': {
-      caretColor: '#00D69A',
+      caretColor: '#F5F5F5',
       padding: '16px 0',
       minHeight: '100%',
     },
     '.cm-cursor, .cm-dropCursor': {
-      borderLeftColor: '#00D69A',
+      borderLeftColor: '#F5F5F5',
       borderLeftWidth: '2px',
     },
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
-      backgroundColor: '#003D30 !important',
+      backgroundColor: '#172554 !important',
     },
     '.cm-gutters': {
-      backgroundColor: '#050807',
-      color: '#4B6B5E',
-      borderRight: '1px solid rgba(0, 214, 154, 0.12)',
-      paddingRight: '6px',
-      minWidth: '42px',
+      backgroundColor: '#050505',
+      color: '#71717A',
+      borderRight: '1px solid #202024',
+      paddingRight: '8px',
+      minWidth: '44px',
       userSelect: 'none',
     },
     '.cm-activeLineGutter': {
-      backgroundColor: 'rgba(0, 61, 48, 0.4)',
-      color: '#00D69A',
+      backgroundColor: '#0A0A0C',
+      color: '#F5F5F5',
       fontWeight: '600',
     },
     '.cm-activeLine': {
-      backgroundColor: 'rgba(0, 61, 48, 0.15)',
+      backgroundColor: 'rgba(255, 255, 255, 0.03)',
     },
     '.cm-line': {
-      paddingLeft: '12px',
-      paddingRight: '12px',
+      paddingLeft: '14px',
+      paddingRight: '14px',
     },
     // Search match highlights
     '.cm-searchMatch': {
-      backgroundColor: 'rgba(0, 214, 154, 0.25)',
-      outline: '1px solid #00D69A',
+      backgroundColor: 'rgba(20, 88, 222, 0.25)',
+      outline: '1px solid #1458DE',
       borderRadius: '2px',
     },
     '.cm-searchMatch.cm-searchMatch-selected': {
-      backgroundColor: 'rgba(0, 214, 154, 0.45)',
-      outline: '1px solid #00FFB8',
+      backgroundColor: 'rgba(20, 88, 222, 0.45)',
+      outline: '1px solid #60A5FA',
     },
     // Code folding markers
     '.cm-foldPlaceholder': {
-      backgroundColor: '#003D30',
-      border: '1px solid rgba(0, 214, 154, 0.3)',
-      color: '#00D69A',
+      backgroundColor: '#111114',
+      border: '1px solid #29282D',
+      color: '#A1A1AA',
       borderRadius: '4px',
       padding: '0 4px',
       margin: '0 2px',
@@ -114,38 +114,38 @@ export const darkEmeraldTheme = EditorView.theme(
       height: '12px',
     },
     '.cm-lint-marker-error': {
-      color: '#F43F5E',
+      color: '#EF4444',
     },
     '.cm-lint-marker-warning': {
       color: '#F59E0B',
     },
     '.cm-lint-marker-info': {
-      color: '#38BDF8',
+      color: '#60A5FA',
     },
     // Squiggly Underlines
     '.cm-lintRange-error': {
       backgroundImage: 'none',
-      borderBottom: '2px wavy #F43F5E',
+      borderBottom: '2px wavy #FF5D65',
       paddingBottom: '1px',
     },
     '.cm-lintRange-warning': {
       backgroundImage: 'none',
-      borderBottom: '2px wavy #F59E0B',
+      borderBottom: '2px wavy #F0B45C',
       paddingBottom: '1px',
     },
     '.cm-lintRange-info': {
       backgroundImage: 'none',
-      borderBottom: '2px wavy #38BDF8',
+      borderBottom: '2px wavy #60A5FA',
       paddingBottom: '1px',
     },
     // Tooltips
     '.cm-tooltip': {
-      backgroundColor: '#0A120E !important',
-      border: '1px solid rgba(0, 214, 154, 0.25) !important',
-      borderRadius: '8px',
-      color: '#E0E7E4',
+      backgroundColor: '#1B1A1F !important',
+      border: '1px solid #29282D !important',
+      borderRadius: '6px',
+      color: '#F5F5F5',
       padding: '6px 10px',
-      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 0 15px rgba(0, 214, 154, 0.08)',
+      boxShadow: '0 8px 24px -4px rgba(0, 0, 0, 0.7)',
       fontSize: '12px',
     },
     '.cm-tooltip-autocomplete': {
@@ -154,8 +154,8 @@ export const darkEmeraldTheme = EditorView.theme(
         maxHeight: '220px',
       },
       '& > ul > li[aria-selected]': {
-        backgroundColor: '#003D30 !important',
-        color: '#00D69A !important',
+        backgroundColor: '#172554 !important',
+        color: '#FFFFFF !important',
       },
     },
   },

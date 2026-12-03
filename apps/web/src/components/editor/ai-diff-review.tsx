@@ -40,7 +40,7 @@ export interface AiDiffReviewProps {
 const diffDarkEmeraldTheme = EditorView.theme(
   {
     '&': {
-      backgroundColor: '#050807',
+      backgroundColor: '#050505',
       color: '#E5E7EB',
       fontSize: '12px',
       fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
@@ -194,11 +194,11 @@ export function AiDiffReview({
       data-testid="ai-diff-review-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
     >
-      <div className="flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-emerald-900/60 bg-[#050807] text-gray-100 shadow-2xl">
+      <div className="flex h-[85vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-emerald-900/60 bg-[#050505] text-gray-100 shadow-2xl">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900/50 bg-[#07110D] px-4 py-3">
           <div className="flex items-center gap-3">
-            <FileCode2 className="h-5 w-5 text-[#00D69A]" />
+            <FileCode2 className="h-5 w-5 text-[#60A5FA]" />
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold text-white">
@@ -206,7 +206,7 @@ export function AiDiffReview({
                 </h2>
                 <span
                   data-testid="ai-diff-status-badge"
-                  className="rounded-full bg-[#003D30] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#00D69A]"
+                  className="rounded-full bg-[#172554] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#60A5FA]"
                 >
                   {proposal.status}
                 </span>
@@ -214,7 +214,7 @@ export function AiDiffReview({
               <p className="text-xs text-gray-400">
                 1 file affected &middot; Base Rev {proposal.baseRevision} (Current Rev{' '}
                 {currentDocumentRevision}) &middot;{' '}
-                <span className="text-[#00D69A]">+{proposal.diffStats.added}</span> /{' '}
+                <span className="text-[#60A5FA]">+{proposal.diffStats.added}</span> /{' '}
                 <span className="text-red-400">-{proposal.diffStats.removed}</span> across{' '}
                 {proposal.diffStats.hunks} hunk{proposal.diffStats.hunks === 1 ? '' : 's'}
               </p>
@@ -228,7 +228,7 @@ export function AiDiffReview({
                 variant="outline"
                 size="sm"
                 onClick={() => onNavigateToLine(firstChangedLine)}
-                className="h-7 border-emerald-900/60 bg-transparent text-xs text-gray-200 hover:bg-[#003D30]/50"
+                className="h-7 border-emerald-900/60 bg-transparent text-xs text-gray-200 hover:bg-[#172554]/50"
               >
                 Jump to Line {firstChangedLine}
               </Button>
@@ -236,7 +236,7 @@ export function AiDiffReview({
             <div
               role="group"
               aria-label="Diff view mode"
-              className="flex rounded-md border border-emerald-900/60 bg-[#050807] p-0.5"
+              className="flex rounded-md border border-emerald-900/60 bg-[#050505] p-0.5"
             >
               <button
                 type="button"
@@ -245,7 +245,7 @@ export function AiDiffReview({
                 className={cn(
                   'flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors',
                   viewMode === 'side-by-side'
-                    ? 'bg-[#003D30] text-[#00D69A]'
+                    ? 'bg-[#172554] text-[#60A5FA]'
                     : 'text-gray-400 hover:text-gray-200',
                 )}
               >
@@ -259,7 +259,7 @@ export function AiDiffReview({
                 className={cn(
                   'flex items-center gap-1 rounded px-2 py-1 text-xs transition-colors',
                   viewMode === 'unified'
-                    ? 'bg-[#003D30] text-[#00D69A]'
+                    ? 'bg-[#172554] text-[#60A5FA]'
                     : 'text-gray-400 hover:text-gray-200',
                 )}
               >
@@ -333,7 +333,7 @@ export function AiDiffReview({
         </div>
 
         {/* Diff Body */}
-        <div className="flex-1 overflow-auto bg-[#050807]">
+        <div className="flex-1 overflow-auto bg-[#050505]">
           {!hasBaseSnapshot ? (
             <div className="p-4 text-xs text-gray-300">
               <p className="mb-2 text-amber-300">
@@ -362,7 +362,7 @@ export function AiDiffReview({
                 </pre>
               </div>
               <div>
-                <div className="mb-1 text-[11px] font-semibold text-[#00D69A]">Proposed</div>
+                <div className="mb-1 text-[11px] font-semibold text-[#60A5FA]">Proposed</div>
                 <pre className="overflow-x-auto rounded border border-emerald-900/50 bg-[#070C0A] p-3 font-mono text-xs text-gray-200">
                   {proposedContent}
                 </pre>
@@ -397,7 +397,7 @@ export function AiDiffReview({
                   data-testid="ai-accept-proposal-button"
                   disabled={!canAccept}
                   onClick={() => void onAccept(proposal)}
-                  className="bg-[#00D69A] font-semibold text-[#050807] hover:bg-[#00C08A] disabled:opacity-50"
+                  className="bg-[#2563EB] font-semibold text-[#F5F5F5] hover:bg-[#00C08A] disabled:opacity-50"
                 >
                   {isResolving ? (
                     <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
@@ -413,7 +413,7 @@ export function AiDiffReview({
                 type="button"
                 variant="outline"
                 onClick={onClose}
-                className="border-emerald-900/60 bg-transparent text-gray-200 hover:bg-[#003D30]/40"
+                className="border-emerald-900/60 bg-transparent text-gray-200 hover:bg-[#172554]/40"
               >
                 Close
               </Button>

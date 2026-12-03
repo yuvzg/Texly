@@ -96,7 +96,7 @@ export function EditorTabs({
       aria-label="Open documents"
       data-testid="editor-tabs"
       className={cn(
-        'h-9 bg-[#08100D] border-b border-[#003D30]/30 flex items-center overflow-x-auto overflow-y-hidden px-1 text-xs select-none scrollbar-none',
+        'h-9 bg-[var(--bg-secondary)] border-b border-[var(--border-subtle)] flex items-center overflow-x-auto overflow-y-hidden px-1 text-xs select-none scrollbar-none',
         className,
       )}
     >
@@ -124,10 +124,10 @@ export function EditorTabs({
               }
             }}
             className={cn(
-              'group h-8 px-3 max-w-[200px] flex items-center gap-2 border-r border-[#003D30]/20 cursor-pointer transition-colors relative shrink-0 focus:outline-none focus:ring-1 focus:ring-[#00D69A]/50',
+              'group h-8 px-3 max-w-[200px] flex items-center gap-2 border-r border-[var(--border-subtle)] cursor-pointer transition-colors duration-150 relative shrink-0 focus:outline-none focus:ring-1 focus:ring-[var(--accent-blue)]',
               isActive
-                ? 'bg-[#050807] text-[#00D69A] font-medium border-t-2 border-t-[#00D69A] shadow-[inset_0_1px_0_rgba(0,214,154,0.2)]'
-                : 'text-zinc-400 hover:text-zinc-200 hover:bg-[#0A1410]',
+                ? 'bg-[var(--bg-main)] text-[var(--text-primary)] font-medium border-t-2 border-t-[var(--accent-blue)]'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)]',
             )}
           >
             {/* File Icon */}
@@ -139,7 +139,7 @@ export function EditorTabs({
             {/* Main File Indicator */}
             {isMain && (
               <span
-                className="px-1 py-0.2 text-[8px] font-bold bg-[#00D69A]/20 text-[#00D69A] border border-[#00D69A]/30 rounded shrink-0 leading-tight"
+                className="px-1 py-0.2 text-[8px] font-bold bg-[var(--accent-blue-subtle)] text-white border border-[var(--accent-blue)]/40 rounded shrink-0 leading-tight"
                 title="Main document"
               >
                 main
@@ -151,7 +151,7 @@ export function EditorTabs({
               <span
                 data-testid={`dirty-indicator-${tab.fileId}`}
                 title="Unsaved changes"
-                className="h-1.5 w-1.5 rounded-full bg-[#00D69A] shadow-[0_0_6px_#00D69A] shrink-0"
+                className="h-1.5 w-1.5 rounded-full bg-[var(--status-warning)] shrink-0"
               />
             )}
 
@@ -177,7 +177,7 @@ export function EditorTabs({
           aria-label="Tab actions"
           data-testid="tab-context-menu"
           style={{ top: menuPosition.y, left: menuPosition.x }}
-          className="fixed z-50 w-48 bg-[#0A1310] border border-[#00D69A]/20 rounded-lg shadow-2xl py-1 text-xs text-zinc-200 animate-in fade-in duration-100"
+          className="fixed z-50 w-48 bg-[#111114] border border-[#27272A] rounded-lg shadow-2xl py-1 text-xs text-zinc-200 animate-in fade-in duration-100"
         >
           <button
             type="button"
@@ -192,7 +192,7 @@ export function EditorTabs({
               }
               setMenuPosition(null);
             }}
-            className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#003D30] hover:text-white"
+            className="w-full px-3 py-1.5 text-left flex items-center justify-between hover:bg-[#172554] hover:text-white"
           >
             <span>Close Tab</span>
             <span className="text-[10px] text-zinc-500 font-mono">Ctrl+W</span>
@@ -205,7 +205,7 @@ export function EditorTabs({
               closeOtherTabs(contextMenuTab.fileId);
               setMenuPosition(null);
             }}
-            className="w-full px-3 py-1.5 text-left hover:bg-[#003D30] hover:text-white"
+            className="w-full px-3 py-1.5 text-left hover:bg-[#172554] hover:text-white"
           >
             Close Others
           </button>
@@ -217,7 +217,7 @@ export function EditorTabs({
               closeAllTabs();
               setMenuPosition(null);
             }}
-            className="w-full px-3 py-1.5 text-left hover:bg-[#003D30] hover:text-white"
+            className="w-full px-3 py-1.5 text-left hover:bg-[#172554] hover:text-white"
           >
             Close All
           </button>
@@ -226,7 +226,7 @@ export function EditorTabs({
             contextMenuTab.fileId !== mainFileId &&
             onSetMainFile && (
               <>
-                <div className="my-1 border-t border-[#00D69A]/10" />
+                <div className="my-1 border-t border-[#2563EB]/10" />
                 <button
                   type="button"
                   role="menuitem"
@@ -235,7 +235,7 @@ export function EditorTabs({
                     await onSetMainFile(contextMenuTab.fileId);
                     setMenuPosition(null);
                   }}
-                  className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#003D30] text-[#00D69A]"
+                  className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#172554] text-[#60A5FA]"
                 >
                   <Star className="h-3 w-3" />
                   <span>Set as Main Document</span>
@@ -254,7 +254,7 @@ export function EditorTabs({
           data-testid="unsaved-close-modal"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-150"
         >
-          <div className="w-full max-w-sm bg-[#0A1310] border border-amber-500/30 rounded-xl shadow-2xl p-5 space-y-4">
+          <div className="w-full max-w-sm bg-[#111114] border border-amber-500/30 rounded-xl shadow-2xl p-5 space-y-4">
             <div className="flex items-center gap-2.5 text-amber-400 font-semibold text-sm">
               <AlertTriangle className="h-5 w-5 shrink-0" />
               <span id="unsaved-modal-title">Unsaved Changes</span>
@@ -262,7 +262,7 @@ export function EditorTabs({
             <p className="text-xs text-zinc-300">
               This document has unsaved modifications. Closing this tab will discard any uncommitted edits.
             </p>
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#003D30]/40">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#27272A]/40">
               <button
                 type="button"
                 data-testid="cancel-discard-button"

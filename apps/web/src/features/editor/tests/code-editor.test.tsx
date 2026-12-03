@@ -13,7 +13,7 @@ describe('CodeEditor Component', () => {
 
     const container = screen.getByTestId('codemirror-editor-container');
     expect(container).toBeInTheDocument();
-    expect(container).toHaveClass('bg-[#050807]');
+    expect(container).toHaveClass('bg-[#050505]');
   });
 
   it('exposes imperative handle methods for navigation and cursor tracking', () => {
