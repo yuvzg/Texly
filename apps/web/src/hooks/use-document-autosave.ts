@@ -162,15 +162,19 @@ export function useDocumentAutosave({
     } catch (err: unknown) {
       if (!isMountedRef.current) return false;
 
+      const errObj =
+        typeof err === 'object' && err !== null
+          ? (err as { status?: unknown; details?: { serverRevision?: number } })
+          : null;
+
       const isConflict =
-        (err instanceof ApiClientError && err.status === 409) ||
-        (typeof err === 'object' && err !== null && (err as any).status === 409);
+        (err instanceof ApiClientError && err.status === 409) || errObj?.status === 409;
 
       if (isConflict) {
         // Concurrency conflict detected!
         isConflictRef.current = true;
         updateStatus('CONFLICT');
-        const conflictDetails = (err as any).details as { serverRevision?: number } | undefined;
+        const conflictDetails = errObj?.details;
         const sRev = conflictDetails?.serverRevision ?? revisionRef.current + 1;
 
         // Try to fetch current authoritative server content for side-by-side diff
@@ -429,7 +433,7 @@ export function useDocumentAutosave({
       setStoreConflict(docId, null);
       updateStatus('CLEAN');
       setErrorMessage(null);
-    } catch (err) {
+    } catch {
       setErrorMessage('Failed to reload server version');
     } finally {
       if (isMountedRef.current) {

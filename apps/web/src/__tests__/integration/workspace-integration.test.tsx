@@ -1,14 +1,20 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WorkspaceSidebar } from '@/components/sidebar/workspace-sidebar';
 import { AiPanel } from '@/components/editor/ai-panel';
-import { PdfPreviewPanel } from '@/components/pdf/pdf-preview-panel';
 import { ProjectSelectorModal } from '@/components/sidebar/project-selector-modal';
 import { useAuthStore } from '@/stores/auth.store';
 import { useEditorStore } from '@/stores/editor.store';
-import type { ProjectDTO, CompilationDTO } from '@texly/shared';
+import type { ProjectDTO } from '@texly/shared';
+
+interface SelectedFileStub {
+  id: string;
+  documentId?: string | undefined;
+  path: string;
+  name: string;
+}
 
 // Mock FileExplorer to isolate sidebar integration
 vi.mock('@/components/editor/file-explorer/file-explorer', () => ({
@@ -17,7 +23,7 @@ vi.mock('@/components/editor/file-explorer/file-explorer', () => ({
     onFileSelect,
   }: {
     projectId: string;
-    onFileSelect?: (file: any) => void;
+    onFileSelect?: (file: SelectedFileStub) => void;
   }) => (
     <div data-testid="mocked-file-explorer">
       <span>File Explorer for {projectId}</span>
@@ -105,7 +111,7 @@ describe('Workspace Integration Tests', () => {
   });
 
   it('allows opening project selector modal and switching projects', () => {
-    const onSelectProject = vi.fn((newId: string) => {
+    const onSelectProject = vi.fn((_newId: string) => {
       // Simulate project switch tab reset
       useEditorStore.getState().reset();
     });
@@ -165,7 +171,8 @@ describe('Workspace Integration Tests', () => {
   });
 
   it('connects file selection to opening document tabs', () => {
-    const handleFileSelect = (file: any) => {
+    const handleFileSelect = (file: SelectedFileStub) => {
+      if (!file.documentId) return;
       useEditorStore.getState().openTab({
         fileId: file.id,
         documentId: file.documentId,

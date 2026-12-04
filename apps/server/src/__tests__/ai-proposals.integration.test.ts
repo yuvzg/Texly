@@ -13,7 +13,7 @@ describe('Phase 14: AI Proposal API & Lifecycle Integration', () => {
   let app: ReturnType<typeof createApp>;
   let container: ReturnType<typeof buildContainer>;
   let mockProvider: MockLLMProvider;
-  let enqueuedJobs: Array<Record<string, unknown>> = [];
+  const enqueuedJobs: Array<Record<string, unknown>> = [];
 
   let editorToken: string;
   let viewerToken: string;

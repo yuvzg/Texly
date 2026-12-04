@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { History, Check, Trash2, X } from 'lucide-react';
+import { History, Check, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { DocumentDraft } from '@/lib/draft-storage';
 

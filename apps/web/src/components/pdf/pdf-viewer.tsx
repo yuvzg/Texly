@@ -242,7 +242,7 @@ export function PdfViewer({
         // Flash "Updated" badge if refreshing an existing document
         if (activeDoc) {
           setIsUpdatedFlash(true);
-          const flashTimer = setTimeout(() => {
+          setTimeout(() => {
             setIsUpdatedFlash(false);
           }, 2500);
 

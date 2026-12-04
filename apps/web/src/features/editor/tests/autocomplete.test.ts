@@ -9,6 +9,8 @@ import {
   type AutocompleteProvider,
 } from '../index';
 
+type CompletionCtx = Parameters<typeof latexCompletionSource>[0];
+
 describe('LaTeX Autocomplete Extension', () => {
   beforeEach(() => {
     autocompleteRegistry.clear();
@@ -29,7 +31,7 @@ describe('LaTeX Autocomplete Extension', () => {
         const m = doc.match(r);
         return m ? { from: 0, to: 4, text: doc } : null;
       },
-    } as any;
+    } as unknown as CompletionCtx;
 
     const res = await latexCompletionSource(context);
     expect(res).not.toBeNull();
@@ -46,7 +48,7 @@ describe('LaTeX Autocomplete Extension', () => {
       pos: doc.length,
       explicit: false,
       matchBefore: () => null,
-    } as any;
+    } as unknown as CompletionCtx;
 
     const res = await latexCompletionSource(context);
     expect(res).not.toBeNull();
@@ -63,7 +65,7 @@ describe('LaTeX Autocomplete Extension', () => {
       pos: doc.length,
       explicit: false,
       matchBefore: () => null,
-    } as any;
+    } as unknown as CompletionCtx;
 
     const res = await latexCompletionSource(context);
     expect(res).not.toBeNull();
@@ -101,7 +103,7 @@ describe('LaTeX Autocomplete Extension', () => {
       pos: doc.length,
       explicit: false,
       matchBefore: () => null,
-    } as any;
+    } as unknown as CompletionCtx;
 
     const res = await latexCompletionSource(context);
     expect(res).not.toBeNull();

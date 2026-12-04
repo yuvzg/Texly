@@ -5,8 +5,6 @@ import {
   AIGenerateJobV1Schema,
   StructuredLLMResponseSchema,
   type AIGenerateJobV1,
-  type AIValidationResult,
-  type EditOp,
 } from '@texly/shared';
 import type { PrismaClient, Prisma } from '@texly/db';
 import {
@@ -29,7 +27,6 @@ import {
   calculateCostMicroUsd,
   getSystemPrompt,
   withRetry,
-  type EditOp as LLMEditOp,
   type FailedEditDiagnostic,
 } from '@texly/llm';
 import { parseBibtex, parseOutline, parsePreamble } from '@texly/latex';

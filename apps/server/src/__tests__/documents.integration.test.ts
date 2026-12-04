@@ -18,9 +18,7 @@ describe('Documents API & Persistence (Integration)', () => {
   let ownerUserId: string;
   let editorUserId: string;
   let viewerUserId: string;
-  let outsiderUserId: string;
 
-  let ownerToken: string;
   let editorToken: string;
   let viewerToken: string;
   let outsiderToken: string;
@@ -82,9 +80,7 @@ describe('Documents API & Persistence (Integration)', () => {
     ownerUserId = ownerRes.user.id;
     editorUserId = editorRes.user.id;
     viewerUserId = viewerRes.user.id;
-    outsiderUserId = outsiderRes.user.id;
 
-    ownerToken = ownerRes.token;
     editorToken = editorRes.token;
     viewerToken = viewerRes.token;
     outsiderToken = outsiderRes.token;

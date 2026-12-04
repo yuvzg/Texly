@@ -12,6 +12,7 @@ import { AIProviderRegistry } from '../ai-provider.registry.js';
 import { AIService } from '../ai.service.js';
 import { AIWorker } from '../ai.worker.js';
 import type { AIRepository } from '../ai.repository.js';
+import { DEFAULT_OPENROUTER_MODEL_SPEC } from '../ai-model-registry.js';
 import type { AIQueueService } from '../../../infrastructure/queues/ai-queue.service.js';
 import type { RealtimeEmitter } from '../../../realtime/realtime-emitter.js';
 
@@ -464,7 +465,7 @@ describe('Phase 14 AI Proposal Worker & Provider Registry', () => {
 
     const models = aiService.listAvailableModels();
     expect(models.length).toBeGreaterThan(0);
-    expect(models.some((m) => m.spec === 'openrouter:openai/gpt-4o')).toBe(true);
+    expect(models.some((m) => m.spec === DEFAULT_OPENROUTER_MODEL_SPEC)).toBe(true);
 
     const health = aiService.getHealthStats();
     expect(health.defaultProvider).toBe('openrouter');

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ListTree,
   ChevronRight,
@@ -10,7 +10,6 @@ import {
   Heading2,
   Heading3,
 } from 'lucide-react';
-import { parseLatexOutline } from '@/lib/latex-outline';
 import { useDocumentOutline } from '@/features/editor/outline/use-document-outline';
 import { cn } from '@/lib/utils';
 

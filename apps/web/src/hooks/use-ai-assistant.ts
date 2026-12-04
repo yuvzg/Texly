@@ -186,7 +186,6 @@ export function useAIAssistant({
     if (projectId && documentId) {
       void refreshProposals();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId, documentId]);
 
   // Socket.IO notification subscription (notification-only, REST is authoritative)

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { PrismaClient, ProjectFile, ProjectRole, WorkspaceRole } from '@texly/db';
+import type { PrismaClient, ProjectRole, WorkspaceRole } from '@texly/db';
 import type { ProjectFileDTO } from '@texly/shared';
 import { ErrorCodeEnum } from '@texly/shared';
 import { AppError } from '../../http/middleware/error-handler.js';

@@ -67,7 +67,7 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     });
     const duration = performance.now() - start;
 
-    console.log(
+    console.info(
       `[PERFORMANCE] 1 MB CodeMirror EditorState initialization: ${duration.toFixed(2)} ms`,
     );
     expect(state.doc.length).toBeGreaterThanOrEqual(ONE_MB);
@@ -91,7 +91,7 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     });
     const duration = performance.now() - start;
 
-    console.log(`[PERFORMANCE] 1 MB transaction update: ${duration.toFixed(2)} ms`);
+    console.info(`[PERFORMANCE] 1 MB transaction update: ${duration.toFixed(2)} ms`);
     expect(tr.newDoc.length).toBe(state.doc.length + 'Hello Texly Typing! '.length);
     expect(duration).toBeLessThan(15);
   });
@@ -103,7 +103,7 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
     const outline = parser.parse(largeDoc);
     const duration = performance.now() - start;
 
-    console.log(
+    console.info(
       `[PERFORMANCE] 1 MB Outline parsing: ${duration.toFixed(2)} ms (${outline.length} sections found)`,
     );
     expect(outline.length).toBeGreaterThan(50);
@@ -117,13 +117,13 @@ describe('Editor Performance Benchmark (1 MB Document)', () => {
       pos: 100,
       explicit: false,
       matchBefore: () => ({ from: 95, to: 100, text: '\\sect' }),
-    } as any;
+    } as unknown as Parameters<typeof latexCompletionSource>[0];
 
     const start = performance.now();
     const res = await latexCompletionSource(context);
     const duration = performance.now() - start;
 
-    console.log(`[PERFORMANCE] 1 MB Autocomplete completion: ${duration.toFixed(2)} ms`);
+    console.info(`[PERFORMANCE] 1 MB Autocomplete completion: ${duration.toFixed(2)} ms`);
     expect(res).not.toBeNull();
     expect(duration).toBeLessThan(15);
   });

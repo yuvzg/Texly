@@ -13,7 +13,9 @@ vi.mock('@/lib/compilations', () => ({
   fetchCompilationLog: vi.fn(),
   fetchCompilationPdf: vi.fn(),
   cancelCompilation: vi.fn(),
-  formatCompilationError: vi.fn((err: any) => err.message || 'Compilation error'),
+  formatCompilationError: vi.fn((err: unknown) =>
+    err instanceof Error ? err.message : 'Compilation error',
+  ),
 }));
 
 describe('useCompilation Realtime & Interaction (Phase 06B)', () => {
@@ -53,9 +55,9 @@ describe('useCompilation Realtime & Interaction (Phase 06B)', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    (compLib.fetchLatestCompilation as any).mockResolvedValue(null);
-    (compLib.fetchCompilationList as any).mockResolvedValue([]);
-    (compLib.fetchCompilationLog as any).mockResolvedValue(mockLog);
+    vi.mocked(compLib.fetchLatestCompilation).mockResolvedValue(null);
+    vi.mocked(compLib.fetchCompilationList).mockResolvedValue([]);
+    vi.mocked(compLib.fetchCompilationLog).mockResolvedValue(mockLog);
   });
 
   it('joins project socket room on mount and leaves on unmount', () => {
@@ -75,8 +77,8 @@ describe('useCompilation Realtime & Interaction (Phase 06B)', () => {
   });
 
   it('updates state to QUEUED and isCompiling=true on compilation.queued event', () => {
-    let queuedCallback: any;
-    vi.spyOn(socketClient, 'onCompilationQueued').mockImplementation((cb: any) => {
+    let queuedCallback: Parameters<typeof socketClient.onCompilationQueued>[0] | undefined;
+    vi.spyOn(socketClient, 'onCompilationQueued').mockImplementation((cb) => {
       queuedCallback = cb;
       return () => {};
     });
@@ -103,8 +105,8 @@ describe('useCompilation Realtime & Interaction (Phase 06B)', () => {
   });
 
   it('updates state to RUNNING on compilation.started event', () => {
-    let startedCallback: any;
-    vi.spyOn(socketClient, 'onCompilationStarted').mockImplementation((cb: any) => {
+    let startedCallback: Parameters<typeof socketClient.onCompilationStarted>[0] | undefined;
+    vi.spyOn(socketClient, 'onCompilationStarted').mockImplementation((cb) => {
       startedCallback = cb;
       return () => {};
     });
@@ -128,12 +130,12 @@ describe('useCompilation Realtime & Interaction (Phase 06B)', () => {
   });
 
   it('updates to SUCCEEDED and fetches diagnostics on compilation.finished event', async () => {
-    let finishedCallback: any;
-    vi.spyOn(socketClient, 'onCompilationFinished').mockImplementation((cb: any) => {
+    let finishedCallback: Parameters<typeof socketClient.onCompilationFinished>[0] | undefined;
+    vi.spyOn(socketClient, 'onCompilationFinished').mockImplementation((cb) => {
       finishedCallback = cb;
       return () => {};
     });
-    (compLib.fetchCompilation as any).mockResolvedValue(mockSucceededCompilation);
+    vi.mocked(compLib.fetchCompilation).mockResolvedValue(mockSucceededCompilation);
 
     const onSuccess = vi.fn();
     const { result } = renderHook(() =>
@@ -162,8 +164,8 @@ describe('useCompilation Realtime & Interaction (Phase 06B)', () => {
   });
 
   it('recompileFromScratch invokes compilation with draft=false and bypassCache=true', async () => {
-    (compLib.triggerCompilation as any).mockResolvedValue(mockRunningCompilation);
-    (compLib.fetchCompilation as any).mockResolvedValue(mockSucceededCompilation);
+    vi.mocked(compLib.triggerCompilation).mockResolvedValue(mockRunningCompilation);
+    vi.mocked(compLib.fetchCompilation).mockResolvedValue(mockSucceededCompilation);
 
     const { result } = renderHook(() =>
       useCompilation({

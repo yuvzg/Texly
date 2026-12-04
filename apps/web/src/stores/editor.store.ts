@@ -94,7 +94,7 @@ export const useEditorStore = create<EditorStoreState>((set, get) => ({
   },
 
   closeTab: (fileId) => {
-    const { tabs, activeFileId, cachedStates, saveStatuses, conflicts, unrecoveredDrafts } = get();
+    const { tabs, activeFileId, saveStatuses, conflicts, unrecoveredDrafts } = get();
     const tabIndex = tabs.findIndex((t) => t.fileId === fileId);
     if (tabIndex === -1) return;
 

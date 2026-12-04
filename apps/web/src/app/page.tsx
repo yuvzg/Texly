@@ -199,7 +199,6 @@ export default function HomePage() {
               className="lg:col-span-6 animate-texly-fade-left relative space-y-4"
             >
               <div className="relative rounded-2xl overflow-hidden border border-[#27272A] h-44 sm:h-52 group">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="https://images.unsplash.com/photo-1619410283995-43d9134e7656?auto=format&fit=crop&w=1400&q=80"
                   alt="Dark code editor environment"
@@ -306,7 +305,6 @@ export default function HomePage() {
 
             <Reveal direction="left" delayMs={100} className="lg:col-span-5">
               <div className="relative rounded-2xl overflow-hidden border border-[#27272A] h-44 group">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="https://images.unsplash.com/photo-1528901166007-3784c7dd3653?auto=format&fit=crop&w=1400&q=80"
                   alt="Engineering team collaborating on laptops"
@@ -455,7 +453,6 @@ export default function HomePage() {
             {/* Right Column: Infrastructure Photo + Architecture Diagram */}
             <Reveal direction="left" delayMs={120} className="lg:col-span-7 space-y-5">
               <div className="relative rounded-2xl overflow-hidden border border-[#27272A] h-48 sm:h-56 group">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80"
                   alt="Distributed server infrastructure and network racks"
@@ -740,7 +737,6 @@ export default function HomePage() {
               className="lg:col-span-7 space-y-5 order-2 lg:order-1"
             >
               <div className="relative rounded-2xl overflow-hidden border border-[#27272A] h-48 sm:h-56 group">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1400&q=80"
                   alt="Digital encryption and security lock"

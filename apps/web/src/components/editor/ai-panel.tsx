@@ -22,7 +22,7 @@ import {
   Ban,
   AlertTriangle,
 } from 'lucide-react';
-import type { AIScope, CompilationDiagnostic, DocumentDTO, ProposalDTO } from '@texly/shared';
+import type { AIScope, CompilationDiagnostic, ProposalDTO } from '@texly/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAIAssistant, type AIDocumentRef } from '@/hooks/use-ai-assistant';

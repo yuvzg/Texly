@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertCircle, ArrowRightLeft, Check, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, Check, RefreshCw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { DocumentConflictData } from '@/stores/editor.store';
 

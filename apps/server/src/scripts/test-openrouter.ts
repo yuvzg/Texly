@@ -23,9 +23,9 @@ async function main() {
     defaultTimeoutMs: env.LLM_TIMEOUT_MS,
   });
 
-  console.log(`Testing OpenRouter connectivity...`);
-  console.log(`- Base URL: ${env.OPENROUTER_BASE_URL}`);
-  console.log(`- Model:    ${modelId}`);
+  console.info(`Testing OpenRouter connectivity...`);
+  console.info(`- Base URL: ${env.OPENROUTER_BASE_URL}`);
+  console.info(`- Model:    ${modelId}`);
 
   const startedAt = Date.now();
   const res = await provider.generateStructured({
@@ -39,9 +39,9 @@ async function main() {
     timeoutMs: 30_000,
   });
 
-  console.log(`Success in ${Date.now() - startedAt}ms!`);
-  console.log('Response:', JSON.stringify(res.data, null, 2));
-  console.log('Usage:', JSON.stringify(res.usage, null, 2));
+  console.info(`Success in ${Date.now() - startedAt}ms!`);
+  console.info('Response:', JSON.stringify(res.data, null, 2));
+  console.info('Usage:', JSON.stringify(res.usage, null, 2));
 }
 
 main().catch((err) => {

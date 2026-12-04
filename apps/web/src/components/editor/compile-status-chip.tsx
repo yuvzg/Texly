@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2, CheckCircle2, AlertCircle, Clock, Ban, Radio } from 'lucide-react';
+import { Loader2, CheckCircle2, AlertCircle, Clock, Ban } from 'lucide-react';
 import type { CompilationDTO } from '@texly/shared';
 import type { SocketConnectionStatus } from '@/lib/socket-client';
 import { cn } from '@/lib/utils';

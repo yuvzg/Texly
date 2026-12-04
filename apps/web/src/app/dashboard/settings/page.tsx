@@ -26,7 +26,7 @@ import { ApiClientError } from '@/lib/api-client';
 
 export default function UserSettingsPage() {
   const router = useRouter();
-  const { user, settings, plan, updateProfile, updateUserSettings, logout } = useAuth();
+  const { user, settings, updateProfile, updateUserSettings, logout } = useAuth();
   const { setTheme: setGlobalTheme } = useTheme();
 
   // Profile Form state

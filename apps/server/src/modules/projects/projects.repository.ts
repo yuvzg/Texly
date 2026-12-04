@@ -1,12 +1,5 @@
 import { createHash } from 'node:crypto';
-import type {
-  PrismaClient,
-  Project,
-  ProjectMember,
-  LatexEngine,
-  BibTool,
-  ProjectRole,
-} from '@texly/db';
+import type { PrismaClient, Project, LatexEngine, BibTool, ProjectRole } from '@texly/db';
 import type { ProjectDTO, ProjectTemplate, Engine } from '@texly/shared';
 import { AppError } from '../../http/middleware/error-handler.js';
 import { ErrorCodeEnum } from '@texly/shared';

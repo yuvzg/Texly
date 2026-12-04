@@ -26,7 +26,6 @@ describe('Realtime Synchronization & Socket.IO (Integration)', () => {
   let serverPort: number;
 
   let ownerUserId: string;
-  let outsiderUserId: string;
 
   let ownerToken: string;
   let outsiderToken: string;
@@ -116,7 +115,6 @@ describe('Realtime Synchronization & Socket.IO (Integration)', () => {
     const outsider = await createTestUser('socket-outsider@texly.app', 'Socket Outsider');
 
     ownerUserId = owner.user.id;
-    outsiderUserId = outsider.user.id;
     ownerToken = owner.token;
     outsiderToken = outsider.token;
 

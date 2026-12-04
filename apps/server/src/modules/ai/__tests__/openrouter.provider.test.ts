@@ -169,13 +169,11 @@ describe('OpenRouterProvider & Model Registry', () => {
   });
 
   it('normalizes 429 rate limit with Retry-After header as retryable PROVIDER_RATE_LIMITED', async () => {
-    globalThis.fetch = vi
-      .fn()
-      .mockResolvedValue(
-        makeJsonResponse({ error: { message: 'Rate limit exceeded' } }, 429, {
-          'retry-after': '12',
-        }),
-      ) as unknown as typeof fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      makeJsonResponse({ error: { message: 'Rate limit exceeded' } }, 429, {
+        'retry-after': '12',
+      }),
+    ) as unknown as typeof fetch;
 
     const provider = new OpenRouterProvider({ apiKey: 'sk-or-test' });
     try {

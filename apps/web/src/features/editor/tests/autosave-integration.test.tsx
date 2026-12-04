@@ -1,11 +1,8 @@
 import React, { useRef } from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { useEditorController } from '../hooks/useEditorController';
-import {
-  transactionOriginAnnotation,
-  type TransactionOrigin,
-} from '../extensions/transaction-annotations';
+import { type TransactionOrigin } from '../extensions/transaction-annotations';
 
 function AutosaveTestHarness({
   initialValue,

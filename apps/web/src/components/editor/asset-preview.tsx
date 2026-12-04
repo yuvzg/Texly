@@ -101,7 +101,6 @@ export function AssetPreview({ projectId, assetId, path, name, mimeType }: Asset
             </div>
           ) : objectUrl ? (
             <div className="w-full flex items-center justify-center bg-[#050505] rounded-lg border border-[#27272A]/50 p-3 max-h-[420px] overflow-auto">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={objectUrl}
                 alt={name}

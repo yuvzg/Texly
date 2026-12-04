@@ -43,7 +43,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyThemeToDocument('dark');
     try {
       localStorage.setItem(STORAGE_KEY, 'dark');
-    } catch {}
+    } catch {
+      // Ignore storage access errors in restricted environments
+    }
   }, []);
 
   const setTheme = useCallback(
@@ -51,7 +53,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       applyThemeToDocument('dark');
       try {
         localStorage.setItem(STORAGE_KEY, 'dark');
-      } catch {}
+      } catch {
+        // Ignore storage access errors in restricted environments
+      }
 
       if (updateUserSettings) {
         updateUserSettings({ theme: 'dark' }).catch(() => {});
@@ -91,7 +95,7 @@ export function useTheme(): ThemeContextValue {
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, resolvedTheme, toggleTheme, setTheme } = useTheme();
+  const { theme, resolvedTheme, toggleTheme } = useTheme();
 
   return (
     <Button

@@ -1,17 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import {
-  Search,
-  Check,
-  Plus,
-  Loader2,
-  X,
-  FileCode,
-  FolderKanban,
-  Clock,
-  Sparkles,
-} from 'lucide-react';
+import { Search, Check, Plus, Loader2, X, FileCode, FolderKanban, Clock } from 'lucide-react';
 import type { ProjectDTO } from '@texly/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';

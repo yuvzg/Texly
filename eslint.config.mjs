@@ -15,6 +15,7 @@ export default tseslint.config(
       '**/generated/**',
       'tests/fixtures/**',
       '**/*.cjs',
+      '**/public/pdf.worker.min.mjs',
     ],
   },
   {

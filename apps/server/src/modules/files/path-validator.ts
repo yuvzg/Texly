@@ -25,7 +25,17 @@ export const ALLOWED_BINARY_EXTENSIONS = new Set([
   '.otf',
 ]);
 
-export const FORBIDDEN_NAME_CHARS_REGEX = /[/\\:*?"<>|\x00-\x1f\x7f]/;
+export const FORBIDDEN_NAME_CHARS_REGEX = /[/\\:*?"<>|]/;
+
+function hasControlCharacter(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
 export const MAX_NAME_LENGTH = 255;
 export const MAX_PATH_LENGTH = 1024;
 export const MAX_PATH_DEPTH = 12;
@@ -69,7 +79,7 @@ export function validateFileName(name: string, nodeType: 'FILE' | 'FOLDER'): voi
   }
 
   // Check forbidden characters: / \ : * ? " < > | and control chars / null bytes
-  if (FORBIDDEN_NAME_CHARS_REGEX.test(name)) {
+  if (FORBIDDEN_NAME_CHARS_REGEX.test(name) || hasControlCharacter(name)) {
     throw new AppError(
       ErrorCodeEnum.INVALID_NAME,
       422,

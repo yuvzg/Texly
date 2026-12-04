@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   Info,
   CheckCircle2,
-  FileCode,
   Terminal,
   Settings,
   ChevronUp,
@@ -54,7 +53,7 @@ export function ToolsPanel({
   currentEngine = 'PDFLATEX',
   currentBibTool = 'AUTO',
   autoCompileEnabled = false,
-  mainFileName = 'main.tex',
+  mainFileName: _mainFileName = 'main.tex',
   onUpdateSettings,
   className,
 }: ToolsPanelProps) {
@@ -63,7 +62,6 @@ export function ToolsPanel({
 
   // Log tab filter & state
   const [logSearch, setLogSearch] = useState('');
-  const [showRawLog, setShowRawLog] = useState(false);
   const [copiedLog, setCopiedLog] = useState(false);
 
   // Settings tab local state

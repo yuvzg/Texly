@@ -1,4 +1,4 @@
-import { io, Socket } from 'socket.io-client';
+import { io, type Socket } from 'socket.io-client';
 import { getAccessToken } from './api-client';
 import type {
   AIProposalUpdatedEvent,
@@ -169,13 +169,17 @@ class SocketClientManager {
         return;
       }
 
-      socket.emit('project.sync', { projectId }, (response: any) => {
-        if (response && response.ok) {
-          resolve(response.data as ProjectSyncResponse);
-        } else {
-          reject(new Error(response?.error || 'Failed to sync project'));
-        }
-      });
+      socket.emit(
+        'project.sync',
+        { projectId },
+        (response: { ok?: boolean; data?: ProjectSyncResponse; error?: string } | undefined) => {
+          if (response && response.ok) {
+            resolve(response.data as ProjectSyncResponse);
+          } else {
+            reject(new Error(response?.error || 'Failed to sync project'));
+          }
+        },
+      );
     });
   }
 
@@ -294,9 +298,9 @@ class SocketClientManager {
     const socket = this.connect();
     if (!socket) return () => {};
 
-    socket.on(eventName, handler as any);
+    socket.on(eventName, handler as (...args: unknown[]) => void);
     return () => {
-      socket.off(eventName, handler as any);
+      socket.off(eventName, handler as (...args: unknown[]) => void);
     };
   }
 

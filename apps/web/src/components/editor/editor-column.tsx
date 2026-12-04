@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from 'react';
 import type { ImperativePanelHandle } from 'react-resizable-panels';
-import { Code2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { EditorTabs } from '@/features/editor/components/EditorTabs';
 import { EditorStatusBar } from '@/features/editor/components/EditorStatusBar';

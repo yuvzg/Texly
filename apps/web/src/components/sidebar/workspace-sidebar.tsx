@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   PanelLeftClose,
   Command,
@@ -24,7 +24,7 @@ import { useProjects } from '@/hooks/use-projects';
 import { useWorkspaceLayout } from '@/components/layout/workspace-layout';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import type { ProjectFileDTO, ProjectDTO, AuthWorkspaceSummaryDTO } from '@texly/shared';
+import type { ProjectFileDTO } from '@texly/shared';
 
 export interface WorkspaceSidebarProps {
   projectId: string;
@@ -47,13 +47,8 @@ export function WorkspaceSidebar({
   onToggleCollapse,
   onFileSelect,
   onSelectProject,
-  activeTab: controlledTab,
-  onTabChange,
   className = '',
 }: WorkspaceSidebarProps) {
-  const [internalTab, setInternalTab] = useState<'files' | 'chats'>('files');
-  const activeTab = controlledTab ?? internalTab;
-
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isProjectSelectorOpen, setIsProjectSelectorOpen] = useState(false);
@@ -96,11 +91,6 @@ export function WorkspaceSidebar({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  const handleTabSelect = (tab: 'files' | 'chats') => {
-    setInternalTab(tab);
-    onTabChange?.(tab);
-  };
 
   const handleProjectSelected = (newProjectId: string) => {
     if (newProjectId !== projectId) {

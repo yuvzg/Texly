@@ -6,7 +6,9 @@ import type { RealtimeEmitter } from '../../realtime/realtime-emitter.js';
 import type { EmailService } from '../email/email.service.js';
 import type { ProjectRole } from '@texly/db';
 import type {
+  BibTool,
   CreateProjectRequest,
+  Engine,
   ProjectDTO,
   ProjectInviteDTO,
   ProjectMemberDTO,
@@ -66,8 +68,8 @@ export class ProjectsService {
     data: {
       name?: string | undefined;
       description?: string | null | undefined;
-      engine?: any;
-      bibTool?: any;
+      engine?: Engine | undefined;
+      bibTool?: BibTool | undefined;
       mainFileId?: string | null | undefined;
       autoCompile?: boolean | undefined;
     },

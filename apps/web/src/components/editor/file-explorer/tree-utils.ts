@@ -27,7 +27,17 @@ export const ALLOWED_TEXT_EXTENSIONS = [
   '.csv',
 ];
 
-export const FORBIDDEN_NAME_CHARS_REGEX = /[/\\:*?"<>|\x00-\x1f\x7f]/;
+export const FORBIDDEN_NAME_CHARS_REGEX = /[/\\:*?"<>|]/;
+
+function hasControlCharacter(value: string): boolean {
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
 
 /**
  * Validates a file or directory name segment on the frontend.
@@ -46,7 +56,7 @@ export function validateItemName(name: string, nodeType: 'FILE' | 'FOLDER'): str
     return 'Name cannot exceed 255 characters';
   }
 
-  if (FORBIDDEN_NAME_CHARS_REGEX.test(name)) {
+  if (FORBIDDEN_NAME_CHARS_REGEX.test(name) || hasControlCharacter(name)) {
     return 'Name contains invalid characters (/ \\ : * ? " < > |)';
   }
 

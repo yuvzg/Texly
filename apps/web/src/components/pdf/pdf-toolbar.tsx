@@ -9,7 +9,6 @@ import {
   Maximize2,
   Minimize2,
   Download,
-  CheckCircle2,
   AlertTriangle,
   RotateCcw,
   Sparkles,

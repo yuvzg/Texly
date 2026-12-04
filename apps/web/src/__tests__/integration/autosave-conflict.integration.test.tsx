@@ -6,7 +6,7 @@ import { ConflictModal } from '@/components/editor/conflict-modal';
 import * as documentsLib from '@/lib/documents';
 import * as draftStorage from '@/lib/draft-storage';
 import { ApiClientError } from '@/lib/api-client';
-import type { DocumentDTO, PutDocumentContentResponseData } from '@texly/shared';
+import type { DocumentDTO } from '@texly/shared';
 
 vi.mock('@/lib/documents');
 

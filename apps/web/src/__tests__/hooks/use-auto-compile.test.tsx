@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useAutoCompile } from '@/hooks/use-auto-compile';
-import type { SaveStatus } from '@/hooks/use-document-autosave';
 
 describe('useAutoCompile Hook', () => {
   beforeEach(() => {

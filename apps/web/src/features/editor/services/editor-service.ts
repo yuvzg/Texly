@@ -2,7 +2,7 @@
  * Editor service utilities for document statistics, state creation, and formatting.
  */
 
-import { EditorState, Compartment, type Extension } from '@codemirror/state';
+import { EditorState, type Compartment, type Extension } from '@codemirror/state';
 import { EditorView, drawSelection, dropCursor } from '@codemirror/view';
 import { latexLanguage } from '../extensions/latex-language';
 import { syntaxHighlightingExtension } from '../extensions/syntax-highlighting';
