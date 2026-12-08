@@ -16,6 +16,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: texly_test
+          POSTGRES_PASSWORD: texly_test_secret
+          POSTGRES_DB: texly_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U texly_test -d texly_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+        # BullMQ requires noeviction policy
+        # Note: GitHub Actions services don't support `command:` directly on all runners,
+        # default redis:7-alpine starts redis-server on 6379.
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -69,7 +97,16 @@ jobs:
       - name: Run contract tests
         run: pnpm test:contracts
 
+      - name: Apply Prisma database migrations
+        env:
+          DATABASE_URL: postgresql://texly_test:texly_test_secret@127.0.0.1:5432/texly_test?schema=public
+        run: pnpm --filter @texly/db exec prisma migrate deploy
+
       - name: Run test suites (unit & integration)
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://texly_test:texly_test_secret@127.0.0.1:5432/texly_test?schema=public
+          REDIS_URL: redis://127.0.0.1:6379
         run: pnpm test
 
       - name: Build applications and packages

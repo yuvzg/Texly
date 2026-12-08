@@ -95,8 +95,10 @@ import { WorkspacesController, createWorkspacesRouter } from './modules/workspac
 
 export interface ContainerDependencies {
   db?: DatabaseInstance | undefined;
+  redisClient?: Redis | undefined;
   emailSender?: EmailSender | undefined;
   rateLimitStore?: RateLimitStore | undefined;
+  idempotencyStore?: IdempotencyStore | undefined;
   storageService?: StorageService | undefined;
   compileQueueService?: CompileQueueService | undefined;
   aiQueueService?: AIQueueService | undefined;
@@ -112,25 +114,29 @@ export function buildContainer(dependencies: ContainerDependencies = {}) {
   // Rate limiting & idempotency store
   let rateLimitStore: RateLimitStore;
   let idempotencyStore: IdempotencyStore;
-  let sharedRedisClient: Redis | undefined;
+  let sharedRedisClient: Redis | undefined = dependencies.redisClient;
   if (dependencies.rateLimitStore) {
     rateLimitStore = dependencies.rateLimitStore;
-    idempotencyStore = new MemoryIdempotencyStore();
+    idempotencyStore = dependencies.idempotencyStore ?? new MemoryIdempotencyStore();
   } else if (currentEnv.NODE_ENV === 'test') {
     rateLimitStore = new MemoryRateLimitStore();
-    idempotencyStore = new MemoryIdempotencyStore();
+    idempotencyStore = dependencies.idempotencyStore ?? new MemoryIdempotencyStore();
   } else {
     try {
-      const redisClient = new Redis(currentEnv.REDIS_URL, {
-        maxRetriesPerRequest: 1,
-      });
-      redisClient.on('error', (err) => logger.warn({ err }, 'Redis rate limit client error'));
+      const redisClient =
+        dependencies.redisClient ??
+        new Redis(currentEnv.REDIS_URL, {
+          maxRetriesPerRequest: 1,
+        });
+      if (!dependencies.redisClient) {
+        redisClient.on('error', (err) => logger.warn({ err }, 'Redis rate limit client error'));
+      }
       sharedRedisClient = redisClient;
       rateLimitStore = new RedisRateLimitStore(redisClient);
-      idempotencyStore = new RedisIdempotencyStore(redisClient);
+      idempotencyStore = dependencies.idempotencyStore ?? new RedisIdempotencyStore(redisClient);
     } catch {
       rateLimitStore = new MemoryRateLimitStore();
-      idempotencyStore = new MemoryIdempotencyStore();
+      idempotencyStore = dependencies.idempotencyStore ?? new MemoryIdempotencyStore();
     }
   }
 

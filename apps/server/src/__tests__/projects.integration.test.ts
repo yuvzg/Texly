@@ -1,29 +1,40 @@
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import crypto from 'node:crypto';
-import { getDbClient, type DatabaseInstance } from '@texly/db';
+import { getDbClient, disconnectDb, type DatabaseInstance } from '@texly/db';
 import { buildContainer, type AppContainer } from '../container.js';
 import { createApiRouter } from '../http/routes.js';
 import { errorHandler } from '../http/middleware/error-handler.js';
 import { requestIdMiddleware } from '../http/middleware/request-id.js';
+import type { CompileQueueService } from '../infrastructure/queues/compile-queue.service.js';
+import type { AIQueueService } from '../infrastructure/queues/ai-queue.service.js';
 
 describe('Projects API & Persistence (Integration)', () => {
   let app: express.Express;
-  let db: DatabaseInstance;
-  let container: AppContainer;
+  let db: DatabaseInstance | undefined;
+  let container: AppContainer | undefined;
 
-  let ownerUserId: string;
-  let outsiderUserId: string;
+  let ownerUserId: string | undefined;
+  let outsiderUserId: string | undefined;
   let ownerToken: string;
   let outsiderToken: string;
-  let workspaceId: string;
-  let otherWorkspaceId: string;
+  let workspaceId: string | undefined;
+  let otherWorkspaceId: string | undefined;
 
   beforeAll(async () => {
     db = getDbClient();
+    const mockCompileQueue = {
+      close: vi.fn().mockResolvedValue(undefined),
+    } as unknown as CompileQueueService;
+    const mockAIQueue = {
+      close: vi.fn().mockResolvedValue(undefined),
+    } as unknown as AIQueueService;
+
     container = buildContainer({
       db,
+      compileQueueService: mockCompileQueue,
+      aiQueueService: mockAIQueue,
       envOverrides: {
         NODE_ENV: 'test',
         COOKIE_SECURE: false,
@@ -37,6 +48,9 @@ describe('Projects API & Persistence (Integration)', () => {
     app.use(errorHandler);
 
     const createTestUser = async (email: string, name: string) => {
+      if (!db || !container) {
+        throw new Error('Test database or container not initialized');
+      }
       const user = await db.client.user.create({
         data: {
           email,
@@ -62,8 +76,12 @@ describe('Projects API & Persistence (Integration)', () => {
       return { user, token };
     };
 
-    const ownerRes = await createTestUser('project-owner@texly.app', 'Project Owner');
-    const outsiderRes = await createTestUser('project-outsider@texly.app', 'Project Outsider');
+    const runId = crypto.randomUUID().slice(0, 8);
+    const ownerRes = await createTestUser(`project-owner-${runId}@texly.app`, 'Project Owner');
+    const outsiderRes = await createTestUser(
+      `project-outsider-${runId}@texly.app`,
+      'Project Outsider',
+    );
 
     ownerUserId = ownerRes.user.id;
     outsiderUserId = outsiderRes.user.id;
@@ -106,16 +124,37 @@ describe('Projects API & Persistence (Integration)', () => {
   });
 
   afterAll(async () => {
-    // Clean up created resources
-    await db.client.project.deleteMany({
-      where: { workspaceId: { in: [workspaceId, otherWorkspaceId] } },
-    });
-    await db.client.workspace.deleteMany({
-      where: { id: { in: [workspaceId, otherWorkspaceId] } },
-    });
-    await db.client.user.deleteMany({
-      where: { id: { in: [ownerUserId, outsiderUserId] } },
-    });
+    try {
+      if (db?.client) {
+        const workspaceIds = [workspaceId, otherWorkspaceId].filter((id): id is string =>
+          Boolean(id),
+        );
+        const userIds = [ownerUserId, outsiderUserId].filter((id): id is string => Boolean(id));
+
+        if (workspaceIds.length > 0) {
+          await db.client.project.deleteMany({
+            where: { workspaceId: { in: workspaceIds } },
+          });
+          await db.client.workspace.deleteMany({
+            where: { id: { in: workspaceIds } },
+          });
+        }
+
+        if (userIds.length > 0) {
+          await db.client.user.deleteMany({
+            where: { id: { in: userIds } },
+          });
+        }
+      }
+    } finally {
+      if (container) {
+        await container.compileQueueService.close();
+        await container.aiQueueService.close();
+      }
+      await disconnectDb();
+      db = undefined;
+      container = undefined;
+    }
   });
 
   describe('POST /api/v1/projects', () => {
@@ -145,7 +184,7 @@ describe('Projects API & Persistence (Integration)', () => {
       const projectId = res.body.data.id;
 
       // Verify files in DB
-      const files = await db.client.projectFile.findMany({
+      const files = await db!.client.projectFile.findMany({
         where: { projectId },
         include: { document: true },
       });
@@ -173,7 +212,7 @@ describe('Projects API & Persistence (Integration)', () => {
       const projectId = res.body.data.id;
 
       // Verify both files created
-      const files = await db.client.projectFile.findMany({
+      const files = await db!.client.projectFile.findMany({
         where: { projectId },
         orderBy: { name: 'asc' },
       });

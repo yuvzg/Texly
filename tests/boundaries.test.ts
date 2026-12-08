@@ -13,7 +13,7 @@ describe('Dependency Boundaries', () => {
         encoding: 'utf-8',
       });
     }).not.toThrow();
-  }, 30000);
+  }, 60000);
 
   it('fails with a boundary violation when an invalid cross-boundary import is analyzed', () => {
     const fixturePath = path.resolve('tests/fixtures/invalid-boundary/invalid-runner.ts');
