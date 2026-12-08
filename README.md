@@ -12,14 +12,14 @@
   <br />
 
   <p align="center">
-    Texly is a next-generation LaTeX editor and document workspace designed for researchers, engineers, and academics. It combines an isolated containerized compilation pipeline, realtime diagnostics, integrated PDF.js preview, and a refined Dark Emerald aesthetic.
+    Texly is a next-generation collaborative LaTeX editor and document workspace designed for researchers, engineers, and academics. It combines an isolated containerized compilation pipeline, realtime diagnostics, integrated PDF.js preview, AI-assisted LaTeX workflows, and a crisp Obsidian &amp; Blue IDE aesthetic.
   </p>
 </div>
 
 ---
 
 > [!IMPORTANT]
-> **Active Development Status**: Texly is currently in active development. Core infrastructure, authentication, containerized compilation, realtime diagnostics, PDF preview, and file/document management are implemented and verified. Advanced CodeMirror editing extensions, version history, and collaborative AI workflows are in progress.
+> **Active Development Status**: Texly's core infrastructure, authentication, containerized compilation, realtime diagnostics, PDF preview, file/document management, CodeMirror 6 IDE extensions, collaborative workspaces, and AI proposal workflows are implemented and verified.
 
 ---
 
@@ -55,8 +55,13 @@
   - Client-side rendering with canvas and high-DPI scaling (`window.devicePixelRatio`).
   - Dedicated text selection layer for copying formulas and text directly from the preview.
   - Continuous virtualized page scrolling optimized for high page counts.
-  - Controls: zoom in/out, fit-to-width, fit-to-page, arbitrary zoom (50%–300%), rotation, page jumping, download, and fullscreen.
+  - Controls: zoom in/out, fit-to-width, fit-to-page, arbitrary zoom (50%–300%), rotation, page jumping, download, fullscreen, and collapsible right-panel toggle (`Cmd/Ctrl + Alt + P`).
   - Viewing position retention: preserves scroll location, zoom level, and active page across recompilations without visual flicker.
+
+- **AI LaTeX Assistant & Project Attachments (`apps/web`, `apps/server`, `packages/llm`)**:
+  - OpenRouter-backed structured edit proposals (`insert_before`, `insert_after`, `replace`, `delete`) validated against V1–V13 LaTeX safety checks before user review.
+  - Side-by-side diff review modal with atomic accept/reject and stale-revision conflict protection.
+  - Direct **Upload to Project** & project file attachment picker inside the AI composer popover (`AiPanel`), supporting both text/LaTeX files (`.tex`, `.bib`, `.sty`, `.cls`, `.csv`, `.md`, `.txt`) and binary assets (images, PDFs) as LLM context.
 
 - **Project File Explorer & Document Management (`apps/web`, `apps/server`)**:
   - Hierarchical tree explorer supporting nested directories up to 12 levels deep.
@@ -74,18 +79,16 @@
   - Starter templates (Article, Report, Book, Letter, Resume, Presentation).
   - Redis sliding-window rate limiters on all authentication endpoints.
 
-- **Texly Dark Emerald Theme**:
-  - Modern, minimal SaaS aesthetic with deep black (`#050807`), dark emerald (`#003D30`), and mint accents (`#00D69A`).
-  - Fully responsive mobile-first layouts across phone, tablet, laptop, and desktop viewports.
+- **Texly Obsidian & Blue Theme**:
+  - Minimal, matte research-IDE aesthetic with obsidian dark surfaces (`#050505`, `#111114`) and restrained blue accents (`#2563EB`).
+  - Fully responsive layouts across phone, tablet, laptop, and desktop viewports with collapsible left and right workspace panels and resilient session/reload handling.
 
 ---
 
 ### Upcoming & Planned Features
 
-- **CodeMirror 6 LaTeX IDE Extensions**: Custom syntax folding, bracket matching, package-aware autocompletion, and visual outline navigation.
 - **Version History & Snapshot Restore**: Periodic checkpoints and manual snapshots with diff comparison and rollback protection.
-- **Collaborative AI Proposals**: Context-aware LaTeX writing assistance, automated bibtex formatting, and proposal acceptance workflows.
-- **Realtime Collaboration**: Multi-user concurrent document editing backed by conflict-free replicated data types.
+- **CRDT Multi-Cursor Editing**: Sub-character concurrent editing backed by conflict-free replicated data types.
 
 ---
 

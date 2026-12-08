@@ -6,7 +6,7 @@ import { PdfToolbar } from './pdf-toolbar';
 import { PdfPage } from './pdf-page';
 import { PdfEmptyState } from './pdf-empty-state';
 import type { CompilationDTO } from '@texly/shared';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PanelRightClose } from 'lucide-react';
 
 export interface PdfSyncTexHighlight {
   page: number;
@@ -47,6 +47,7 @@ export interface PdfViewerProps {
     ((state: { currentPage: number; numPages: number; scale: number }) => void) | undefined;
   controlRef?: React.MutableRefObject<PdfViewerControlHandle | null> | undefined;
   projectName?: string | undefined;
+  onCollapsePanel?: (() => void) | undefined;
   className?: string | undefined;
 }
 
@@ -61,6 +62,7 @@ export function PdfViewer({
   onViewportChange,
   controlRef,
   projectName = 'document',
+  onCollapsePanel,
   className = '',
 }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -437,7 +439,7 @@ export function PdfViewer({
       data-testid="pdf-viewer-root"
     >
       {/* Top Controls Toolbar */}
-      {hasDocument && (
+      {hasDocument ? (
         <PdfToolbar
           currentPage={currentPage}
           numPages={numPages}
@@ -476,7 +478,21 @@ export function PdfViewer({
           }}
           onToggleFullscreen={handleToggleFullscreen}
           onDownload={handleDownload}
+          onCollapsePanel={onCollapsePanel}
         />
+      ) : (
+        onCollapsePanel && (
+          <button
+            type="button"
+            onClick={onCollapsePanel}
+            title="Collapse Preview Panel (Mod-Alt-P)"
+            aria-label="Collapse right panel"
+            data-testid="pdf-collapse-button"
+            className="absolute right-2 top-2 z-30 h-7 w-7 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <PanelRightClose className="h-4 w-4" />
+          </button>
+        )
       )}
 
       {/* Main Viewport Content */}

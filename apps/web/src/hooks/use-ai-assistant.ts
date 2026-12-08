@@ -45,6 +45,7 @@ export interface SubmitAIRequestInput {
   scope?: AIScope | undefined;
   model?: string | undefined;
   includeCompileErrors?: boolean | undefined;
+  attachments?: string[] | undefined;
   supersede?: boolean | undefined;
 }
 
@@ -283,7 +284,7 @@ export function useAIAssistant({
           reasoningEffort: 'medium',
           include: {
             compileErrors: input.includeCompileErrors ?? false,
-            attachments: [],
+            attachments: input.attachments ?? [],
             supersede: input.supersede ?? false,
           },
         });

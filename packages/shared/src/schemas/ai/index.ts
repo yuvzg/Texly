@@ -35,6 +35,7 @@ export const InsertBeforeOpSchema = z
     op: z.literal('insert_before'),
     anchor: z.string().min(1, { message: 'Anchor must not be empty' }),
     content: z.string(),
+    occurrence: z.number().int().positive().optional(),
     rationale: z.string().optional(),
   })
   .strict();
@@ -45,6 +46,7 @@ export const InsertAfterOpSchema = z
     op: z.literal('insert_after'),
     anchor: z.string().min(1, { message: 'Anchor must not be empty' }),
     content: z.string(),
+    occurrence: z.number().int().positive().optional(),
     rationale: z.string().optional(),
   })
   .strict();
@@ -55,6 +57,7 @@ export const ReplaceOpSchema = z
     op: z.literal('replace'),
     anchor: z.string().min(1, { message: 'Anchor must not be empty' }),
     content: z.string(),
+    occurrence: z.number().int().positive().optional(),
     rationale: z.string().optional(),
   })
   .strict();
@@ -64,6 +67,7 @@ export const DeleteOpSchema = z
     id: z.string().default(() => 'op-1'),
     op: z.literal('delete'),
     anchor: z.string().min(1, { message: 'Anchor must not be empty' }),
+    occurrence: z.number().int().positive().optional(),
     confirmDeletion: z.literal(true, {
       errorMap: () => ({ message: 'Explicit confirmDeletion: true is required for delete op' }),
     }),

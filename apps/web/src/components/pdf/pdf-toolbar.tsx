@@ -14,6 +14,7 @@ import {
   Sparkles,
   FileText,
   Rows3,
+  PanelRightClose,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -36,6 +37,7 @@ export interface PdfToolbarProps {
   onRefresh?: (() => void) | undefined;
   onToggleFullscreen: () => void;
   onDownload: () => void;
+  onCollapsePanel?: (() => void) | undefined;
   className?: string;
 }
 
@@ -60,6 +62,7 @@ export function PdfToolbar({
   onRefresh,
   onToggleFullscreen,
   onDownload,
+  onCollapsePanel,
   className = '',
 }: PdfToolbarProps) {
   const [pageInput, setPageInput] = useState<string>(String(currentPage));
@@ -291,6 +294,21 @@ export function PdfToolbar({
         >
           <Download className="h-3.5 w-3.5" />
         </Button>
+
+        {/* Collapse Right Panel */}
+        {onCollapsePanel && !isFullscreen && (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={onCollapsePanel}
+            aria-label="Collapse right panel"
+            title="Collapse Preview Panel (Mod-Alt-P)"
+            data-testid="pdf-collapse-button"
+            className="h-7 w-7 p-0 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-[#60A5FA] hover:bg-gray-100 dark:hover:bg-[#172554]/40 cursor-pointer"
+          >
+            <PanelRightClose className="h-4 w-4" />
+          </Button>
+        )}
       </div>
     </div>
   );

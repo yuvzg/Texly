@@ -157,6 +157,60 @@ describe('Phase 18: Collaboration, Presence, Invitations & RBAC Integration', ()
     expect(acceptRes.body.data.projectId).toBe(projectId);
     expect(acceptRes.body.data.role).toBe('EDITOR');
 
+    // Accepting a project invite must NOT add the invitee to the owner's workspace
+    const editorWsRes = await request(app)
+      .get('/api/v1/workspaces')
+      .set('Authorization', `Bearer ${editorToken}`);
+    expect(editorWsRes.status).toBe(200);
+    expect((editorWsRes.body.data as Array<{ id: string }>).some((w) => w.id === workspaceId)).toBe(
+      false,
+    );
+
+    // Collaborator cannot create a new project inside the sharer's workspace
+    const createInSharerWs = await request(app)
+      .post('/api/v1/projects')
+      .set('Authorization', `Bearer ${editorToken}`)
+      .send({ name: 'Unauthorized Project', workspaceId });
+    expect(createInSharerWs.status).toBe(403);
+
+    // Defense-in-depth: even if a non-owner WorkspaceMember row exists on a personal workspace,
+    // they cannot see the personal workspace or create projects in it
+    const ownerPersonalWs = await db.db.client.workspace.create({
+      data: {
+        name: 'Owner Personal',
+        slug: `owner-personal-${Date.now()}`,
+        isPersonal: true,
+        members: {
+          create: [
+            {
+              userId: (
+                await db.db.client.user.findUniqueOrThrow({
+                  where: { email: 'owner-p18@texly.app' },
+                })
+              ).id,
+              role: 'OWNER',
+            },
+            { userId: editorUserId, role: 'MEMBER' },
+          ],
+        },
+      },
+    });
+    const editorPersonalWsRes = await request(app)
+      .get('/api/v1/workspaces')
+      .set('Authorization', `Bearer ${editorToken}`);
+    expect(editorPersonalWsRes.status).toBe(200);
+    expect(
+      (editorPersonalWsRes.body.data as Array<{ id: string }>).some(
+        (w) => w.id === ownerPersonalWs.id,
+      ),
+    ).toBe(false);
+
+    const createInPersonalWs = await request(app)
+      .post('/api/v1/projects')
+      .set('Authorization', `Bearer ${editorToken}`)
+      .send({ name: 'Unauthorized Personal Project', workspaceId: ownerPersonalWs.id });
+    expect(createInPersonalWs.status).toBe(403);
+
     // Reusing same token fails -> 409
     const reuseRes = await request(app)
       .post('/api/v1/projects/invites/accept')

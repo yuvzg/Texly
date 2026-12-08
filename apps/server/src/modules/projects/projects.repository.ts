@@ -55,7 +55,7 @@ export class ProjectsRepository {
       },
     });
 
-    if (!membership) {
+    if (!membership || (membership.workspace.isPersonal && membership.role !== 'OWNER')) {
       throw new AppError(ErrorCodeEnum.FORBIDDEN, 403, 'You do not have access to this workspace.');
     }
 

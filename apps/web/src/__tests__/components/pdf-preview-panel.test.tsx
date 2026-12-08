@@ -5,8 +5,15 @@ import { PdfPreviewPanel } from '@/components/pdf/pdf-preview-panel';
 import type { CompilationDTO } from '@texly/shared';
 
 vi.mock('@/components/pdf/pdf-viewer', () => ({
-  PdfViewer: ({ pdfUrl }: { pdfUrl: string }) => (
-    <div data-testid="mocked-pdf-viewer">PDF Viewer for {pdfUrl}</div>
+  PdfViewer: ({ pdfUrl, onCollapsePanel }: { pdfUrl: string; onCollapsePanel?: () => void }) => (
+    <div data-testid="mocked-pdf-viewer">
+      PDF Viewer for {pdfUrl}
+      {onCollapsePanel && (
+        <button type="button" onClick={onCollapsePanel} data-testid="mocked-viewer-collapse-button">
+          Collapse
+        </button>
+      )}
+    </div>
   ),
 }));
 
@@ -103,5 +110,36 @@ describe('PdfPreviewPanel Component', () => {
     expect(screen.getByTestId('pdf-historical-banner')).toBeInTheDocument();
     fireEvent.click(screen.getByText(/Return to latest/i));
     expect(onReturnToLatest).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders right panel collapse button in empty state and forwards onCollapsePanel to PdfViewer', () => {
+    const onToggleCollapse = vi.fn();
+
+    const { rerender } = render(
+      <PdfPreviewPanel
+        pdfUrl={null}
+        compilation={null}
+        isCompiling={false}
+        onToggleCollapse={onToggleCollapse}
+      />,
+    );
+
+    const collapseBtn = screen.getByTestId('pdf-collapse-button');
+    expect(collapseBtn).toBeInTheDocument();
+    fireEvent.click(collapseBtn);
+    expect(onToggleCollapse).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <PdfPreviewPanel
+        pdfUrl="https://example.com/doc.pdf"
+        compilation={dummyCompilation}
+        isCompiling={false}
+        onToggleCollapse={onToggleCollapse}
+      />,
+    );
+
+    const viewerCollapseBtn = screen.getByTestId('mocked-viewer-collapse-button');
+    fireEvent.click(viewerCollapseBtn);
+    expect(onToggleCollapse).toHaveBeenCalledTimes(2);
   });
 });

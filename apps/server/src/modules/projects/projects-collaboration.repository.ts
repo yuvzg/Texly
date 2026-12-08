@@ -410,21 +410,6 @@ export class ProjectsCollaborationRepository {
         );
       }
 
-      await tx.workspaceMember.upsert({
-        where: {
-          workspaceId_userId: {
-            workspaceId: invite.project.workspaceId,
-            userId: user.id,
-          },
-        },
-        create: {
-          workspaceId: invite.project.workspaceId,
-          userId: user.id,
-          role: 'MEMBER',
-        },
-        update: {},
-      });
-
       await tx.projectMember.upsert({
         where: {
           projectId_userId: {

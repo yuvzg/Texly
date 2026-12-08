@@ -2,7 +2,16 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import type { ImperativePanelHandle } from 'react-resizable-panels';
-import { Files, Code2, Sparkles, FileText, X, Menu, PanelLeftOpen } from 'lucide-react';
+import {
+  Files,
+  Code2,
+  Sparkles,
+  FileText,
+  X,
+  Menu,
+  PanelLeftOpen,
+  PanelRightOpen,
+} from 'lucide-react';
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from '@/components/ui/resizable';
 import { Button } from '@/components/ui/button';
 import { useWorkspacePreferences } from '@/hooks/use-workspace-preferences';
@@ -13,6 +22,8 @@ export type MobileWorkspaceTab = 'files' | 'editor' | 'ai' | 'pdf';
 interface WorkspaceLayoutContextValue {
   toggleSidebar: () => void;
   isSidebarCollapsed: boolean;
+  togglePdf: () => void;
+  isPdfCollapsed: boolean;
 }
 
 const WorkspaceLayoutContext = createContext<WorkspaceLayoutContextValue | null>(null);
@@ -126,7 +137,12 @@ export function WorkspaceLayout({
 
   return (
     <WorkspaceLayoutContext.Provider
-      value={{ toggleSidebar, isSidebarCollapsed: preferences.isSidebarCollapsed }}
+      value={{
+        toggleSidebar,
+        isSidebarCollapsed: preferences.isSidebarCollapsed,
+        togglePdf,
+        isPdfCollapsed: preferences.isPdfCollapsed,
+      }}
     >
       <div
         className={cn(
@@ -317,6 +333,18 @@ export function WorkspaceLayout({
               className="absolute left-2 top-2 z-30 h-7 w-7 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] flex items-center justify-center shadow-lg hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors"
             >
               <PanelLeftOpen className="h-4 w-4" />
+            </button>
+          )}
+          {preferences.isPdfCollapsed && (
+            <button
+              type="button"
+              onClick={togglePdf}
+              title="Expand Preview Panel (Mod-Alt-P)"
+              aria-label="Expand right panel"
+              data-testid="pdf-expand-button"
+              className="absolute right-2 top-2 z-30 h-7 w-7 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] flex items-center justify-center shadow-lg hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors"
+            >
+              <PanelRightOpen className="h-4 w-4" />
             </button>
           )}
           <ResizablePanelGroup

@@ -5,6 +5,7 @@ import type { AIProposalUpdatedEvent, DocumentDTO, ProposalDTO } from '@texly/sh
 import { AiPanel } from '@/components/editor/ai-panel';
 import { ApiClientError } from '@/lib/api-client';
 import * as aiLib from '@/lib/ai';
+import * as filesLib from '@/lib/files';
 
 let proposalUpdateHandler: ((event: AIProposalUpdatedEvent) => void) | null = null;
 
@@ -28,6 +29,11 @@ vi.mock('@/lib/ai', () => ({
   acceptAIProposal: vi.fn(),
   rejectAIProposal: vi.fn(),
   cancelAIProposal: vi.fn(),
+}));
+
+vi.mock('@/lib/files', () => ({
+  fetchFiles: vi.fn().mockResolvedValue({ files: [], mainFileId: null }),
+  uploadProjectFile: vi.fn(),
 }));
 
 const projectId = '01931a00-0000-7000-8000-000000000001';
@@ -220,5 +226,73 @@ describe('Phase 17: AiPanel + useAIAssistant Integration', () => {
       expect(aiLib.rejectAIProposal).toHaveBeenCalledWith(pendingProposal.id);
     });
     expect(onReloadDocument).not.toHaveBeenCalled();
+  });
+
+  it('uploads a file into the project from AI chat and includes its fileId in the proposal request', async () => {
+    const uploadedFileId = '01931a00-0000-7000-8000-000000000099';
+    vi.mocked(filesLib.uploadProjectFile).mockResolvedValue({
+      id: uploadedFileId,
+      name: 'references.bib',
+      path: 'references.bib',
+      parentId: null,
+      nodeType: 'FILE',
+      kind: 'TEXT',
+      sizeBytes: 42,
+      mimeType: 'application/x-bibtex',
+      updatedAt: new Date().toISOString(),
+    });
+    vi.mocked(aiLib.createDocumentProposal).mockResolvedValue({
+      proposal: { ...pendingProposal, status: 'QUEUED' },
+      message: {
+        id: '01931a00-0000-7000-8000-000000000012',
+        conversationId: pendingProposal.conversationId,
+        role: 'user',
+        content: 'Cite einstein1905 from references.bib',
+        createdAt: new Date().toISOString(),
+      },
+    });
+
+    render(
+      <AiPanel
+        isExpanded={true}
+        onToggleExpand={vi.fn()}
+        projectId={projectId}
+        document={baseDocument}
+        saveStatus="CLEAN"
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId('ai-add-context-button'));
+    expect(screen.getByTestId('ai-upload-file-button')).toBeInTheDocument();
+
+    const uploadInput = screen.getByTestId('ai-file-upload-input') as HTMLInputElement;
+    const bibFile = new File(['@article{einstein1905, title={Relativity}}'], 'references.bib', {
+      type: 'text/plain',
+    });
+    fireEvent.change(uploadInput, { target: { files: [bibFile] } });
+
+    await waitFor(() => {
+      expect(filesLib.uploadProjectFile).toHaveBeenCalledWith(projectId, bibFile, null);
+      expect(screen.getByTestId(`ai-attachment-chip-${uploadedFileId}`)).toHaveTextContent(
+        'references.bib',
+      );
+    });
+
+    fireEvent.change(screen.getByTestId('ai-prompt-input'), {
+      target: { value: 'Cite einstein1905 from references.bib' },
+    });
+    fireEvent.submit(screen.getByTestId('ai-prompt-input').closest('form')!);
+
+    await waitFor(() => {
+      expect(aiLib.createDocumentProposal).toHaveBeenCalledWith(
+        projectId,
+        documentId,
+        expect.objectContaining({
+          include: expect.objectContaining({
+            attachments: [uploadedFileId],
+          }),
+        }),
+      );
+    });
   });
 });

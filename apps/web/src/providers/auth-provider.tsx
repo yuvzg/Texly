@@ -1,6 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+} from 'react';
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { clearAllDrafts } from '@/lib/draft-storage';
@@ -57,6 +65,7 @@ function AuthProviderInternal({ children }: { children: React.ReactNode }) {
   } = useAuthStore();
 
   const [hasInitialized, setHasInitialized] = useState(false);
+  const initPromiseRef = useRef<Promise<void> | null>(null);
 
   const fetchCurrentUser = useCallback(async (): Promise<AuthMeResponseData | null> => {
     try {
@@ -89,20 +98,21 @@ function AuthProviderInternal({ children }: { children: React.ReactNode }) {
     }
   }, [fetchCurrentUser, clearSession]);
 
-  // Initial silent refresh to restore session on page reload/start
+  // Initial silent refresh to restore session on page reload/start (single-flight across StrictMode)
   useEffect(() => {
     let isMounted = true;
-    async function init() {
+    if (!initPromiseRef.current) {
       setStatus('loading');
-      try {
-        await refreshSession();
-      } finally {
-        if (isMounted) {
-          setHasInitialized(true);
-        }
-      }
+      initPromiseRef.current = refreshSession().then(
+        () => undefined,
+        () => undefined,
+      );
     }
-    init();
+    void initPromiseRef.current.finally(() => {
+      if (isMounted) {
+        setHasInitialized(true);
+      }
+    });
     return () => {
       isMounted = false;
     };

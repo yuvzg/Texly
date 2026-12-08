@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useContext } from 'react';
 import {
   Sparkles,
   Paperclip,
@@ -21,12 +21,16 @@ import {
   History,
   Ban,
   AlertTriangle,
+  Upload,
 } from 'lucide-react';
-import type { AIScope, CompilationDiagnostic, ProposalDTO } from '@texly/shared';
+import { QueryClientContext } from '@tanstack/react-query';
+import type { AIScope, CompilationDiagnostic, ProjectFileDTO, ProposalDTO } from '@texly/shared';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useAIAssistant, type AIDocumentRef } from '@/hooks/use-ai-assistant';
 import type { SaveStatus } from '@/hooks/use-document-autosave';
+import { fetchFiles, uploadProjectFile } from '@/lib/files';
+import { FILE_QUERY_KEYS } from '@/hooks/use-files';
 import type { CodeMirrorEditorHandle } from './codemirror-editor';
 import { AiDiffReview } from './ai-diff-review';
 
@@ -140,6 +144,7 @@ export function AiPanel({
   diagnostics = [],
 }: AiPanelProps) {
   const isBackendConnected = Boolean(projectId && document?.id);
+  const queryClient = useContext(QueryClientContext);
 
   const ai = useAIAssistant({
     projectId,
@@ -148,6 +153,17 @@ export function AiPanel({
     onFlushSave,
     onReloadDocument,
   });
+
+  const [attachedFiles, setAttachedFiles] = useState<ProjectFileDTO[]>([]);
+  const [projectFiles, setProjectFiles] = useState<ProjectFileDTO[]>([]);
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileUploadInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setAttachedFiles([]);
+    setUploadError(null);
+  }, [projectId, document?.id]);
 
   const modelOptions: readonly UiModelOption[] = useMemo(() => {
     const available = ai.models.filter((m) => m.available);
@@ -271,11 +287,13 @@ export function AiPanel({
       scope,
       model: selectedModel.id,
       includeCompileErrors,
+      attachments: attachedFiles.map((f) => f.id),
     });
 
     if (created) {
       setMessages((prev) => [...prev, userMsg]);
       setInputPrompt('');
+      setAttachedFiles([]);
       setActiveTab('assistant');
     }
     if (!isExpanded) {
@@ -288,6 +306,52 @@ export function AiPanel({
     inputRef.current?.focus();
     if (!isExpanded) {
       onToggleExpand();
+    }
+  };
+
+  const toggleAttachedFile = (file: ProjectFileDTO) => {
+    setAttachedFiles((prev) =>
+      prev.some((f) => f.id === file.id) ? prev.filter((f) => f.id !== file.id) : [...prev, file],
+    );
+  };
+
+  const handleUploadFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = e.target.files;
+    if (!fileList || fileList.length === 0 || !projectId) return;
+
+    setIsUploadingFile(true);
+    setUploadError(null);
+    try {
+      for (const file of Array.from(fileList)) {
+        const createdFile = await uploadProjectFile(projectId, file, null);
+        setProjectFiles((prev) => [
+          createdFile,
+          ...prev.filter((existing) => existing.id !== createdFile.id),
+        ]);
+        setAttachedFiles((prev) =>
+          prev.some((f) => f.id === createdFile.id) ? prev : [...prev, createdFile],
+        );
+      }
+      void queryClient?.invalidateQueries({ queryKey: FILE_QUERY_KEYS.all(projectId) });
+    } catch (err: unknown) {
+      setUploadError(err instanceof Error ? err.message : 'Failed to upload file to project.');
+    } finally {
+      setIsUploadingFile(false);
+      if (fileUploadInputRef.current) {
+        fileUploadInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleOpenContextPopover = () => {
+    const nextOpen = !isContextPopoverOpen;
+    setIsContextPopoverOpen(nextOpen);
+    if (nextOpen && isBackendConnected && projectId) {
+      void fetchFiles(projectId)
+        .then((res) => {
+          setProjectFiles(res.files.filter((f) => f.nodeType === 'FILE'));
+        })
+        .catch(() => {});
     }
   };
 
@@ -653,6 +717,33 @@ export function AiPanel({
         </div>
       )}
 
+      {/* Attached Files Bar */}
+      {attachedFiles.length > 0 && (
+        <div
+          className="px-3 py-1.5 bg-[var(--bg-main)] border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-1.5 shrink-0"
+          data-testid="ai-attached-files-bar"
+        >
+          <span className="text-[10px] text-[var(--text-muted)] mr-1">Attached:</span>
+          {attachedFiles.map((file) => (
+            <span
+              key={file.id}
+              data-testid={`ai-attachment-chip-${file.id}`}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--accent-blue-subtle)] border border-[var(--accent-blue)]/40 text-[11px] text-white font-mono max-w-[180px]"
+            >
+              <span className="truncate">{file.path}</span>
+              <button
+                type="button"
+                onClick={() => toggleAttachedFile(file)}
+                className="text-zinc-300 hover:text-white cursor-pointer"
+                aria-label={`Remove ${file.name}`}
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
       {/* Composer Bar (~56px high) */}
       <div
         className={cn(
@@ -661,20 +752,40 @@ export function AiPanel({
         )}
         data-testid="ai-composer-bar"
       >
+        <input
+          ref={fileUploadInputRef}
+          type="file"
+          multiple
+          accept=".tex,.bib,.sty,.cls,.bst,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp,.pdf,.eps,.svg,.ttf,.otf"
+          onChange={(e) => void handleUploadFiles(e)}
+          aria-label="Upload file to project"
+          className="hidden"
+          data-testid="ai-file-upload-input"
+        />
         <form onSubmit={(e) => void handleSubmit(e)} className="flex-1 flex items-center gap-1.5">
           {/* Attachments / Context (+) button */}
           <div className="relative shrink-0">
             <button
               type="button"
-              onClick={() => setIsContextPopoverOpen((prev) => !prev)}
-              className="h-8 w-8 rounded-[var(--radius-md)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors duration-150 cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)]"
-              title="Configure Document Context Scope"
+              onClick={handleOpenContextPopover}
+              className={cn(
+                'h-8 w-8 rounded-[var(--radius-md)] flex items-center justify-center transition-colors duration-150 cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] relative',
+                attachedFiles.length > 0
+                  ? 'text-[#60A5FA] bg-[var(--accent-blue-subtle)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]',
+              )}
+              title="Configure Document Context & Attach Files"
               aria-label="View active document context"
               aria-haspopup="dialog"
               aria-expanded={isContextPopoverOpen}
               data-testid="ai-add-context-button"
             >
               <Paperclip className="h-4 w-4" />
+              {attachedFiles.length > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 min-w-[16px] px-1 rounded-full bg-[var(--accent-blue)] text-[9px] font-semibold text-white flex items-center justify-center">
+                  {attachedFiles.length}
+                </span>
+              )}
             </button>
 
             {/* Context Popover Card */}
@@ -753,6 +864,64 @@ export function AiPanel({
                         Include compile diagnostics ({diagnostics.length})
                       </label>
                     )}
+
+                    {/* Upload & Attach Files to Project */}
+                    <div className="pt-2 border-t border-[var(--border-subtle)] space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] uppercase tracking-wide text-[var(--text-muted)] font-semibold">
+                          Project Attachments
+                        </span>
+                        <button
+                          type="button"
+                          disabled={isUploadingFile}
+                          onClick={() => fileUploadInputRef.current?.click()}
+                          data-testid="ai-upload-file-button"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white text-[10px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {isUploadingFile ? (
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                          ) : (
+                            <Upload className="h-3 w-3" />
+                          )}
+                          Upload to Project
+                        </button>
+                      </div>
+
+                      {uploadError && (
+                        <div className="text-[10px] text-red-400 bg-red-950/40 border border-red-800/40 rounded px-2 py-1">
+                          {uploadError}
+                        </div>
+                      )}
+
+                      {projectFiles.filter((f) => f.id !== document?.id).length > 0 && (
+                        <div className="max-h-28 overflow-y-auto space-y-1 pr-0.5">
+                          {projectFiles
+                            .filter((f) => f.id !== document?.id)
+                            .map((pf) => {
+                              const isAttached = attachedFiles.some((af) => af.id === pf.id);
+                              return (
+                                <button
+                                  key={pf.id}
+                                  type="button"
+                                  onClick={() => toggleAttachedFile(pf)}
+                                  data-testid={`ai-attach-file-${pf.id}`}
+                                  className={cn(
+                                    'w-full flex items-center justify-between px-2 py-1 rounded-[var(--radius-sm)] text-[11px] border text-left transition-colors cursor-pointer',
+                                    isAttached
+                                      ? 'bg-[var(--accent-blue-subtle)] border-[var(--accent-blue)] text-white'
+                                      : 'bg-[var(--bg-main)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]',
+                                  )}
+                                >
+                                  <span className="truncate font-mono">{pf.path}</span>
+                                  {isAttached && (
+                                    <Check className="h-3 w-3 text-[#60A5FA] shrink-0 ml-1" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 

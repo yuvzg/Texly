@@ -39,6 +39,27 @@ export function getAccessToken(): string | null {
 export interface RequestOptions extends RequestInit {
   _retry?: boolean;
   skipAuth?: boolean;
+  timeoutMs?: number;
+}
+
+const DEFAULT_REQUEST_TIMEOUT_MS = 15_000;
+const REFRESH_TIMEOUT_MS = 8_000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+): Promise<Response> {
+  if (init.signal || timeoutMs <= 0) {
+    return fetch(url, init);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
@@ -63,13 +84,17 @@ export async function performSilentRefresh(): Promise<string | null> {
   refreshPromise = (async () => {
     try {
       const url = resolveUrl('/auth/refresh');
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+      const response = await fetchWithTimeout(
+        url,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
         },
-        credentials: 'include',
-      });
+        REFRESH_TIMEOUT_MS,
+      );
 
       if (!response.ok) {
         setAccessToken(null);
@@ -107,15 +132,22 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     headers.set('Authorization', `Bearer ${inMemoryAccessToken}`);
   }
 
+  const {
+    timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS,
+    _retry: _r,
+    skipAuth: _s,
+    ...initOptions
+  } = options;
+
   const fetchOptions: RequestInit = {
-    ...options,
+    ...initOptions,
     headers,
     credentials: 'include', // Ensure cookies (like rt) are sent
   };
 
   let response: Response;
   try {
-    response = await fetch(url, fetchOptions);
+    response = await fetchWithTimeout(url, fetchOptions, timeoutMs);
   } catch (err: unknown) {
     throw new ApiClientError(
       0,

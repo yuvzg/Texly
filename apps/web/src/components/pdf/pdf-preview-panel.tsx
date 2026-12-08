@@ -11,8 +11,10 @@ import {
   Play,
   Loader2,
   ArrowLeft,
+  PanelRightClose,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useWorkspaceLayout } from '@/components/layout/workspace-layout';
 import {
   PdfViewer,
   type PdfSyncTexHighlight,
@@ -34,6 +36,7 @@ export interface PdfPreviewPanelProps {
   onInverseSyncTex?: ((page: number, xPt: number, yPt: number) => void) | undefined;
   onCompile?: (() => void) | undefined;
   onViewLog?: (() => void) | undefined;
+  onToggleCollapse?: (() => void) | undefined;
   className?: string | undefined;
 }
 
@@ -50,8 +53,11 @@ export function PdfPreviewPanel({
   onInverseSyncTex,
   onCompile,
   onViewLog,
+  onToggleCollapse,
   className = '',
 }: PdfPreviewPanelProps) {
+  const layoutCtx = useWorkspaceLayout();
+  const handleToggleCollapse = onToggleCollapse ?? layoutCtx?.togglePdf;
   const [zoomLevel, setZoomLevel] = useState(100);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -126,49 +132,65 @@ export function PdfPreviewPanel({
             controlRef={viewerControlRef}
             onCompile={onCompile}
             onViewLog={onViewLog}
+            onCollapsePanel={handleToggleCollapse}
             className="w-full h-full"
           />
         ) : (
           /* Deliberate Empty State */
-          <div
-            className="flex flex-col items-center justify-center p-8 text-center max-w-sm select-none"
-            data-testid="pdf-empty-state-card"
-          >
-            <div className="h-16 w-16 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center mb-4">
-              {isCompiling ? (
-                <Loader2 className="h-8 w-8 text-[var(--accent-blue-hover)] animate-spin" />
-              ) : (
-                <FileText className="h-8 w-8 text-[var(--text-secondary)]" />
-              )}
-            </div>
-
-            <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">
-              {isCompiling ? 'Compiling Document...' : 'No PDF Compiled Yet'}
-            </h3>
-
-            <p className="text-xs text-[var(--text-secondary)] mb-6 leading-relaxed">
-              {isCompiling
-                ? 'Building your document with LaTeX engine. The preview will render automatically.'
-                : 'Press Compile to preview your document and view generated output.'}
-            </p>
-
-            <Button
-              onClick={onCompile}
-              disabled={isCompiling}
-              className="bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] font-medium flex items-center gap-2 cursor-pointer"
-              data-testid="pdf-empty-compile-button"
+          <>
+            {handleToggleCollapse && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={handleToggleCollapse}
+                title="Collapse Preview Panel (Mod-Alt-P)"
+                aria-label="Collapse right panel"
+                data-testid="pdf-collapse-button"
+                className="absolute right-2 top-2 z-30 h-7 w-7 p-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent-blue)] focus-visible:outline-none"
+              >
+                <PanelRightClose className="h-4 w-4" />
+              </Button>
+            )}
+            <div
+              className="flex flex-col items-center justify-center p-8 text-center max-w-sm select-none"
+              data-testid="pdf-empty-state-card"
             >
-              {isCompiling ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" /> Compiling...
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4 fill-current" /> Compile Document
-                </>
-              )}
-            </Button>
-          </div>
+              <div className="h-16 w-16 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] flex items-center justify-center mb-4">
+                {isCompiling ? (
+                  <Loader2 className="h-8 w-8 text-[var(--accent-blue-hover)] animate-spin" />
+                ) : (
+                  <FileText className="h-8 w-8 text-[var(--text-secondary)]" />
+                )}
+              </div>
+
+              <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1">
+                {isCompiling ? 'Compiling Document...' : 'No PDF Compiled Yet'}
+              </h3>
+
+              <p className="text-xs text-[var(--text-secondary)] mb-6 leading-relaxed">
+                {isCompiling
+                  ? 'Building your document with LaTeX engine. The preview will render automatically.'
+                  : 'Press Compile to preview your document and view generated output.'}
+              </p>
+
+              <Button
+                onClick={onCompile}
+                disabled={isCompiling}
+                className="bg-[var(--accent-blue)] text-white hover:bg-[var(--accent-blue-hover)] font-medium flex items-center gap-2 cursor-pointer"
+                data-testid="pdf-empty-compile-button"
+              >
+                {isCompiling ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" /> Compiling...
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-4 w-4 fill-current" /> Compile Document
+                  </>
+                )}
+              </Button>
+            </div>
+          </>
         )}
 
         {/* 3. Floating Pill Toolbar (Docked Bottom-Center) */}

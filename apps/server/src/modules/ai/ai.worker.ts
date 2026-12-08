@@ -260,21 +260,38 @@ export class AIWorker {
         }
       }
 
-      // Optional authorized attachments
+      // Optional authorized attachments (text documents and binary assets)
       const attachments: Array<{ name: string; content: string }> = [];
       if (payload.attachments.length > 0) {
-        const attachedDocs = await this.prisma.projectFile.findMany({
+        const attachedFiles = await this.prisma.projectFile.findMany({
           where: {
             id: { in: payload.attachments },
             projectId: payload.projectId,
             deletedAt: null,
-            document: { isNot: null },
           },
-          include: { document: { select: { content: true } } },
+          include: {
+            document: { select: { content: true } },
+            asset: {
+              select: {
+                mimeType: true,
+                sizeBytes: true,
+                originalName: true,
+                width: true,
+                height: true,
+              },
+            },
+          },
         });
-        for (const af of attachedDocs) {
-          if (af.document?.content) {
+        for (const af of attachedFiles) {
+          if (af.document?.content !== undefined) {
             attachments.push({ name: af.path, content: af.document.content });
+          } else if (af.asset) {
+            const dims =
+              af.asset.width && af.asset.height ? `, ${af.asset.width}x${af.asset.height}px` : '';
+            attachments.push({
+              name: af.path,
+              content: `[Binary project asset at "${af.path}" (${af.asset.mimeType}, ${af.asset.sizeBytes} bytes${dims}). You can reference this file in LaTeX using its project path "${af.path}".]`,
+            });
           }
         }
       }

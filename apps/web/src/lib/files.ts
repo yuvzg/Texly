@@ -110,3 +110,42 @@ export async function uploadProjectAsset(
 export async function fetchProjectAssetBlob(projectId: string, assetId: string): Promise<Blob> {
   return apiClient.fetchBlob(`/projects/${projectId}/assets/${assetId}/content`);
 }
+
+const TEXT_FILE_EXTENSIONS = new Set([
+  '.tex',
+  '.bib',
+  '.sty',
+  '.cls',
+  '.bst',
+  '.txt',
+  '.md',
+  '.csv',
+]);
+
+function isTextUploadFile(file: File): boolean {
+  const dotIdx = file.name.lastIndexOf('.');
+  const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : '';
+  return TEXT_FILE_EXTENSIONS.has(ext) || file.type.startsWith('text/');
+}
+
+/**
+ * Uploads any supported file (text/LaTeX or binary asset) into the project file tree.
+ */
+export async function uploadProjectFile(
+  projectId: string,
+  file: File,
+  parentId: string | null = null,
+): Promise<ProjectFileDTO> {
+  if (isTextUploadFile(file)) {
+    const content = await file.text();
+    return createFile(projectId, {
+      nodeType: 'FILE',
+      parentId,
+      name: file.name,
+      content,
+    });
+  }
+
+  const uploaded = await uploadProjectAsset(projectId, file, parentId);
+  return uploaded.file;
+}

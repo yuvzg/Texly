@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/providers/auth-provider';
 import { Loader2 } from 'lucide-react';
@@ -29,22 +30,33 @@ function ProtectedRouteInternal({ children, requireVerified = false }: Protected
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
+  const fullPath = searchParams?.toString() ? `${pathname}?${searchParams.toString()}` : pathname;
+  const redirectUrl = `/login?redirect=${encodeURIComponent(fullPath)}`;
+
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
-      const fullPath = searchParams?.toString()
-        ? `${pathname}?${searchParams.toString()}`
-        : pathname;
-      const redirectUrl = `/login?redirect=${encodeURIComponent(fullPath)}`;
       router.replace(redirectUrl);
     }
-  }, [isLoading, isAuthenticated, router, pathname, searchParams]);
+  }, [isLoading, isAuthenticated, router, redirectUrl]);
 
   if (isLoading) {
     return <AuthLoadingScreen />;
   }
 
   if (!isAuthenticated) {
-    return <AuthLoadingScreen />;
+    return (
+      <div
+        className="flex min-h-screen flex-col items-center justify-center bg-[#050505] text-[#F5F5F5] p-4"
+        role="status"
+        aria-label="Redirecting to login"
+      >
+        <Loader2 className="h-7 w-7 animate-spin text-[#2563EB]" />
+        <p className="mt-3 text-sm text-[#A1A1AA]">Redirecting to login...</p>
+        <Link href={redirectUrl} className="mt-2 text-xs text-[#60A5FA] hover:underline">
+          Continue to login
+        </Link>
+      </div>
+    );
   }
 
   if (requireVerified && user && !user.emailVerified) {

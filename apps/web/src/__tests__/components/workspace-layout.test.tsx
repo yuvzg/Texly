@@ -1,9 +1,13 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { WorkspaceLayout } from '@/components/layout/workspace-layout';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { WorkspaceLayout, useWorkspaceLayout } from '@/components/layout/workspace-layout';
 
 describe('WorkspaceLayout Component', () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
   const defaultProps = {
     headerContent: <div data-testid="test-header">Header</div>,
     sidebarContent: <div data-testid="test-sidebar">Sidebar Content</div>,
@@ -63,5 +67,29 @@ describe('WorkspaceLayout Component', () => {
     // Test that keydown does not throw errors
     fireEvent.keyDown(window, { key: '\\', ctrlKey: true });
     fireEvent.keyDown(window, { key: 'p', ctrlKey: true, altKey: true });
+  });
+
+  it('toggles right PDF panel collapse/expand via context and expand button', () => {
+    function RightPanelCollapseProbe() {
+      const ctx = useWorkspaceLayout();
+      return (
+        <button type="button" onClick={() => ctx?.togglePdf()} data-testid="probe-pdf-collapse">
+          {ctx?.isPdfCollapsed ? 'Collapsed' : 'Expanded'}
+        </button>
+      );
+    }
+
+    render(<WorkspaceLayout {...defaultProps} pdfContent={<RightPanelCollapseProbe />} />);
+
+    expect(screen.queryByTestId('pdf-expand-button')).not.toBeInTheDocument();
+
+    const collapseTriggers = screen.getAllByTestId('probe-pdf-collapse');
+    fireEvent.click(collapseTriggers[collapseTriggers.length - 1]!);
+
+    const expandBtn = screen.getByTestId('pdf-expand-button');
+    expect(expandBtn).toBeInTheDocument();
+
+    fireEvent.click(expandBtn);
+    expect(screen.queryByTestId('pdf-expand-button')).not.toBeInTheDocument();
   });
 });

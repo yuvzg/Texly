@@ -27,6 +27,7 @@ export class WorkspacesRepository {
         workspace: {
           deletedAt: null,
         },
+        OR: [{ role: 'OWNER' }, { workspace: { isPersonal: false } }],
       },
       include: {
         workspace: {
@@ -74,6 +75,7 @@ export class WorkspacesRepository {
         workspace: {
           deletedAt: null,
         },
+        OR: [{ role: 'OWNER' }, { workspace: { isPersonal: false } }],
       },
       include: {
         workspace: {

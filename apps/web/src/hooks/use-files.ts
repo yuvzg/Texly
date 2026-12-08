@@ -14,6 +14,7 @@ import {
   setMainFile,
   fetchFile,
   uploadProjectAsset,
+  uploadProjectFile,
 } from '@/lib/files';
 import { fetchDocument } from '@/lib/documents';
 import { useEditorStore } from '@/stores/editor.store';
@@ -85,6 +86,20 @@ export function useUploadAsset(projectId: string) {
     { file: File; parentId?: string | null | undefined }
   >({
     mutationFn: ({ file, parentId = null }) => uploadProjectAsset(projectId, file, parentId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: FILE_QUERY_KEYS.all(projectId) });
+    },
+  });
+}
+
+/**
+ * Hook to upload any supported file (text/LaTeX or binary asset) into the project.
+ */
+export function useUploadProjectFile(projectId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation<ProjectFileDTO, Error, { file: File; parentId?: string | null | undefined }>({
+    mutationFn: ({ file, parentId = null }) => uploadProjectFile(projectId, file, parentId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: FILE_QUERY_KEYS.all(projectId) });
     },
