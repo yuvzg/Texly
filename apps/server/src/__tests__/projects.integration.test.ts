@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
 import request from 'supertest';
 import express from 'express';
 import crypto from 'node:crypto';
-import { getDbClient, disconnectDb, type DatabaseInstance } from '@texly/db';
+import { setupTestDatabase, type TestDatabase } from './test-db.js';
+import type { DatabaseInstance } from '@texly/db';
 import { buildContainer, type AppContainer } from '../container.js';
 import { createApiRouter } from '../http/routes.js';
 import { errorHandler } from '../http/middleware/error-handler.js';
@@ -12,6 +13,7 @@ import type { AIQueueService } from '../infrastructure/queues/ai-queue.service.j
 
 describe('Projects API & Persistence (Integration)', () => {
   let app: express.Express;
+  let testDb: TestDatabase | undefined;
   let db: DatabaseInstance | undefined;
   let container: AppContainer | undefined;
 
@@ -23,7 +25,8 @@ describe('Projects API & Persistence (Integration)', () => {
   let otherWorkspaceId: string | undefined;
 
   beforeAll(async () => {
-    db = getDbClient();
+    testDb = await setupTestDatabase();
+    db = testDb.db;
     const mockCompileQueue = {
       close: vi.fn().mockResolvedValue(undefined),
     } as unknown as CompileQueueService;
@@ -151,7 +154,10 @@ describe('Projects API & Persistence (Integration)', () => {
         await container.compileQueueService.close();
         await container.aiQueueService.close();
       }
-      await disconnectDb();
+      if (testDb) {
+        await testDb.cleanup();
+      }
+      testDb = undefined;
       db = undefined;
       container = undefined;
     }
