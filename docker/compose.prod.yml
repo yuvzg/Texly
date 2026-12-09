@@ -4,11 +4,11 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
     volumes:
       - redis_data:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -23,14 +23,14 @@ services:
       - ../.env
     environment:
       NODE_ENV: production
-      PORT: "4000"
-      HOST: "0.0.0.0"
+      PORT: '4000'
+      HOST: '0.0.0.0'
       REDIS_URL: redis://redis:6379
     depends_on:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:4000/healthz"]
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:4000/healthz']
       interval: 15s
       timeout: 5s
       retries: 5
@@ -38,7 +38,7 @@ services:
   server-worker:
     image: ${SERVER_IMAGE:-texly-server:latest}
     restart: unless-stopped
-    command: ["node", "apps/server/dist/entrypoints/worker.js"]
+    command: ['node', 'apps/server/dist/entrypoints/worker.js']
     env_file:
       - ../.env
     environment:
@@ -75,8 +75,8 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - '80:80'
+      - '443:443'
     environment:
       API_DOMAIN: ${API_DOMAIN:?Set API_DOMAIN in .env (e.g. api.20.1.2.3.sslip.io)}
     volumes:

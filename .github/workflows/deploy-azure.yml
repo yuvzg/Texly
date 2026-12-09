@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "apps/server/**"
-      - "apps/compile-runner/**"
-      - "packages/**"
-      - "docker/**"
-      - "package.json"
-      - "pnpm-lock.yaml"
-      - ".github/workflows/deploy-azure.yml"
+      - 'apps/server/**'
+      - 'apps/compile-runner/**'
+      - 'packages/**'
+      - 'docker/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/deploy-azure.yml'
   workflow_dispatch:
 
 env:
@@ -67,7 +67,25 @@ jobs:
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
+      - name: Validate required deployment secrets
+        env:
+          AZURE_VM_HOST: ${{ secrets.AZURE_VM_HOST }}
+          AZURE_VM_USER: ${{ secrets.AZURE_VM_USER }}
+          AZURE_VM_SSH_KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+        run: |
+          missing=()
+          [ -z "$AZURE_VM_HOST" ] && missing+=("AZURE_VM_HOST")
+          [ -z "$AZURE_VM_USER" ] && missing+=("AZURE_VM_USER")
+          [ -z "$AZURE_VM_SSH_KEY" ] && missing+=("AZURE_VM_SSH_KEY")
+          if [ ${#missing[@]} -ne 0 ]; then
+            echo "::error::Missing required GitHub Actions secret(s): ${missing[*]}. Configure them in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
       - name: Deploy via SSH to Azure VM
         uses: appleboy/ssh-action@v1.2.0
         with:
