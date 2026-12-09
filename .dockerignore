@@ -1,0 +1,15 @@
+node_modules
+.git
+.github
+.next
+.turbo
+dist
+coverage
+playwright-report
+test-results
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+packages/db/src/generated

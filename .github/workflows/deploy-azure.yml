@@ -1,0 +1,93 @@
+name: Deploy Backend to Azure VM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/server/**"
+      - "apps/compile-runner/**"
+      - "packages/**"
+      - "docker/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/deploy-azure.yml"
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io
+  SERVER_IMAGE: ghcr.io/${{ github.repository_owner }}/texly-server
+  RUNNER_IMAGE: ghcr.io/${{ github.repository_owner }}/texly-compile-runner
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      sha_tag: sha-${{ github.sha }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/server/Dockerfile
+          push: true
+          tags: |
+            ${{ env.SERVER_IMAGE }}:latest
+            ${{ env.SERVER_IMAGE }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,mode=max,scope=server
+
+      - name: Build and push compile-runner image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/compile-runner/Dockerfile
+          push: true
+          tags: |
+            ${{ env.RUNNER_IMAGE }}:latest
+            ${{ env.RUNNER_IMAGE }}:sha-${{ github.sha }}
+          cache-from: type=gha,scope=runner
+          cache-to: type=gha,mode=max,scope=runner
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH to Azure VM
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /opt/texly
+            git pull --ff-only origin main
+
+            export SERVER_IMAGE="${{ env.SERVER_IMAGE }}:${{ needs.build-and-push.outputs.sha_tag }}"
+            export RUNNER_IMAGE="${{ env.RUNNER_IMAGE }}:${{ needs.build-and-push.outputs.sha_tag }}"
+
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+            docker compose -f docker/compose.prod.yml pull server-api server-worker compile-runner
+
+            # Apply Prisma migrations against Neon before restarting services
+            docker compose -f docker/compose.prod.yml run --rm --no-deps server-api \
+              pnpm --filter @texly/db exec prisma migrate deploy
+
+            docker compose -f docker/compose.prod.yml up -d --remove-orphans
+            docker image prune -f

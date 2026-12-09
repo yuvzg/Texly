@@ -77,13 +77,17 @@ export class MockEmailSender implements EmailSender {
 }
 
 export class EmailService {
+  private readonly baseUrl: string;
+
   constructor(
     private readonly sender: EmailSender,
-    private readonly appUrl: string = 'http://localhost:3000',
-  ) {}
+    appUrl: string = 'http://localhost:3000',
+  ) {
+    this.baseUrl = appUrl.replace(/\/+$/, '');
+  }
 
   async sendVerificationEmail(to: string, name: string, token: string): Promise<void> {
-    const verifyUrl = `${this.appUrl}/auth/verify-email?token=${encodeURIComponent(token)}`;
+    const verifyUrl = `${this.baseUrl}/verify-email?token=${encodeURIComponent(token)}`;
     const subject = 'Verify your Texly account';
     const text = `Hi ${name},\n\nPlease verify your Texly email address by clicking the link below:\n${verifyUrl}\n\nThis link will expire in 24 hours.\n\nBest regards,\nThe Texly Team`;
     const html = `
@@ -119,7 +123,7 @@ export class EmailService {
     token: string,
     appUrlOverride?: string,
   ): Promise<void> {
-    const baseUrl = (appUrlOverride || this.appUrl).replace(/\/+$/, '');
+    const baseUrl = (appUrlOverride || this.baseUrl).replace(/\/+$/, '');
     const acceptUrl = `${baseUrl}/invites/accept?token=${encodeURIComponent(token)}`;
     const subject = `You have been invited to collaborate on "${projectName}" in Texly`;
     const text = `You have been invited as ${role} to collaborate on "${projectName}".\n\nAccept the invitation here:\n${acceptUrl}\n\nThis invitation expires in 7 days.`;
@@ -136,7 +140,7 @@ export class EmailService {
   }
 
   async sendPasswordResetEmail(to: string, name: string, token: string): Promise<void> {
-    const resetUrl = `${this.appUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
+    const resetUrl = `${this.baseUrl}/reset-password?token=${encodeURIComponent(token)}`;
     const subject = 'Reset your Texly password';
     const text = `Hi ${name},\n\nWe received a request to reset your Texly password. Click the link below to set a new password:\n${resetUrl}\n\nThis link will expire in 30 minutes.\n\nIf you did not request a password reset, you can safely ignore this email.\n\nBest regards,\nThe Texly Team`;
     const html = `

@@ -43,13 +43,11 @@ chmod 775 /var/cache/texly/assets
 cat <<'EOF' > /etc/texly/compile-runner.env
 NODE_ENV=production
 REDIS_URL=${redis_url}
-CONCURRENCY=${concurrency}
-SANDBOX_IMAGE=${sandbox_image}
-WORKDIR_ROOT=/var/compile/work
-CACHE_ROOT=/var/cache/texly/assets
-MAX_JOB_MEMORY_BYTES=2147483648
-MAX_JOB_CPU_COUNT=2
-MAX_JOB_TIMEOUT_MS=60000
+COMPILE_CONCURRENCY=${concurrency}
+COMPILE_IMAGE=${sandbox_image}
+JOBS_ROOT_DIR=/var/compile/work
+CACHE_ROOT_DIR=/var/cache/texly/assets
+COMPILE_TIMEOUT_MS=60000
 EOF
 
 chmod 600 /etc/texly/compile-runner.env
